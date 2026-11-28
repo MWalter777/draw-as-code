@@ -70,3 +70,23 @@ export async function checkBaseUrl(raw: string): Promise<string> {
   if (!internal && url.protocol !== 'https:') throw new AiError('Public provider URLs must use https://', 400);
   return url.toString().replace(/\/+$/, '');
 }
+
+/** Rejects oversized or malformed request bodies before any work is done. */
+export async function readJsonBody<T>(req: Request, maxBytes = 200_000): Promise<T> {
+  const len = Number(req.headers.get('content-length') ?? 0);
+  if (len > maxBytes) throw new AiError('Request too large.', 413);
+  const text = await req.text();
+  if (text.length > maxBytes) throw new AiError('Request too large.', 413);
+  let body: unknown;
+  try { body = JSON.parse(text); } catch { throw new AiError('Invalid JSON body.', 400); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new AiError('Invalid JSON body.', 400);
+  return body as T;
+}
+
+/** Keeps free-text fields to a sane size (prompts, DSL). */
+export function limitText(s: unknown, max: number, field: string): string | undefined {
+  if (s === undefined || s === null || s === '') return undefined;
+  if (typeof s !== 'string') throw new AiError(`Invalid ${field}.`, 400);
+  if (s.length > max) throw new AiError(`${field} is too long (max ${max} characters).`, 400);
+  return s;
+}

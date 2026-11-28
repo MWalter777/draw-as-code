@@ -6,7 +6,9 @@ import {
 import { useStore } from '../store/diagram';
 import { alignSelection, deleteSelection, renameId, runAutoLayout, type Align } from '../store/actions';
 import { GROUPS, SHAPES, CATEGORY_META, shapeOf } from '../library/shapes';
-import { GROUP_DOCS, docFor } from '../library/shape-docs';
+import { categoryTitle, groupDoc, groupTitle, shapeDoc, shapeTitle } from '../i18n';
+import { useLocale, useT } from '../store/locale';
+import type { Category } from '../library/shapes';
 import type { DEdge, DGroup, DNode, EdgeStyle } from '../model/types';
 import { descendantGroupIds } from '../model/geometry';
 
@@ -73,18 +75,33 @@ export function CommitTextarea({ value, onCommit, testId, placeholder, rows = 3 
 /** "What is this?" card: plain-language explanation of an element type. */
 export function AboutKind({ kind }: { kind: DNode['kind'] }) {
   const shape = shapeOf(kind);
-  const doc = docFor(kind);
+  const locale = useLocale((s) => s.locale);
+  const t = useT();
+  const doc = shapeDoc(kind, locale);
   const color = CATEGORY_META[shape.category].color;
   return (
     <section className="dac-about" style={{ ['--c' as string]: color }} data-testid="node-about">
-      <div className="dac-about-title">About: {shape.title}</div>
+      <div className="dac-about-title">{t('insp.about', { title: shapeTitle(kind, locale) })}</div>
       <dl>
-        <dt>What it is</dt><dd>{doc.what}</dd>
-        <dt>What it's for</dt><dd>{doc.use}</dd>
-        <dt>How to use it here</dt><dd>{doc.how}</dd>
-        <dt>Examples</dt><dd>{doc.examples.join(' · ')}</dd>
+        <dt>{t('insp.what')}</dt><dd>{doc.what}</dd>
+        <dt>{t('insp.use')}</dt><dd>{doc.use}</dd>
+        <dt>{t('insp.how')}</dt><dd>{doc.how}</dd>
+        <dt>{t('insp.examples')}</dt><dd>{doc.examples.join(' · ')}</dd>
       </dl>
     </section>
+  );
+}
+
+/** Terms / privacy links in the current language (opened in a new tab so the work stays open). */
+export function LegalLinks() {
+  const t = useT();
+  const locale = useLocale((s) => s.locale);
+  const p = locale === 'en' ? '' : `/${locale}`;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]" data-testid="studio-legal">
+      <a href={`${p}/terms`} target="_blank" rel="noopener" className="underline-offset-2 hover:text-[var(--text)] hover:underline">{t('common.terms')}</a>
+      <a href={`${p}/privacy`} target="_blank" rel="noopener" className="underline-offset-2 hover:text-[var(--text)] hover:underline">{t('common.privacy')}</a>
+    </div>
   );
 }
 
@@ -104,13 +121,14 @@ export function Inspector() {
 }
 
 function Header({ title, subtitle, onDelete }: { title: string; subtitle?: string; onDelete?: () => void }) {
+  const t = useT();
   return (
     <div className="mb-4 flex items-start justify-between">
       <div>
         <div className="text-[13px] font-semibold">{title}</div>
         {subtitle && <div className="text-[11px] text-[var(--muted)]">{subtitle}</div>}
       </div>
-      {onDelete && <button className="dac-icon-btn hover:!text-rose-500" title="Delete (Del)" onClick={onDelete}><Trash2 size={14} /></button>}
+      {onDelete && <button className="dac-icon-btn hover:!text-rose-500" title={t('insp.delete')} onClick={onDelete}><Trash2 size={14} /></button>}
     </div>
   );
 }
@@ -120,31 +138,33 @@ function DiagramInspector() {
   const update = useStore((s) => s.update);
   const ambient = useStore((s) => s.ambient);
   const set = useStore((s) => s.set);
+  const t = useT();
   return (
     <div className="p-4">
-      <Header title="Diagram" subtitle={`${d.nodes.length} nodes · ${d.edges.length} edges · ${d.groups.length} groups · ${d.flows.length} flows`} />
-      <Field label="Name"><CommitInput value={d.name} onCommit={(name) => update((x) => ({ ...x, name }), { origin: 'panel' })} testId="diagram-name" /></Field>
-      <Field label="Layout direction">
+      <Header title={t('insp.diagram')} subtitle={t('insp.counts', { nodes: d.nodes.length, edges: d.edges.length, groups: d.groups.length, flows: d.flows.length })} />
+      <Field label={t('insp.name')}><CommitInput value={d.name} onCommit={(name) => update((x) => ({ ...x, name }), { origin: 'panel' })} testId="diagram-name" /></Field>
+      <Field label={t('insp.direction')}>
         <div className="dac-seg">
           {(['LR', 'TB'] as const).map((dir) => (
             <button key={dir} className={d.direction === dir ? 'on' : ''} onClick={() => update((x) => ({ ...x, direction: dir }), { origin: 'panel' })}>
-              {dir === 'LR' ? 'Left → right' : 'Top → bottom'}
+              {dir === 'LR' ? t('insp.lr') : t('insp.tb')}
             </button>
           ))}
         </div>
       </Field>
-      <button className="dac-btn mb-4 w-full justify-center" onClick={() => runAutoLayout()}><Wand2 size={14} /> Auto-layout</button>
+      <button className="dac-btn mb-4 w-full justify-center" onClick={() => runAutoLayout()}><Wand2 size={14} /> {t('insp.autoLayout')}</button>
       <label className="flex items-center justify-between rounded-lg border border-[var(--border)] px-3 py-2 text-[12px]">
         <span>
-          <span className="font-medium">Live traffic effect</span>
-          <span className="block text-[11px] text-[var(--muted)]">Subtle motion on every edge</span>
+          <span className="font-medium">{t('insp.ambient')}</span>
+          <span className="block text-[11px] text-[var(--muted)]">{t('insp.ambientSub')}</span>
         </span>
         <input type="checkbox" checked={ambient} onChange={(e) => set({ ambient: e.target.checked })} className="dac-switch" />
       </label>
       <div className="mt-5 rounded-lg bg-[var(--hover)] p-3 text-[11.5px] leading-5 text-[var(--muted)]">
-        <div className="mb-1 font-semibold text-[var(--text)]">Tips</div>
-        Double-click a node to rename · <kbd>Ctrl</kbd>+<kbd>K</kbd> commands · <kbd>Space</kbd> play flow · <kbd>C</kbd> follow the flow · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · Shift-drag to box-select.
+        <div className="mb-1 font-semibold text-[var(--text)]">{t('insp.tips')}</div>
+        {t('insp.tipsText')}
       </div>
+      <LegalLinks />
     </div>
   );
 }
@@ -155,35 +175,37 @@ function NodeInspector({ node }: { node: DNode }) {
   const patch = (p: Partial<DNode>) => update((x) => ({ ...x, nodes: x.nodes.map((n) => (n.id === node.id ? clean({ ...n, ...p }) : n)) }), { origin: 'panel' });
   const incoming = d.edges.filter((e) => e.to === node.id).length;
   const outgoing = d.edges.filter((e) => e.from === node.id).length;
+  const t = useT();
+  const locale = useLocale((s) => s.locale);
   return (
     <div className="p-4">
-      <Header title={node.label} subtitle={`${incoming} in · ${outgoing} out`} onDelete={deleteSelection} />
-      <Field label="Label"><CommitInput value={node.label} onCommit={(label) => patch({ label })} focusKey={node.id} testId="node-label" /></Field>
-      <Field label="Comment (shown when a flow reaches this node)">
+      <Header title={node.label} subtitle={t('insp.inOut', { in: incoming, out: outgoing })} onDelete={deleteSelection} />
+      <Field label={t('insp.label')}><CommitInput value={node.label} onCommit={(label) => patch({ label })} focusKey={node.id} testId="node-label" /></Field>
+      <Field label={t('insp.comment')}>
         <CommitTextarea
           value={node.comment ?? ''}
           onCommit={(v) => patch({ comment: v.replace(/\s+/g, ' ').trim() || undefined })}
           testId="node-comment"
-          placeholder="e.g. Keeps the last 5 minutes of prices so the database isn't hit on every page view"
+          placeholder={t('insp.commentPh')}
         />
       </Field>
-      <Field label="Id (used in code)"><CommitInput value={node.id} onCommit={(v) => renameId(node.id, v)} className="font-mono" /></Field>
-      <Field label="Type">
+      <Field label={t('insp.id')}><CommitInput value={node.id} onCommit={(v) => renameId(node.id, v)} className="font-mono" /></Field>
+      <Field label={t('insp.type')}>
         <select className="dac-input" value={node.kind} onChange={(e) => patch({ kind: e.target.value as DNode['kind'] })}>
-          {Object.entries(CATEGORY_META).map(([cat, meta]) => (
-            <optgroup key={cat} label={meta.title}>
-              {SHAPES.filter((s) => s.category === cat).map((s) => <option key={s.kind} value={s.kind}>{s.title}</option>)}
+          {(Object.keys(CATEGORY_META) as Category[]).map((cat) => (
+            <optgroup key={cat} label={categoryTitle(cat, locale)}>
+              {SHAPES.filter((s) => s.category === cat).map((s) => <option key={s.kind} value={s.kind}>{shapeTitle(s.kind, locale)}</option>)}
             </optgroup>
           ))}
         </select>
       </Field>
-      <Field label="Container">
+      <Field label={t('insp.container')}>
         <select className="dac-input" value={node.groupId ?? ''} onChange={(e) => patch({ groupId: e.target.value || undefined })}>
-          <option value="">— none —</option>
+          <option value="">{t('common.none')}</option>
           {d.groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
         </select>
       </Field>
-      <Field label="Accent colour">
+      <Field label={t('insp.color')}>
         <div className="flex items-center gap-2">
           {['', '#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6', '#64748b'].map((c) => (
             <button
@@ -191,7 +213,7 @@ function NodeInspector({ node }: { node: DNode }) {
               onClick={() => patch({ color: c || undefined })}
               className={`h-6 w-6 rounded-full border-2 ${(node.color ?? '') === c ? 'border-[var(--text)]' : 'border-transparent'}`}
               style={{ background: c || 'conic-gradient(#0ea5e9,#6366f1,#10b981,#f59e0b,#0ea5e9)' }}
-              title={c || 'Automatic (by type)'}
+              title={c || t('insp.colorAuto')}
             />
           ))}
         </div>
@@ -206,26 +228,28 @@ function GroupInspector({ group }: { group: DGroup }) {
   const update = useStore((s) => s.update);
   const patch = (p: Partial<DGroup>) => update((x) => ({ ...x, groups: x.groups.map((g) => (g.id === group.id ? clean({ ...g, ...p }) : g)) }), { origin: 'panel' });
   const blocked = new Set([group.id, ...descendantGroupIds(d, group.id)]);
+  const t = useT();
+  const locale = useLocale((s) => s.locale);
   return (
     <div className="p-4">
-      <Header title={group.label} subtitle="Container" onDelete={deleteSelection} />
-      <Field label="Label"><CommitInput value={group.label} onCommit={(label) => patch({ label })} /></Field>
-      <Field label="Id (used in code)"><CommitInput value={group.id} onCommit={(v) => renameId(group.id, v)} className="font-mono" /></Field>
-      <Field label="Kind">
+      <Header title={group.label} subtitle={t('insp.containerSub')} onDelete={deleteSelection} />
+      <Field label={t('insp.label')}><CommitInput value={group.label} onCommit={(label) => patch({ label })} /></Field>
+      <Field label={t('insp.id')}><CommitInput value={group.id} onCommit={(v) => renameId(group.id, v)} className="font-mono" /></Field>
+      <Field label={t('insp.kind')}>
         <select className="dac-input" value={group.kind} onChange={(e) => patch({ kind: e.target.value as DGroup['kind'] })}>
-          {GROUPS.map((g) => <option key={g.kind} value={g.kind}>{g.title}</option>)}
+          {GROUPS.map((g) => <option key={g.kind} value={g.kind}>{groupTitle(g.kind, locale)}</option>)}
         </select>
       </Field>
-      <Field label="Inside">
+      <Field label={t('insp.inside')}>
         <select className="dac-input" value={group.parentId ?? ''} onChange={(e) => patch({ parentId: e.target.value || undefined })}>
-          <option value="">— top level —</option>
+          <option value="">{t('insp.topLevel')}</option>
           {d.groups.filter((g) => !blocked.has(g.id)).map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
         </select>
       </Field>
-      <p className="text-[11px] text-[var(--muted)]">Deleting a container keeps its contents.</p>
+      <p className="text-[11px] text-[var(--muted)]">{t('insp.keepsContents')}</p>
       <section className="dac-about mt-4" style={{ ['--c' as string]: GROUPS.find((g) => g.kind === group.kind)?.color }}>
-        <div className="dac-about-title">About: {GROUPS.find((g) => g.kind === group.kind)?.title}</div>
-        <dl><dt>What it is</dt><dd>{GROUP_DOCS[group.kind].what}</dd><dt>What it's for</dt><dd>{GROUP_DOCS[group.kind].use}</dd></dl>
+        <div className="dac-about-title">{t('insp.about', { title: groupTitle(group.kind, locale) })}</div>
+        <dl><dt>{t('insp.what')}</dt><dd>{groupDoc(group.kind, locale).what}</dd><dt>{t('insp.use')}</dt><dd>{groupDoc(group.kind, locale).use}</dd></dl>
       </section>
     </div>
   );
@@ -242,37 +266,39 @@ function EdgeInspector({ edge }: { edge: DEdge }) {
     update((x) => ({ ...x, edges: x.edges.map((e) => (e.id === edge.id ? { ...e, id, from: edge.to, to: edge.from } : e)) }), { origin: 'panel' });
     useStore.getState().select({ edges: [id] });
   };
-  const styles: { v: EdgeStyle; t: string }[] = [{ v: 'sync', t: 'Sync' }, { v: 'async', t: 'Async' }, { v: 'emphasis', t: 'Emphasis' }];
+  const t = useT();
+  const styles: { v: EdgeStyle; t: string }[] = [{ v: 'sync', t: t('insp.sync') }, { v: 'async', t: t('insp.async') }, { v: 'emphasis', t: t('insp.emphasis') }];
   return (
     <div className="p-4">
-      <Header title={`${label(edge.from)} → ${label(edge.to)}`} subtitle="Connection" onDelete={deleteSelection} />
-      <Field label="Label / protocol"><CommitInput value={edge.label ?? ''} placeholder="e.g. HTTPS, gRPC, publish" onCommit={(v) => patch({ label: v || undefined })} testId="edge-label" /></Field>
-      <Field label="Style">
+      <Header title={`${label(edge.from)} → ${label(edge.to)}`} subtitle={t('insp.connection')} onDelete={deleteSelection} />
+      <Field label={t('insp.edgeLabel')}><CommitInput value={edge.label ?? ''} placeholder={t('insp.edgeLabelPh')} onCommit={(v) => patch({ label: v || undefined })} testId="edge-label" /></Field>
+      <Field label={t('insp.style')}>
         <div className="dac-seg">
           {styles.map((s) => <button key={s.v} className={edge.style === s.v ? 'on' : ''} onClick={() => patch({ style: s.v })}>{s.t}</button>)}
         </div>
       </Field>
-      <button className="dac-btn w-full justify-center" onClick={reverse}><ArrowLeftRight size={14} /> Reverse direction</button>
+      <button className="dac-btn w-full justify-center" onClick={reverse}><ArrowLeftRight size={14} /> {t('insp.reverse')}</button>
     </div>
   );
 }
 
 function MultiInspector({ count, nodeCount }: { count: number; nodeCount: number }) {
+  const t = useT();
   const items: { m: Align; icon: React.ReactNode; t: string }[] = [
-    { m: 'left', icon: <AlignStartVertical size={15} />, t: 'Align left' },
-    { m: 'hcenter', icon: <AlignCenterVertical size={15} />, t: 'Align centre' },
-    { m: 'right', icon: <AlignEndVertical size={15} />, t: 'Align right' },
-    { m: 'top', icon: <AlignStartHorizontal size={15} />, t: 'Align top' },
-    { m: 'vcenter', icon: <AlignCenterHorizontal size={15} />, t: 'Align middle' },
-    { m: 'bottom', icon: <AlignEndHorizontal size={15} />, t: 'Align bottom' },
-    { m: 'hdist', icon: <AlignHorizontalSpaceAround size={15} />, t: 'Distribute horizontally' },
-    { m: 'vdist', icon: <AlignVerticalSpaceAround size={15} />, t: 'Distribute vertically' },
+    { m: 'left', icon: <AlignStartVertical size={15} />, t: t('insp.alignLeft') },
+    { m: 'hcenter', icon: <AlignCenterVertical size={15} />, t: t('insp.alignCenter') },
+    { m: 'right', icon: <AlignEndVertical size={15} />, t: t('insp.alignRight') },
+    { m: 'top', icon: <AlignStartHorizontal size={15} />, t: t('insp.alignTop') },
+    { m: 'vcenter', icon: <AlignCenterHorizontal size={15} />, t: t('insp.alignMiddle') },
+    { m: 'bottom', icon: <AlignEndHorizontal size={15} />, t: t('insp.alignBottom') },
+    { m: 'hdist', icon: <AlignHorizontalSpaceAround size={15} />, t: t('insp.distH') },
+    { m: 'vdist', icon: <AlignVerticalSpaceAround size={15} />, t: t('insp.distV') },
   ];
   return (
     <div className="p-4">
-      <Header title={`${count} items selected`} onDelete={deleteSelection} />
+      <Header title={t('insp.selected', { count })} onDelete={deleteSelection} />
       {nodeCount >= 2 && (
-        <Field label="Arrange">
+        <Field label={t('insp.arrange')}>
           <div className="grid grid-cols-4 gap-1.5">
             {items.map((i) => <button key={i.m} className="dac-btn justify-center !px-0" title={i.t} onClick={() => alignSelection(i.m)}>{i.icon}</button>)}
           </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { tr } from '../i18n';
 import {
   Background, BackgroundVariant, ConnectionMode, Controls, MiniMap, ReactFlow, useReactFlow,
   type Edge, type EdgeChange, type Node, type NodeChange, type Connection,
@@ -144,7 +145,7 @@ export function Canvas() {
           // A user pan/zoom (it has an input event) takes the camera back from "follow".
           if (e && usePlayback.getState().follow) {
             setFollow(false);
-            useStore.getState().toast('Stopped following the flow (you moved the view)', 'info');
+            useStore.getState().toast(tr('toast.followStopped'), 'info');
           }
         }}
         connectionMode={ConnectionMode.Loose}

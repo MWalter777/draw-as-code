@@ -4,6 +4,7 @@ import { MessageSquareText } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { PALETTES } from '../render/theme';
 import { groupMarkup, nodeMarkup } from '../render/primitives';
+import { useLocale } from '../store/locale';
 import { computeGroupRects } from '../model/geometry';
 
 const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
@@ -11,7 +12,9 @@ const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 export const TechNode = memo(function TechNode({ id, selected }: NodeProps) {
   const node = useStore((s) => s.diagram.nodes.find((n) => n.id === id));
   const theme = useStore((s) => s.theme);
-  const markup = useMemo(() => (node ? nodeMarkup(node, PALETTES[theme], { idPrefix: 'cv', selected }) : ''), [node, theme, selected]);
+  const locale = useLocale((s) => s.locale);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const markup = useMemo(() => (node ? nodeMarkup(node, PALETTES[theme], { idPrefix: 'cv', selected }) : ''), [node, theme, selected, locale]);
   if (!node) return null;
   return (
     <div className="dac-node" style={{ width: node.w, height: node.h }} data-testid={`node-${id}`}>
@@ -35,10 +38,12 @@ export const GroupNode = memo(function GroupNode({ id, selected }: NodeProps) {
   const diagram = useStore((s) => s.diagram);
   const theme = useStore((s) => s.theme);
   const group = diagram.groups.find((g) => g.id === id);
+  const locale = useLocale((s) => s.locale);
   const rect = useMemo(() => computeGroupRects(diagram).get(id), [diagram, id]);
   const markup = useMemo(
     () => (group && rect ? groupMarkup(group, rect, PALETTES[theme], { selected }) : ''),
-    [group, rect, theme, selected],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [group, rect, theme, selected, locale],
   );
   if (!group || !rect) return null;
   return (

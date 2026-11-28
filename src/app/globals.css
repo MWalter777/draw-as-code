@@ -51,12 +51,13 @@
   color-scheme: dark;
 }
 
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
 }
+/* Only the studio is a fixed, non-scrolling app shell; the landing and legal pages scroll normally. */
+html:has(.dac-studio), html:has(.dac-studio) body { height: 100%; overflow: hidden; }
 kbd { font-family: ui-monospace, monospace; font-size: 0.85em; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--hover); }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
@@ -237,8 +238,8 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 @media (max-width: 900px) { .dac-only-narrow { display: inline-flex !important; } .dac-hide-narrow { display: none !important; } }
 @media (max-width: 560px) { .dac-hide-phone { display: none !important; } }
 .dac-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 70; min-width: 210px; padding: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); }
-.dac-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 13px; text-align: left; }
-.dac-menu button:hover { background: var(--hover); }
+.dac-menu button, .dac-menu a { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 13px; text-align: left; }
+.dac-menu button:hover, .dac-menu a:hover { background: var(--hover); }
 
 /* Play bar on phones: full width, timeline on its own row */
 @media (max-width: 640px) {
@@ -320,3 +321,18 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 @media (prefers-reduced-motion: reduce) {
   .lp *, .lp *::before { animation: none !important; transition: none !important; }
 }
+.dac-spinner { width: 28px; height: 28px; border-radius: 999px; border: 3px solid var(--border); border-top-color: var(--accent); animation: dac-spin .8s linear infinite; }
+@keyframes dac-spin { to { transform: rotate(360deg); } }
+
+/* language picker */
+.dac-lang { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 6px; border-radius: 8px; color: var(--muted); cursor: pointer; }
+.dac-lang:hover { background: var(--hover); color: var(--text); }
+.dac-lang select { appearance: none; background: transparent; border: 0; color: inherit; font: 600 11.5px/1 inherit; cursor: pointer; padding: 0 2px; outline: none; }
+.dac-lang select option { color: #111; }
+.dac-menu-row { padding: 4px 6px; border-top: 1px solid var(--border); }
+
+/* landing language links */
+.lp-lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; }
+.lp-lang a { padding: 3px 7px; border-radius: 7px; font-size: 12px; font-weight: 600; color: #64748b; }
+.lp-lang a:hover { color: #0f172a; }
+.lp-lang a.on { background: #eef2ff; color: #4f46e5; }

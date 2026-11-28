@@ -6,12 +6,13 @@ import { buildTimeline, captionAt, commentsAt, sampleTimeline, type Caption } fr
 import { packetMarkup, pulseMarkup } from '../../render/primitives';
 import { commentBubbleMarkup } from '../../render/svg';
 import { PALETTES } from '../../render/theme';
+import { detectLocale, isLocale, translate, type Locale } from '../../i18n';
 
 /**
  * Animated preview for the landing page: the static diagram is rendered on the server,
  * this component only draws packets, pulses and comment bubbles on top, plus the caption.
  */
-export function LiveDiagram({ diagram, base, frame }: { diagram: Diagram; base: string; frame: Rect }) {
+export function LiveDiagram({ diagram, base, frame, locale = 'en' }: { diagram: Diagram; base: string; frame: Rect; locale?: Locale }) {
   const flow = diagram.flows[0];
   const tl = useMemo(() => (flow ? buildTimeline(diagram, flow) : undefined), [diagram, flow]);
   const overlay = useRef<SVGGElement>(null);
@@ -62,7 +63,7 @@ export function LiveDiagram({ diagram, base, frame }: { diagram: Diagram; base: 
       </div>
       {caption && flow && (
         <div className="lp-live-caption" style={{ ['--c' as string]: flow.color }} aria-live="polite">
-          <span className="lp-live-step">Step {caption.step}/{caption.total}</span>
+          <span className="lp-live-step">{translate(locale, 'play.step', { n: caption.step, total: caption.total })}</span>
           <span key={caption.step} className="lp-live-text">{caption.text}</span>
         </div>
       )}
@@ -71,9 +72,23 @@ export function LiveDiagram({ diagram, base, frame }: { diagram: Diagram; base: 
 }
 
 /** Old share links pointed at "/#share=…": forward them to the studio. */
-export function ShareRedirect() {
+export function ShareRedirect({ lang = 'en' }: { lang?: Locale }) {
   useEffect(() => {
-    if (/[#&]share=/.test(location.hash)) location.replace(`/app${location.hash}`);
-  }, []);
+    document.documentElement.lang = lang;
+    // Language: an explicit ?lang= (from the language links) wins and is remembered; otherwise
+    // send the visitor to the landing page in their saved or browser language.
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('dac:lang'); } catch { /* storage blocked */ }
+    const asked = new URLSearchParams(location.search).get('lang');
+    const want = isLocale(asked) ? asked : isLocale(saved) ? saved : detectLocale(navigator.languages ?? [navigator.language]);
+    if (want !== lang && !isLocale(asked)) { location.replace(`${want === 'en' ? '/' : `/${want}`}${location.hash}`); return; }
+    try { localStorage.setItem('dac:lang', lang); } catch { /* storage blocked */ }
+    if (/[#&]share=/.test(location.hash)) { location.replace(`/app${location.hash}`); return; }
+    // Warm up the studio while the visitor reads, so "Open the studio" is near-instant.
+    const warm = () => { void import('../Studio'); };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(warm) : window.setTimeout(warm, 1500);
+    return () => { if (!w.requestIdleCallback) clearTimeout(id); };
+  }, [lang]);
   return null;
 }

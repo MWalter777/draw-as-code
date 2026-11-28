@@ -1,6 +1,6 @@
 import { AiError, chatFor, serverHasClaudeKey, type ProviderConfig } from '@/ai/providers';
 import { buildRequest, generateDsl } from '@/ai/prompt';
-import { rateLimit } from '@/ai/guard';
+import { limitText, rateLimit, readJsonBody } from '@/ai/guard';
 import { fetchRepo, heuristicDsl, repoContext } from '@/ai/repo';
 
 export const runtime = 'nodejs';
@@ -10,7 +10,13 @@ interface Body extends ProviderConfig { repo?: string; instruction?: string; mod
 
 export async function POST(req: Request) {
   let body: Body;
-  try { body = await req.json(); } catch { return Response.json({ error: 'Invalid JSON body.' }, { status: 400 }); }
+  try {
+    body = await readJsonBody<Body>(req, 20_000);
+    body.repo = limitText(body.repo, 500, 'repo');
+    body.instruction = limitText(body.instruction, 4_000, 'instruction');
+  } catch (e) {
+    return Response.json({ error: (e as Error).message }, { status: e instanceof AiError ? e.status : 400 });
+  }
   if (!body.repo?.trim()) return Response.json({ error: 'Paste a GitHub repository URL.' }, { status: 400 });
 
   let repo;

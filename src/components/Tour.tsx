@@ -6,6 +6,16 @@ import { usePlayback } from '../store/playback';
 import { addFlow, addNode, connect, updateFlow } from '../store/actions';
 import { togglePlay } from './PlaybackBar';
 import { emptyDiagram, type Diagram, type NodeKind } from '../model/types';
+import { TOUR } from '../i18n/tour';
+import { useLocale, useT } from '../store/locale';
+
+/** Renders the tour's light markup: **bold**, [[key]], and a trailing "> tip" line. */
+function rich(text: string): React.ReactNode {
+  const [main, tip] = text.split('\n> ');
+  const inline = (t: string) => t.split(/(\*\*[^*]+\*\*|\[\[[^\]]+\]\])/g).map((part, i) =>
+    part.startsWith('**') ? <b key={i}>{part.slice(2, -2)}</b> : part.startsWith('[[') ? <kbd key={i}>{part.slice(2, -2)}</kbd> : part);
+  return <>{inline(main)}{tip && <span className="mt-1 block text-[11.5px] text-[var(--muted)]">{inline(tip)}</span>}</>;
+}
 
 /*
   Optional guided tour: builds a minimal animated diagram (client → API → database) step by step.
@@ -51,11 +61,13 @@ const SLOT: Partial<Record<NodeKind, { x: number; y: number }>> = { browser: { x
 
 function useSteps(): Step[] {
   const rf = useReactFlow();
+  const locale = useLocale((s) => s.locale);
+  const T = TOUR[locale];
   const fit = () => setTimeout(() => rf.fitView({ padding: 0.35, duration: 400, maxZoom: 1.1 }), 60);
   const addKind = (k: NodeKind) => () => { if (!byKind(st().diagram, k)) { addNode(k, SLOT[k]!); fit(); } };
-  const shapeStep = (k: NodeKind, name: string, extra: string): Step => ({
-    title: `Add a ${name}`,
-    body: <>Drag <b>{name}</b> from the Shapes panel onto the canvas, or just click it. {extra}</>,
+  const shapeStep = (k: NodeKind, key: 'client' | 'service' | 'database'): Step => ({
+    title: T.shapeTitle.replace('{name}', T.names[key]),
+    body: rich(T.shapeBody.replace('{name}', T.names[key]).replace('{extra}', T[key].body)),
     prepare: () => st().set({ leftTab: 'shapes' }),
     target: () => `[data-testid="shape-${k}"]`,
     done: (s) => !!byKind(s.d, k),
@@ -64,41 +76,36 @@ function useSteps(): Step[] {
 
   return [
     {
-      title: 'Build your first animated diagram',
-      body: (
-        <>
-          In about two minutes you'll draw a <b>web app → API → database</b> architecture, connect it, and make a request
-          travel through it. We'll start on a blank canvas; your current diagram stays saved under <b>Mine</b>.
-        </>
-      ),
+      title: T.intro.title,
+      body: rich(T.intro.body),
       primary: {
-        label: 'Start on a blank canvas',
+        label: T.intro.primary!,
         run: () => {
           const s = st();
           if (s.diagram.name !== TOUR_NAME || s.diagram.nodes.length) s.load(emptyDiagram(TOUR_NAME));
         },
       },
     },
-    shapeStep('browser', 'Web client', 'This is who sends the requests.'),
-    shapeStep('service', 'Microservice', 'Put it to the right of the client.'),
-    shapeStep('database', 'SQL database', 'This is where the API stores data.'),
+    shapeStep('browser', 'client'),
+    shapeStep('service', 'service'),
+    shapeStep('database', 'database'),
     {
-      title: 'Connect client → API',
-      body: <>Hover the <b>Web client</b>: small dots appear on its sides. Drag from a dot onto the <b>Microservice</b> to draw an arrow.</>,
+      title: T.connect1.title,
+      body: rich(T.connect1.body),
       target: (s) => nodeSel(byKind(s.d, 'browser')?.id),
       done: (s) => !!parts(s.d).e1,
       auto: () => { const p = parts(st().diagram); if (p.c && p.s) connect(p.c.id, p.s.id); },
     },
     {
-      title: 'Connect API → database',
-      body: <>Same again: drag from the <b>Microservice</b> to the <b>SQL database</b>.</>,
+      title: T.connect2.title,
+      body: rich(T.connect2.body),
       target: (s) => nodeSel(byKind(s.d, 'service')?.id),
       done: (s) => !!parts(s.d).e2,
       auto: () => { const p = parts(st().diagram); if (p.s && p.db) connect(p.s.id, p.db.id); },
     },
     {
-      title: 'Label a connection',
-      body: <>Click the arrow between the client and the API, then type a protocol such as <b>HTTPS</b> in the <b>Inspector</b> on the right and press Enter.</>,
+      title: T.label.title,
+      body: rich(T.label.body),
       prepare: () => st().set({ rightTab: 'inspect' }),
       target: (s) => edgeSel(parts(s.d).e1?.id),
       done: (s) => s.d.edges.some((e) => !!e.label),
@@ -108,25 +115,20 @@ function useSteps(): Step[] {
       },
     },
     {
-      title: 'Create a data flow',
-      body: <>A <b>flow</b> is a script of steps that animates how a request moves. Open the <b>Flows</b> tab and press <b>New</b>.</>,
+      title: T.flow.title,
+      body: rich(T.flow.body),
       prepare: () => st().set({ rightTab: 'flows' }),
       target: () => '[data-testid="add-flow"]',
       done: (s) => s.d.flows.length > 0,
       auto: () => { if (!st().diagram.flows.length) addFlow(); },
     },
     {
-      title: 'Record the steps',
-      body: (
-        <>
-          Recording is on. Click the <b>client → API</b> arrow, then the <b>API → database</b> arrow.
-          <span className="mt-1 block text-[11.5px] text-[var(--muted)]">Tip: <kbd>Shift</kbd>+click an arrow to add a reply travelling back.</span>
-        </>
-      ),
+      title: T.record.title,
+      body: rich(T.record.body),
       prepare: () => { const s = st(); s.set({ rightTab: 'flows', recording: true, activeFlowId: s.activeFlowId ?? s.diagram.flows[0]?.id }); },
       target: () => '.react-flow__edges',
       done: (s) => (s.d.flows.find((f) => f.id === s.activeFlowId)?.steps.length ?? 0) >= 2,
-      autoLabel: 'Record a request + reply for me',
+      autoLabel: T.record.autoLabel,
       auto: () => {
         const s = st();
         const p = parts(s.diagram);
@@ -145,33 +147,33 @@ function useSteps(): Step[] {
       },
     },
     {
-      title: 'Press Play',
-      body: <>Watch the request travel through your system. Use the play bar at the bottom, or press <kbd>Space</kbd>. You can scrub, step and change the speed.</>,
+      title: T.play.title,
+      body: rich(T.play.body),
       prepare: () => st().set({ recording: false }),
       target: () => '[data-testid="play"]',
       done: (s) => s.playing || s.time > 0,
       auto: () => { if (!usePlayback.getState().playing) togglePlay(); },
     },
     {
-      title: "It's also code",
-      body: <>Everything you drew is plain text. Open the <b>Code</b> panel: edit a line and the canvas updates, or drag on the canvas and the code updates.</>,
+      title: T.code.title,
+      body: rich(T.code.body),
       target: () => '[data-testid="toggle-code"]',
       done: (s) => s.codeOpen,
       auto: () => st().set({ codeOpen: true }),
       optional: true,
     },
     {
-      title: 'Share it',
-      body: <>Open <b>Export</b> to download a PNG/SVG, or an animated <b>GIF</b> or <b>MP4</b> of your flow.</>,
+      title: T.share.title,
+      body: rich(T.share.body),
       target: () => '[data-testid="export-btn"]',
       done: (s) => s.exportOpen,
       auto: () => st().set({ exportOpen: true }),
       optional: true,
     },
     {
-      title: "You're all set! 🎉",
-      body: <>You built an animated architecture diagram. Next, explore the <b>templates</b> (autoscaling, read replicas, sagas, Kubernetes…) or press <kbd>Ctrl</kbd>+<kbd>K</kbd> for every command.</>,
-      primary: { label: 'Browse templates', run: () => st().set({ leftTab: 'templates', exportOpen: false }) },
+      title: T.done.title,
+      body: rich(T.done.body),
+      primary: { label: T.done.primary!, run: () => st().set({ leftTab: 'templates', exportOpen: false }) },
     },
   ];
 }
@@ -183,6 +185,7 @@ export function startTour() {
 export function Tour() {
   const step = useStore((s) => s.tourStep);
   const steps = useSteps();
+  const t = useT();
   const d = useStore((s) => s.diagram);
   const codeOpen = useStore((s) => s.codeOpen);
   const exportOpen = useStore((s) => s.exportOpen);
@@ -242,11 +245,11 @@ export function Tour() {
     if (!invite) return null;
     return (
       <div className="dac-tour-card fixed bottom-6 right-[300px] z-[65] w-[300px]" data-testid="tour-invite">
-        <div className="mb-1 flex items-center gap-2 text-[13px] font-semibold"><Sparkles size={15} className="text-[var(--accent)]" /> New here?</div>
-        <p className="mb-3 text-[12px] leading-5 text-[var(--muted)]">Take a 2-minute guided tour and build your first animated diagram.</p>
+        <div className="mb-1 flex items-center gap-2 text-[13px] font-semibold"><Sparkles size={15} className="text-[var(--accent)]" /> {t('tour.newHere')}</div>
+        <p className="mb-3 text-[12px] leading-5 text-[var(--muted)]">{t('tour.invite')}</p>
         <div className="flex gap-2">
-          <button className="dac-btn dac-btn-primary flex-1 justify-center" onClick={() => { markSeen(); startTour(); }} data-testid="tour-invite-start">Start the tour</button>
-          <button className="dac-btn" onClick={markSeen}>No thanks</button>
+          <button className="dac-btn dac-btn-primary flex-1 justify-center" onClick={() => { markSeen(); startTour(); }} data-testid="tour-invite-start">{t('tour.start')}</button>
+          <button className="dac-btn" onClick={markSeen}>{t('tour.noThanks')}</button>
         </div>
       </div>
     );
@@ -262,12 +265,12 @@ export function Tour() {
           style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
         />
       )}
-      <div className="dac-tour-card fixed left-[264px] top-[60px] z-[80] w-[340px]" role="dialog" aria-label="Guided tour" data-testid="tour">
+      <div className="dac-tour-card fixed left-[264px] top-[60px] z-[80] w-[340px]" role="dialog" aria-label={t('tour.label')} data-testid="tour">
         <div className="mb-2 flex items-center gap-2">
           <GraduationCap size={15} className="text-[var(--accent)]" />
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Guided tour · {step + 1}/{steps.length}</span>
-          {cur.optional && <span className="rounded-full bg-[var(--hover)] px-1.5 text-[10px] text-[var(--muted)]">optional</span>}
-          <button className="dac-icon-btn ml-auto" title="End tour" onClick={close} data-testid="tour-close"><X size={14} /></button>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">{t('tour.progress', { n: step + 1, total: steps.length })}</span>
+          {cur.optional && <span className="rounded-full bg-[var(--hover)] px-1.5 text-[10px] text-[var(--muted)]">{t('tour.optional')}</span>}
+          <button className="dac-icon-btn ml-auto" title={t('tour.end')} onClick={close} data-testid="tour-close"><X size={14} /></button>
         </div>
         <div className="mb-1 h-1 overflow-hidden rounded-full bg-[var(--hover)]">
           <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300" style={{ width: `${((step + (isDone ? 1 : 0)) / steps.length) * 100}%` }} />
@@ -277,18 +280,18 @@ export function Tour() {
           {cur.title}
         </div>
         <div className="mt-1.5 text-[12.5px] leading-5">{cur.body}</div>
-        {isDone && <div className="mt-2 text-[12px] font-medium text-emerald-600">Nice! Moving on…</div>}
+        {isDone && <div className="mt-2 text-[12px] font-medium text-emerald-600">{t('tour.nice')}</div>}
         <div className="mt-4 flex items-center gap-2">
-          {step > 0 && <button className="dac-icon-btn" title="Back" onClick={() => go(step - 1)}><ChevronLeft size={16} /></button>}
+          {step > 0 && <button className="dac-icon-btn" title={t('common.back')} onClick={() => go(step - 1)}><ChevronLeft size={16} /></button>}
           {cur.auto && !isDone && (
-            <button className="dac-btn" onClick={cur.auto} data-testid="tour-auto"><Wand2 size={13} /> {cur.autoLabel ?? 'Do it for me'}</button>
+            <button className="dac-btn" onClick={cur.auto} data-testid="tour-auto"><Wand2 size={13} /> {cur.autoLabel ?? t('tour.doIt')}</button>
           )}
           <div className="ml-auto flex gap-2">
             {cur.primary ? (
               <button className="dac-btn dac-btn-primary" onClick={() => { cur.primary!.run(); go(step + 1); }} data-testid="tour-primary">{cur.primary.label}</button>
             ) : (
               <button className={`dac-btn ${isDone ? 'dac-btn-primary' : ''}`} onClick={() => go(step + 1)} data-testid="tour-next">
-                {isDone ? 'Next' : cur.optional ? 'Skip' : 'Skip step'}
+                {isDone ? t('common.next') : cur.optional ? t('tour.skip') : t('tour.skipStep')}
               </button>
             )}
           </div>

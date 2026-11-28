@@ -2,7 +2,7 @@ import type { DEdge, DGroup, DNode, Diagram, EdgeStyle, Flow, GroupKind, NodeKin
 import { NODE_H, NODE_W, uid } from '../model/types';
 import { allIds, computeGroupRects, descendantGroupIds, descendantNodeIds, rectCenter, uniqueId } from '../model/geometry';
 import { autoLayout, groupAt } from '../model/layout';
-import { GROUP_BY_KIND, shapeOf } from '../library/shapes';
+import { groupTitle, shapeTitle, tr } from '../i18n';
 import { EMPTY_SEL, useStore } from './diagram';
 
 const st = () => useStore.getState();
@@ -13,7 +13,7 @@ export function addNode(kind: NodeKind, at: { x: number; y: number }, groupId?: 
   let id = '';
   st().update((d) => {
     id = uniqueId(kind === 'loadbalancer' ? 'lb' : kind, allIds(d));
-    const n: DNode = { id, kind, label: shapeOf(kind).title, x: Math.round(at.x - NODE_W / 2), y: Math.round(at.y - NODE_H / 2), w: NODE_W, h: NODE_H };
+    const n: DNode = { id, kind, label: shapeTitle(kind), x: Math.round(at.x - NODE_W / 2), y: Math.round(at.y - NODE_H / 2), w: NODE_W, h: NODE_H };
     const g = groupId ?? groupAt(d, at);
     if (g) n.groupId = g;
     return { ...d, nodes: [...d.nodes, n] };
@@ -27,7 +27,7 @@ export function addGroup(kind: GroupKind, at: { x: number; y: number }): string 
   st().update((d) => {
     id = uniqueId(kind, allIds(d));
     const parentId = groupAt(d, at);
-    const g: DGroup = { id, kind, label: GROUP_BY_KIND.get(kind)?.title ?? 'Group', x: Math.round(at.x - 160), y: Math.round(at.y - 90), w: 320, h: 180 };
+    const g: DGroup = { id, kind, label: groupTitle(kind), x: Math.round(at.x - 160), y: Math.round(at.y - 90), w: 320, h: 180 };
     if (parentId) g.parentId = parentId;
     return { ...d, groups: [...d.groups, g] };
   });
@@ -232,7 +232,7 @@ export function addFlow(): string {
   let id = '';
   st().update((d) => {
     id = uid();
-    const f: Flow = { id, name: `Flow ${d.flows.length + 1}`, color: FLOW_COLORS[d.flows.length % FLOW_COLORS.length], steps: [] };
+    const f: Flow = { id, name: tr('flows.defaultName', { n: d.flows.length + 1 }), color: FLOW_COLORS[d.flows.length % FLOW_COLORS.length], steps: [] };
     return { ...d, flows: [...d.flows, f] };
   }, { origin: 'panel' });
   st().set({ activeFlowId: id, recording: true, rightTab: 'flows' });

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
 import { Info, Upload, X } from 'lucide-react';
-import { shapeOf } from '../library/shapes';
+import { isLocale, shapeTitle, templateText, tr } from '../i18n';
+import { useLocale, useT } from '../store/locale';
 import { useStore } from '../store/diagram';
 import { lastDocId, loadDoc, saveDoc } from '../store/persist';
 import { loadTemplate } from '../library/load';
@@ -16,12 +17,18 @@ import { TopBar, useImportFile } from './TopBar';
 import { Library } from './Library';
 import { Inspector } from './Inspector';
 import { FlowPanel } from './FlowPanel';
-import { CodePanel } from './CodePanel';
 import { PlaybackBar, toggleFollow, togglePlay } from './PlaybackBar';
-import { ExportDialog } from './ExportDialog';
-import { CommandPalette } from './CommandPalette';
-import { AiDialog } from './AiDialog';
-import { RepoDialog } from './RepoDialog';
+import dynamic from 'next/dynamic';
+
+// Heavy parts load on first use, so the canvas appears quickly.
+const CodePanel = dynamic(() => import('./CodePanel').then((m) => m.CodePanel), {
+  ssr: false,
+  loading: () => <div className="p-4 text-[12px] text-[var(--muted)]">{tr('common.loadingEditor')}</div>,
+});
+const ExportDialog = dynamic(() => import('./ExportDialog').then((m) => m.ExportDialog), { ssr: false });
+const CommandPalette = dynamic(() => import('./CommandPalette').then((m) => m.CommandPalette), { ssr: false });
+const AiDialog = dynamic(() => import('./AiDialog').then((m) => m.AiDialog), { ssr: false });
+const RepoDialog = dynamic(() => import('./RepoDialog').then((m) => m.RepoDialog), { ssr: false });
 import { Toasts } from './Toasts';
 import { Tour } from './Tour';
 import { usePlayback } from '../store/playback';
@@ -46,6 +53,12 @@ function StudioInner() {
   const rightTab = useStore((s) => s.rightTab);
   const set = useStore((s) => s.set);
   const narrow = useNarrow();
+  const tt = useT();
+  useLocale((s) => s.locale); // re-render the whole studio (and canvas subtitles) on language change
+  const exportOpen = useStore((s) => s.exportOpen);
+  const paletteOpen = useStore((s) => s.paletteOpen);
+  const aiOpen = useStore((s) => s.aiOpen);
+  const repoOpen = useStore((s) => s.repoOpen);
   const leftOpen = useStore((s) => s.leftOpen);
   const rightOpen = useStore((s) => s.rightOpen);
   const [ready, setReady] = useState(false);
@@ -68,6 +81,9 @@ function StudioInner() {
     if (booted.current) return;
     booted.current = true;
     (async () => {
+      // ?lang=es (links from the Spanish landing page) switches the studio language.
+      const lang = new URLSearchParams(location.search).get('lang');
+      if (isLocale(lang)) useLocale.getState().setLocale(lang);
       const shared = shareFromHash(location.hash);
       if (shared) {
         // Drop the fragment so a reload doesn't re-import over later edits.
@@ -76,7 +92,7 @@ function StudioInner() {
           const d = await decodeShare(shared);
           useStore.getState().load(d);
           useStore.getState().set({ activeFlowId: d.flows[0]?.id });
-          useStore.getState().toast(`Opened shared diagram "${d.name}". It is saved as your own copy.`, 'success');
+          useStore.getState().toast(tr('toast.sharedOpened', { name: d.name }), 'success');
           setReady(true);
           return;
         } catch (e) {
@@ -89,9 +105,10 @@ function StudioInner() {
       if (tpl && TEMPLATES.some((t) => t.id === tpl)) {
         history.replaceState(null, '', location.pathname);
         const d = await loadTemplate(tpl);
+        d.name = templateText(TEMPLATES.find((x) => x.id === tpl)!).name;
         useStore.getState().load(d);
         useStore.getState().set({ activeFlowId: d.flows[0]?.id });
-        useStore.getState().toast(`Opened "${d.name}": press Play to watch the data flow`, 'success');
+        useStore.getState().toast(tr('toast.templateOpened', { name: d.name }), 'success');
         setReady(true);
         return;
       }
@@ -131,7 +148,7 @@ function StudioInner() {
       if (mod && k === 'e') { e.preventDefault(); s.set({ exportOpen: true }); return; }
       if (mod && k === 'i') { e.preventDefault(); s.set({ aiOpen: true }); return; }
       if (mod && k === '/') { e.preventDefault(); s.set({ codeOpen: !s.codeOpen }); return; }
-      if (mod && k === 's') { e.preventDefault(); saveDoc(s.diagram).then(() => s.toast('Saved in this browser', 'success')); return; }
+      if (mod && k === 's') { e.preventDefault(); saveDoc(s.diagram).then(() => s.toast(tr('toast.saved'), 'success')); return; }
       if (isTyping(e)) return;
       if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); s.undo(); return; }
       if ((mod && k === 'y') || (mod && k === 'z' && e.shiftKey)) { e.preventDefault(); s.redo(); return; }
@@ -154,7 +171,7 @@ function StudioInner() {
 
   return (
     <div
-      className="flex h-screen flex-col bg-[var(--bg)] text-[var(--text)]"
+      className="dac-studio flex h-[100dvh] flex-col bg-[var(--bg)] text-[var(--text)]"
       onDragEnter={(e) => { if (hasFiles(e)) { dragDepth.current++; setDragging(true); } }}
       onDragLeave={(e) => { if (hasFiles(e) && --dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false); } }}
       onDragOver={(e) => { if (hasFiles(e)) e.preventDefault(); }}
@@ -198,10 +215,10 @@ function StudioInner() {
                 data-testid={`tab-${t}`}
                 className={`flex-1 rounded-lg px-2 py-1.5 text-[12px] font-medium transition ${rightTab === t ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--muted)] hover:bg-[var(--hover)]'}`}
               >
-                {t === 'inspect' ? 'Inspector' : 'Flows'}
+                {t === 'inspect' ? tt('studio.inspector') : tt('studio.flows')}
               </button>
             ))}
-            {narrow && <button className="dac-icon-btn" onClick={() => set({ rightOpen: false })} aria-label="Close details" data-testid="close-details"><X size={16} /></button>}
+            {narrow && <button className="dac-icon-btn" onClick={() => set({ rightOpen: false })} aria-label={tt('studio.closeDetails')} data-testid="close-details"><X size={16} /></button>}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">{rightTab === 'inspect' ? <Inspector /> : <FlowPanel />}</div>
         </aside>
@@ -211,15 +228,15 @@ function StudioInner() {
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-indigo-500/10 backdrop-blur-[2px]">
           <div className="rounded-2xl border-2 border-dashed border-indigo-400 bg-[var(--panel)] px-10 py-8 text-center shadow-2xl">
             <Upload className="mx-auto mb-2 text-indigo-500" />
-            <div className="font-semibold">Drop to import</div>
+            <div className="font-semibold">{tt('studio.drop')}</div>
             <div className="text-[12px] text-[var(--muted)]">.dac.json · .drawio · Mermaid · DSL</div>
           </div>
         </div>
       )}
-      <ExportDialog />
-      <CommandPalette />
-      <AiDialog />
-      <RepoDialog />
+      {exportOpen && <ExportDialog />}
+      {paletteOpen && <CommandPalette />}
+      {aiOpen && <AiDialog />}
+      {repoOpen && <RepoDialog />}
       <Tour />
       <Toasts />
     </div>
@@ -230,11 +247,12 @@ function StudioInner() {
 function SelectionChip() {
   const node = useStore((s) => (s.selection.nodes.length === 1 ? s.diagram.nodes.find((n) => n.id === s.selection.nodes[0]) : undefined));
   const set = useStore((s) => s.set);
+  const t = useT();
   if (!node) return null;
   return (
     <button className="dac-sel-chip" onClick={() => set({ rightOpen: true, rightTab: 'inspect' })} data-testid="selection-chip">
       <Info size={14} /> <span className="truncate font-medium">{node.label}</span>
-      <span className="text-[var(--muted)]">· {shapeOf(node.kind).title} · details</span>
+      <span className="text-[var(--muted)]">· {shapeTitle(node.kind)} · {t('studio.details')}</span>
     </button>
   );
 }

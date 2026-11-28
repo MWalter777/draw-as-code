@@ -8,6 +8,14 @@ import { exportNative } from '../io/native';
 import { exportMermaid } from '../io/mermaid';
 import { serialize } from '../dsl/serializer';
 import type { ThemeName } from '../render/theme';
+import type { MessageKey } from '../i18n';
+import { useT } from '../store/locale';
+
+/** Format names and subtitles that need translating (the rest are proper names). */
+const FMT_KEYS: Record<string, MessageKey> = {
+  Video: 'exp.video', Project: 'exp.project', Code: 'exp.code',
+  'High-res image': 'exp.png', 'Vector, editable': 'exp.svg', 'Animated flow': 'exp.gif', 'DSL text': 'exp.dsl',
+};
 
 type Format = 'png' | 'svg' | 'gif' | 'mp4' | 'json' | 'mermaid' | 'dsl';
 
@@ -28,6 +36,8 @@ export function ExportDialog() {
   const appTheme = useStore((s) => s.theme);
   const activeFlowId = useStore((s) => s.activeFlowId);
   const toast = useStore((s) => s.toast);
+  const t = useT();
+  const lx = (s: string) => (FMT_KEYS[s] ? t(FMT_KEYS[s]) : s);
   const [format, setFormat] = useState<Format>('png');
   const [theme, setTheme] = useState<ThemeName>(appTheme);
   const [scale, setScale] = useState(2);
@@ -72,37 +82,37 @@ export function ExportDialog() {
         downloadBlob(new Blob([r.text], { type: 'text/plain' }), `${base}.mmd`);
         r.warnings.forEach((w) => toast(w, 'info'));
       } else {
-        if (!flowId) { toast('Create a flow first to export an animation', 'error'); return; }
+        if (!flowId) { toast(t('exp.needFlow'), 'error'); return; }
         abort.current = new AbortController();
         setBusy(0);
         const o = { flowId, theme, fps, maxWidth: width, captions, onProgress: (p: number) => setBusy(p), signal: abort.current.signal };
         if (format === 'gif') downloadBlob(await exportGif(d, o), `${base}.gif`);
         else { const r = await exportVideo(d, o); downloadBlob(r.blob, `${base}.${r.ext}`); }
       }
-      toast(`Exported ${fmt.title}`, 'success');
+      toast(t('exp.done', { format: lx(fmt.title) }), 'success');
       setBusy(null);
     } catch (e) {
       setBusy(null);
-      if ((e as Error).name !== 'AbortError') toast(`Export failed: ${(e as Error).message}`, 'error');
+      if ((e as Error).name !== 'AbortError') toast(t('exp.failed', { error: (e as Error).message }), 'error');
     }
   };
 
   const copy = async () => {
     try {
       await copyPngToClipboard(d, { theme, background: !transparent, scale });
-      toast('PNG copied to clipboard', 'success');
+      toast(t('exp.copied'), 'success');
     } catch (e) {
-      toast(`Copy failed: ${(e as Error).message}`, 'error');
+      toast(t('exp.copyFailed', { error: (e as Error).message }), 'error');
     }
   };
 
   return (
     <div className="dac-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="dac-modal max-h-[calc(100dvh-16px)] w-[860px] max-w-[calc(100vw-16px)] overflow-y-auto" role="dialog" aria-label="Export" data-testid="export-dialog">
+      <div className="dac-modal max-h-[calc(100dvh-16px)] w-[860px] max-w-[calc(100vw-16px)] overflow-y-auto" role="dialog" aria-label={t('exp.title')} data-testid="export-dialog">
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
           <div>
-            <div className="text-[15px] font-semibold">Export diagram</div>
-            <div className="text-[12px] text-[var(--muted)]">Images, animations, and files you can import later</div>
+            <div className="text-[15px] font-semibold">{t('exp.title')}</div>
+            <div className="text-[12px] text-[var(--muted)]">{t('exp.sub')}</div>
           </div>
           <button className="dac-icon-btn" onClick={close}><X size={16} /></button>
         </div>
@@ -115,56 +125,56 @@ export function ExportDialog() {
               {FORMATS.map((f) => (
                 <button key={f.id} onClick={() => setFormat(f.id)} className={`dac-format ${format === f.id ? 'on' : ''}`} data-testid={`fmt-${f.id}`}>
                   {f.icon}
-                  <span className="text-left"><span className="block text-[12.5px] font-semibold leading-4">{f.title}</span><span className="block text-[10.5px] leading-4 text-[var(--muted)]">{f.sub}</span></span>
+                  <span className="text-left"><span className="block text-[12.5px] font-semibold leading-4">{lx(f.title)}</span><span className="block text-[10.5px] leading-4 text-[var(--muted)]">{lx(f.sub)}</span></span>
                 </button>
               ))}
             </div>
             {['png', 'svg', 'gif', 'mp4'].includes(format) && (
-              <Row label="Theme">
+              <Row label={t('exp.theme')}>
                 <div className="dac-seg">
-                  {(['light', 'dark'] as const).map((t) => <button key={t} className={theme === t ? 'on' : ''} onClick={() => setTheme(t)}>{t === 'light' ? 'Light' : 'Dark'}</button>)}
+                  {(['light', 'dark'] as const).map((th) => <button key={th} className={theme === th ? 'on' : ''} onClick={() => setTheme(th)}>{th === 'light' ? t('common.light') : t('common.dark')}</button>)}
                 </div>
               </Row>
             )}
             {format === 'png' && (
-              <Row label="Resolution">
+              <Row label={t('exp.resolution')}>
                 <div className="dac-seg">{[1, 2, 3, 4].map((s) => <button key={s} className={scale === s ? 'on' : ''} onClick={() => setScale(s)}>{s}×</button>)}</div>
               </Row>
             )}
             {(format === 'png' || format === 'svg') && (
-              <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} /> Transparent background</label>
+              <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} /> {t('exp.transparent')}</label>
             )}
             {fmt.animated && (
               <>
-                <Row label="Flow">
+                <Row label={t('exp.flow')}>
                   <select className="dac-input" value={flowId ?? ''} onChange={(e) => setFlowId(e.target.value)}>
-                    {d.flows.length === 0 && <option value="">No flows yet</option>}
+                    {d.flows.length === 0 && <option value="">{t('exp.noFlows')}</option>}
                     {d.flows.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
                 </Row>
                 {(d.flows.find((f) => f.id === flowId)?.steps.some((s) => s.note) || d.nodes.some((n) => n.comment)) && (
-                  <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} data-testid="export-captions" /> Show captions and node comments</label>
+                  <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} data-testid="export-captions" /> {t('exp.captions')}</label>
                 )}
-                <Row label="Frame rate">
+                <Row label={t('exp.fps')}>
                   <div className="dac-seg">{(format === 'gif' ? [12, 15, 20, 24] : [24, 30, 60]).map((v) => <button key={v} className={fps === v ? 'on' : ''} onClick={() => setFps(v)}>{v}</button>)}</div>
                 </Row>
-                <Row label="Width">
+                <Row label={t('exp.width')}>
                   <div className="dac-seg">{(format === 'gif' ? [640, 960, 1280] : [960, 1280, 1920]).map((v) => <button key={v} className={width === v ? 'on' : ''} onClick={() => setWidth(v)}>{v}px</button>)}</div>
                 </Row>
               </>
             )}
             {busy !== null && (
               <div className="mb-3">
-                <div className="mb-1 flex justify-between text-[11px] text-[var(--muted)]"><span>Rendering frames…</span><span>{Math.round(busy * 100)}%</span></div>
+                <div className="mb-1 flex justify-between text-[11px] text-[var(--muted)]"><span>{t('exp.rendering')}</span><span>{Math.round(busy * 100)}%</span></div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-[var(--hover)]"><div className="h-full rounded-full bg-[var(--accent)] transition-[width]" style={{ width: `${busy * 100}%` }} /></div>
               </div>
             )}
             <div className="mt-2 flex gap-2">
               <button className="dac-btn dac-btn-primary flex-1 justify-center" onClick={run} disabled={busy !== null} data-testid="do-export">
-                {busy !== null ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} Download
+                {busy !== null ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} {t('exp.download', { format: lx(FORMATS.find((f) => f.id === format)?.title ?? '') })}
               </button>
-              {format === 'png' && <button className="dac-btn" onClick={copy} title="Copy PNG to clipboard"><Clipboard size={14} /></button>}
-              {busy !== null && <button className="dac-btn" onClick={() => abort.current?.abort()}>Cancel</button>}
+              {format === 'png' && <button className="dac-btn" onClick={copy} title={t('exp.copyPng')}><Clipboard size={14} /></button>}
+              {busy !== null && <button className="dac-btn" onClick={() => abort.current?.abort()}>{t('common.cancel')}</button>}
             </div>
           </div>
         </div>

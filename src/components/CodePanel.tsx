@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { tr } from '../i18n';
+import { useT } from '../store/locale';
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
@@ -73,6 +75,7 @@ function toCm(diags: Diagnostic[], len: number): CmDiagnostic[] {
 }
 
 export function CodePanel() {
+  const t = useT();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | undefined>(undefined);
   const applying = useRef(false);
@@ -136,31 +139,31 @@ export function CodePanel() {
 
   const copy = () => {
     navigator.clipboard.writeText(view.current?.state.doc.toString() ?? '');
-    useStore.getState().toast('Code copied', 'success');
+    useStore.getState().toast(tr('toast.codeCopied'), 'success');
   };
 
   return (
     <div className="flex h-full flex-col" data-testid="code-panel">
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-2">
         <Code2 size={15} className="text-[var(--accent)]" />
-        <span className="text-[13px] font-semibold">Diagram as code</span>
+        <span className="text-[13px] font-semibold">{t('code.title')}</span>
         <span className="ml-1 flex items-center gap-1 text-[11px] text-[var(--muted)]">
           {status.errors ? (
-            <><AlertTriangle size={12} className="text-rose-500" />{status.errors} error{status.errors > 1 ? 's' : ''} · canvas paused</>
+            <><AlertTriangle size={12} className="text-rose-500" />{t('code.errorsPaused', { n: status.errors })}</>
           ) : status.warnings ? (
-            <><AlertTriangle size={12} className="text-amber-500" />{status.warnings} warning{status.warnings > 1 ? 's' : ''}</>
+            <><AlertTriangle size={12} className="text-amber-500" />{t('code.warnings', { n: status.warnings })}</>
           ) : (
-            <><CheckCircle2 size={12} className="text-emerald-500" />in sync</>
+            <><CheckCircle2 size={12} className="text-emerald-500" />{t('code.inSync')}</>
           )}
         </span>
         <div className="ml-auto flex items-center gap-1">
-          <button className="dac-icon-btn" title="Copy code" onClick={copy}><Copy size={14} /></button>
-          <button className="dac-icon-btn" title="Hide code (Ctrl+/)" onClick={() => set({ codeOpen: false })}><X size={14} /></button>
+          <button className="dac-icon-btn" title={t('code.copy')} onClick={copy}><Copy size={14} /></button>
+          <button className="dac-icon-btn" title={t('code.hide')} onClick={() => set({ codeOpen: false })}><X size={14} /></button>
         </div>
       </div>
       <div ref={host} className="dac-code min-h-0 flex-1 overflow-hidden" />
       <details className="border-t border-[var(--border)] px-3 py-2 text-[11.5px] text-[var(--muted)]">
-        <summary className="cursor-pointer select-none font-medium">Syntax cheatsheet</summary>
+        <summary className="cursor-pointer select-none font-medium">{t('code.cheatsheet')}</summary>
         <pre className="mt-2 whitespace-pre-wrap font-mono leading-5">{`svc api "Orders API"      # <kind> <id> "label"
 vpc prod "Prod" { ... }   # group block
 a -> b : HTTPS            # sync edge + label

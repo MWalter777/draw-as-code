@@ -4,6 +4,7 @@ import { GROUP_BY_KIND, nodeColor, shapeOf } from '../library/shapes';
 import { arrowHead, labelSize, type EdgeGeom } from './edgePath';
 import { FONT, type Palette } from './theme';
 import { GROUP_ICONS, iconSvg } from './icons';
+import { groupTitle, shapeTitle } from '../i18n';
 
 export const escXml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -33,7 +34,7 @@ export function nodeMarkup(n: DNode, p: Palette, opts: { idPrefix?: string; sele
     `<rect x="${tx}" y="${ty}" width="${tile}" height="${tile}" rx="10" fill="url(#${gid})"/>`,
     iconSvg(shape.icon, tx + (tile - 22) / 2, ty + (tile - 22) / 2, 22, '#ffffff', 2),
     `<text x="${textX}" y="${h / 2 - 3}" font-family="${FONT}" font-size="13.5" font-weight="600" fill="${p.text}">${escXml(truncate(n.label, maxChars))}</text>`,
-    `<text x="${textX}" y="${h / 2 + 14}" font-family="${FONT}" font-size="11" fill="${p.subtext}">${escXml(truncate(shape.title, maxChars + 2))}</text>`,
+    `<text x="${textX}" y="${h / 2 + 14}" font-family="${FONT}" font-size="11" fill="${p.subtext}">${escXml(truncate(shapeTitle(n.kind), maxChars + 2))}</text>`,
   ].join('');
 }
 
@@ -47,7 +48,7 @@ export function groupMarkup(g: DGroup, r: Rect, p: Palette, opts: { selected?: b
     `<rect x="12" y="9" width="${labelW}" height="22" rx="11" fill="${c}" fill-opacity="0.14"/>`,
     iconSvg(GROUP_ICONS[g.kind] ?? 'Square', 19, 13, 14, c, 2.2),
     `<text x="39" y="24.5" font-family="${FONT}" font-size="12" font-weight="650" fill="${c}">${escXml(g.label)}</text>`,
-    `<text x="${12 + labelW + 8}" y="24.5" font-family="${FONT}" font-size="10" font-weight="600" letter-spacing="0.08em" fill="${c}" fill-opacity="0.7">${escXml(def.title.toUpperCase())}</text>`,
+    `<text x="${12 + labelW + 8}" y="24.5" font-family="${FONT}" font-size="10" font-weight="600" letter-spacing="0.08em" fill="${c}" fill-opacity="0.7">${escXml(groupTitle(def.kind).toUpperCase())}</text>`,
   ].join('');
 }
 

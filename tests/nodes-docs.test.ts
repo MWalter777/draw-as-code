@@ -68,7 +68,7 @@ flow "f" {
 });
 
 describe('shared core stays platform-neutral (for a React Native app)', () => {
-  const CORE = ['model', 'dsl', 'animation', 'library', 'render'];
+  const CORE = ['model', 'dsl', 'animation', 'library', 'render', 'i18n'];
   const CORE_FILES = ['io/native.ts', 'io/mermaid.ts', 'io/share.ts', 'ai/prompt.ts'];
   const files = [
     ...CORE.flatMap((dir) => readdirSync(join('src', dir)).filter((f) => f.endsWith('.ts')).map((f) => join('src', dir, f))),

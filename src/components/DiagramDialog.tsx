@@ -3,6 +3,10 @@ import { Check, ChevronDown, KeyRound, Loader2, X } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { renderToSvg } from '../render/svg';
 import type { Diagram } from '../model/types';
+import type { MessageKey } from '../i18n';
+import { useT } from '../store/locale';
+
+const MODEL_KEYS: Record<string, MessageKey> = { 'claude-opus-5-5': 'ai.modelBest', 'claude-sonnet-5-5': 'ai.modelFast', 'claude-haiku-5-5': 'ai.modelCheap' };
 
 // Building blocks shared by the "Ask AI" and "From GitHub" dialogs.
 
@@ -40,15 +44,17 @@ export function useAiSettings() {
 
 export function AiSettingsPanel({ ai, open, onToggle }: { ai: ReturnType<typeof useAiSettings>; open: boolean; onToggle: () => void }) {
   const { settings, patch, configured, serverKey } = ai;
+  const t = useT();
+  const modelLabel = (id: string) => (MODEL_KEYS[id] ? t(MODEL_KEYS[id]) : id);
   return (
     <div className="rounded-xl border border-[var(--border)]">
       <button className="flex w-full items-center gap-2 px-3 py-2 text-[12px] font-medium" onClick={onToggle} data-testid="ai-settings-toggle">
         <KeyRound size={13} className="text-[var(--muted)]" />
         <span className="flex-1 text-left">
-          {settings.provider === 'anthropic' ? CLAUDE_MODELS.find((m) => m.id === settings.model)?.label ?? settings.model : `OpenAI-compatible · ${settings.model || 'no model'}`}
+          {settings.provider === 'anthropic' ? modelLabel(settings.model) : t('ai.settingsOther', { model: settings.model || t('ai.noModel') })}
         </span>
         <span className={`text-[11px] ${configured ? 'text-emerald-500' : 'text-amber-500'}`}>
-          {configured ? (settings.apiKey ? 'key set' : settings.provider === 'anthropic' ? 'server key' : 'ready') : 'needs a key'}
+          {configured ? (settings.apiKey ? t('ai.keySet') : settings.provider === 'anthropic' ? t('ai.serverKey') : t('ai.ready')) : t('ai.needsKey')}
         </span>
         <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -56,31 +62,31 @@ export function AiSettingsPanel({ ai, open, onToggle }: { ai: ReturnType<typeof 
         <div className="space-y-2.5 border-t border-[var(--border)] p-3 text-[12px]">
           <div className="dac-seg w-full">
             <button className={settings.provider === 'anthropic' ? 'on' : ''} onClick={() => patch({ provider: 'anthropic', model: 'claude-opus-5-5' })}>Claude</button>
-            <button className={settings.provider === 'openai' ? 'on' : ''} onClick={() => patch({ provider: 'openai', model: '' })} data-testid="ai-provider-openai">Other (OpenAI-compatible)</button>
+            <button className={settings.provider === 'openai' ? 'on' : ''} onClick={() => patch({ provider: 'openai', model: '' })} data-testid="ai-provider-openai">{t('ai.other')}</button>
           </div>
           {settings.provider === 'anthropic' ? (
             <select className="dac-input w-full" value={settings.model} onChange={(e) => patch({ model: e.target.value })}>
-              {CLAUDE_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              {CLAUDE_MODELS.map((m) => <option key={m.id} value={m.id}>{modelLabel(m.id)}</option>)}
             </select>
           ) : (
             <>
-              <input className="dac-input w-full" placeholder="Base URL, e.g. https://api.openai.com/v1 or http://localhost:11434/v1" value={settings.baseUrl} onChange={(e) => patch({ baseUrl: e.target.value })} />
-              <input className="dac-input w-full" placeholder="Model, e.g. gpt-5, llama3.1, mistral-large" value={settings.model} onChange={(e) => patch({ model: e.target.value })} />
+              <input className="dac-input w-full" placeholder={t('ai.baseUrlPh')} value={settings.baseUrl} onChange={(e) => patch({ baseUrl: e.target.value })} />
+              <input className="dac-input w-full" placeholder={t('ai.modelPh')} value={settings.model} onChange={(e) => patch({ model: e.target.value })} />
             </>
           )}
           <input
             className="dac-input w-full font-mono"
             type="password"
-            placeholder={settings.provider === 'anthropic' ? (serverKey ? 'Using ANTHROPIC_API_KEY from the server' : 'sk-ant-… (Claude API key)') : 'API key (leave empty for local models)'}
+            placeholder={settings.provider === 'anthropic' ? (serverKey ? t('ai.keyServerPh') : t('ai.keyClaudePh')) : t('ai.keyOtherPh')}
             value={settings.apiKey}
             onChange={(e) => patch({ apiKey: e.target.value })}
             data-testid="ai-key"
           />
           <label className="flex items-center gap-2 text-[11.5px] text-[var(--muted)]">
             <input type="checkbox" checked={settings.remember} onChange={(e) => patch({ remember: e.target.checked })} />
-            Remember the key in this browser
+            {t('ai.remember')}
           </label>
-          <p className="text-[11px] leading-4 text-[var(--muted)]">The key goes only to this app's own server route, which calls the provider. Or set <code>ANTHROPIC_API_KEY</code> in <code>.env.local</code>.</p>
+          <p className="text-[11px] leading-4 text-[var(--muted)]">{t('ai.keyNote')}</p>
         </div>
       )}
     </div>
@@ -99,6 +105,7 @@ export function DiagramDialog({
   result: DialogResult | null; applyLabel: string; onApply: () => void;
 }) {
   const theme = useStore((s) => s.theme);
+  const t = useT();
   const preview = useMemo(() => (result ? renderToSvg(result.diagram, { theme, padding: 24, idPrefix: 'dlg' }).svg : ''), [result, theme]);
   return (
     <div className="dac-modal-backdrop p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -111,7 +118,7 @@ export function DiagramDialog({
               <div className="text-[12px] text-[var(--muted)]">{subtitle}</div>
             </div>
           </div>
-          <button className="dac-icon-btn" onClick={onClose} aria-label="Close"><X size={16} /></button>
+          <button className="dac-icon-btn" onClick={onClose} aria-label={t('common.close')}><X size={16} /></button>
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-2">

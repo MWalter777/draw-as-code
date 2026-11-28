@@ -7,6 +7,7 @@ import { CommitInput, Field } from './Inspector';
 import { findEdge } from '../model/geometry';
 import { DEFAULT_STEP_MS, type FlowStep } from '../model/types';
 import { buildTimeline } from '../animation/timeline';
+import { useT } from '../store/locale';
 
 const COLORS = ['#22c55e', '#0ea5e9', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6', '#6366f1'];
 
@@ -15,6 +16,7 @@ export function FlowPanel() {
   const activeId = useStore((s) => s.activeFlowId);
   const recording = useStore((s) => s.recording);
   const set = useStore((s) => s.set);
+  const t = useT();
   const flow = d.flows.find((f) => f.id === activeId);
   const label = (id: string) => d.nodes.find((n) => n.id === id)?.label ?? id;
 
@@ -41,10 +43,10 @@ export function FlowPanel() {
     <div className="p-4" data-testid="flow-panel">
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <div className="text-[13px] font-semibold">Data flows</div>
-          <div className="text-[11px] text-[var(--muted)]">Scripts that animate requests through the system</div>
+          <div className="text-[13px] font-semibold">{t('flows.title')}</div>
+          <div className="text-[11px] text-[var(--muted)]">{t('flows.sub')}</div>
         </div>
-        <button className="dac-btn" onClick={() => addFlow()} data-testid="add-flow"><Plus size={14} /> New</button>
+        <button className="dac-btn" onClick={() => addFlow()} data-testid="add-flow"><Plus size={14} /> {t('common.new')}</button>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-1.5">
@@ -59,13 +61,13 @@ export function FlowPanel() {
             {f.name}
           </button>
         ))}
-        {d.flows.length === 0 && <p className="text-[12px] text-[var(--muted)]">No flows yet. Create one, then click edges on the canvas in the order data travels.</p>}
+        {d.flows.length === 0 && <p className="text-[12px] text-[var(--muted)]">{t('flows.empty')}</p>}
       </div>
 
       {flow && (
         <>
-          <Field label="Name"><CommitInput value={flow.name} onCommit={(name) => updateFlow(flow.id, (f) => ({ ...f, name }))} /></Field>
-          <Field label="Colour">
+          <Field label={t('insp.name')}><CommitInput value={flow.name} onCommit={(name) => updateFlow(flow.id, (f) => ({ ...f, name }))} /></Field>
+          <Field label={t('flows.color')}>
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button key={c} onClick={() => updateFlow(flow.id, (f) => ({ ...f, color: c }))} className={`h-6 w-6 rounded-full border-2 ${flow.color === c ? 'border-[var(--text)]' : 'border-transparent'}`} style={{ background: c }} />
@@ -79,11 +81,11 @@ export function FlowPanel() {
             data-testid="record-steps"
           >
             <CircleDot size={14} className={recording ? 'animate-pulse' : ''} />
-            {recording ? 'Recording — click edges on the canvas' : 'Record steps by clicking edges'}
+            {recording ? t('flows.recording') : t('flows.record')}
           </button>
           {recording && (
             <p className="mb-3 text-[11px] leading-4 text-[var(--muted)]">
-              Click = request along the arrow · <kbd>Shift</kbd>+click = response (backwards) · <kbd>Alt</kbd>+click = parallel with previous
+              {t('flows.recordHelp')}
             </p>
           )}
 
@@ -100,32 +102,32 @@ export function FlowPanel() {
                     <span className="min-w-0 flex-1 truncate text-[12px]">
                       <b>{label(s.from)}</b> <span className="text-[var(--muted)]">{back ? '⟵ reply ⟵' : '→'}</span> <b>{label(s.to)}</b>
                     </span>
-                    <button className="dac-icon-btn" title="Move up" onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
-                    <button className="dac-icon-btn" title="Move down" onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                    <button className="dac-icon-btn" title="Reverse (request ⇄ response)" onClick={() => patchStep(i, { from: s.to, to: s.from })}><Undo2 size={12} /></button>
-                    <button className="dac-icon-btn hover:!text-rose-500" title="Remove step" onClick={() => remove(i)}><Trash2 size={12} /></button>
+                    <button className="dac-icon-btn" title={t('flows.moveUp')} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
+                    <button className="dac-icon-btn" title={t('flows.moveDown')} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
+                    <button className="dac-icon-btn" title={t('flows.reverseStep')} onClick={() => patchStep(i, { from: s.to, to: s.from })}><Undo2 size={12} /></button>
+                    <button className="dac-icon-btn hover:!text-rose-500" title={t('flows.removeStep')} onClick={() => remove(i)}><Trash2 size={12} /></button>
                   </div>
                   <div className="mt-1.5 flex items-center gap-1.5 pl-6">
-                    <CommitInput value={s.label ?? ''} placeholder="packet label" onCommit={(v) => patchStep(i, { label: v || undefined })} />
-                    <select className="dac-input !w-[78px]" value={s.duration ?? DEFAULT_STEP_MS} onChange={(e) => patchStep(i, { duration: Number(e.target.value) === DEFAULT_STEP_MS ? undefined : Number(e.target.value) })} title="Travel time">
+                    <CommitInput value={s.label ?? ''} placeholder={t('flows.packetLabel')} onCommit={(v) => patchStep(i, { label: v || undefined })} />
+                    <select className="dac-input !w-[78px]" value={s.duration ?? DEFAULT_STEP_MS} onChange={(e) => patchStep(i, { duration: Number(e.target.value) === DEFAULT_STEP_MS ? undefined : Number(e.target.value) })} title={t('flows.travelTime')}>
                       {[400, 600, 800, 1000, 1500, 2000, 3000].map((ms) => <option key={ms} value={ms}>{ms / 1000}s</option>)}
                     </select>
                     {i > 0 && (
-                      <button className={`dac-icon-btn ${s.parallel ? '!text-[var(--accent)]' : ''}`} title="Run in parallel with previous step" onClick={() => patchStep(i, { parallel: !s.parallel || undefined })}>
+                      <button className={`dac-icon-btn ${s.parallel ? '!text-[var(--accent)]' : ''}`} title={t('flows.parallel')} onClick={() => patchStep(i, { parallel: !s.parallel || undefined })}>
                         <GitFork size={13} />
                       </button>
                     )}
                   </div>
                   <div className="mt-1.5 pl-6">
-                    <CommitInput value={s.note ?? ''} placeholder="caption: explain this step in plain words" onCommit={(v) => patchStep(i, { note: v.trim() || undefined })} />
+                    <CommitInput value={s.note ?? ''} placeholder={t('flows.notePh')} onCommit={(v) => patchStep(i, { note: v.trim() || undefined })} />
                   </div>
-                  {!hasEdge && <div className="mt-1 pl-6 text-[10.5px] text-amber-600">No edge between these nodes — packet flies straight.</div>}
+                  {!hasEdge && <div className="mt-1 pl-6 text-[10.5px] text-amber-600">{t('flows.noEdge')}</div>}
                 </li>
               );
             })}
           </ol>
           {flow.steps.length > 0 && tl && <div className="mt-2 text-[11px] text-[var(--muted)]">{flow.steps.length} steps · {(tl.total / 1000).toFixed(1)}s</div>}
-          <button className="dac-btn mt-4 w-full justify-center hover:!text-rose-500" onClick={() => deleteFlow(flow.id)}><Trash2 size={14} /> Delete flow</button>
+          <button className="dac-btn mt-4 w-full justify-center hover:!text-rose-500" onClick={() => deleteFlow(flow.id)}><Trash2 size={14} /> {t('flows.delete')}</button>
         </>
       )}
     </div>

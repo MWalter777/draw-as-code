@@ -200,3 +200,14 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   animation: dac-pop .18s ease-out; pointer-events: none;
 }
 .dac-caption-step { flex-shrink: 0; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c); }
+
+/* Clickable things show a pointer (Tailwind v4's preflight resets buttons to the default cursor). */
+@layer base {
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="option"], [role="tab"],
+  select:not(:disabled), summary, label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
+  input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="range"]:not(:disabled),
+  input[type="color"], input[type="file"] {
+    cursor: pointer;
+  }
+  button:disabled, select:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}

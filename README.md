@@ -105,5 +105,5 @@ Platform-specific parts to rewrite for mobile: the canvas (`src/canvas/`), the p
 
 ## Mobile app
 
-`mobile/` is the React Native (Expo SDK 58) app, which reuses the shared core in `src/`. See
-[mobile/README.md](mobile/README.md) for features, how to build the Android APK and how to run it.
+The React Native (Expo SDK 58) app lives in the `mobile/` folder next to this one
+(`../mobile`), and reuses the shared core in `src/`. See `../mobile/README.md` for features, how to build the Android APK and how to run it.

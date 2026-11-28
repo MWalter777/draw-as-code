@@ -101,7 +101,7 @@ function DiagramInspector() {
       </label>
       <div className="mt-5 rounded-lg bg-[var(--hover)] p-3 text-[11.5px] leading-5 text-[var(--muted)]">
         <div className="mb-1 font-semibold text-[var(--text)]">Tips</div>
-        Double-click a node to rename · <kbd>Ctrl</kbd>+<kbd>K</kbd> commands · <kbd>Space</kbd> play flow · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · Shift-drag to box-select.
+        Double-click a node to rename · <kbd>Ctrl</kbd>+<kbd>K</kbd> commands · <kbd>Space</kbd> play flow · <kbd>C</kbd> follow the flow · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · Shift-drag to box-select.
       </div>
     </div>
   );

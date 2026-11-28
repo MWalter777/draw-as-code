@@ -75,3 +75,14 @@ describe('share links', () => {
     await expect(decodeShare('not-valid')).rejects.toThrow(/damaged/);
   });
 });
+
+describe('follow camera target', async () => {
+  const { focusRect } = await import('../src/canvas/FollowCamera');
+  it('frames the nodes of the step group that is playing', () => {
+    const d = parse('svc a\nsvc b\nsvc c\na -> b\nb -> c\nflow "f" {\n  a -> b\n  b -> c\n}').diagram;
+    d.nodes.forEach((n, i) => { n.x = i * 300; n.y = 0; });
+    const tl = buildTimeline(d, d.flows[0]);
+    expect(focusRect(tl, 10)).toEqual({ x: 0, y: 0, w: 300 + d.nodes[1].w, h: d.nodes[0].h });
+    expect(focusRect(tl, tl.phases[1].start + 1)?.x).toBe(300);
+  });
+});

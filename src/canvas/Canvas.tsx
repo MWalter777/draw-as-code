@@ -9,6 +9,8 @@ import { computeGroupRects, descendantNodeIds, groupDepth } from '../model/geome
 import { TechNode, GroupNode } from './nodes';
 import { FloatingEdge } from './FloatingEdge';
 import { FlowOverlay } from './FlowOverlay';
+import { FollowCamera } from './FollowCamera';
+import { setFollow, usePlayback } from '../store/playback';
 import { PALETTES } from '../render/theme';
 import { nodeColor } from '../library/shapes';
 import type { GroupKind, NodeKind } from '../model/types';
@@ -137,6 +139,13 @@ export function Canvas() {
           useStore.getState().set({ rightTab: 'inspect' });
           setTimeout(() => window.dispatchEvent(new CustomEvent('dac:focus-label', { detail: n.id })), 30);
         }}
+        onMoveStart={(e) => {
+          // A user pan/zoom (it has an input event) takes the camera back from "follow".
+          if (e && usePlayback.getState().follow) {
+            setFollow(false);
+            useStore.getState().toast('Stopped following the flow (you moved the view)', 'info');
+          }
+        }}
         connectionMode={ConnectionMode.Loose}
         deleteKeyCode={null}
         selectionKeyCode="Shift"
@@ -169,6 +178,7 @@ export function Canvas() {
         />
         <Controls showInteractive={false} position="bottom-left" />
         <FlowOverlay />
+        <FollowCamera />
       </ReactFlow>
     </div>
   );

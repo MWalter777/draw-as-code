@@ -1,11 +1,19 @@
-import { Pause, Play, Repeat, SkipBack, SkipForward, Square } from 'lucide-react';
+import { Pause, Play, Repeat, ScanEye, SkipBack, SkipForward, Square } from 'lucide-react';
+import { useReactFlow } from '@xyflow/react';
 import { useMemo } from 'react';
 import { useStore } from '../store/diagram';
-import { usePlayback } from '../store/playback';
+import { setFollow, usePlayback } from '../store/playback';
 import { buildTimeline, captionAt } from '../animation/timeline';
 import { Dropdown } from './Dropdown';
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
+
+/** Toggle "follow the flow"; turning it on starts playback, turning it off zooms back out. */
+export function toggleFollow(fitAll: () => void) {
+  const on = !usePlayback.getState().follow;
+  setFollow(on, fitAll);
+  if (on && !usePlayback.getState().playing) togglePlay();
+}
 
 export function togglePlay() {
   const pb = usePlayback.getState();
@@ -19,7 +27,8 @@ export function PlaybackBar() {
   const d = useStore((s) => s.diagram);
   const activeId = useStore((s) => s.activeFlowId);
   const set = useStore((s) => s.set);
-  const { playing, time, total, speed, loop } = usePlayback();
+  const { playing, time, total, speed, loop, follow } = usePlayback();
+  const rf = useReactFlow();
   const pb = usePlayback.getState();
   const flow = d.flows.find((f) => f.id === activeId);
   const tl = useMemo(() => (flow ? buildTimeline(d, flow) : undefined), [d, flow]);
@@ -88,6 +97,15 @@ export function PlaybackBar() {
       <span className="w-[74px] text-right font-mono text-[11px] tabular-nums text-[var(--muted)]">{(time / 1000).toFixed(1)}s / {(total / 1000).toFixed(1)}s</span>
       <Dropdown compact value={speed} items={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))} onChange={(s) => pb.set({ speed: s })} title="Playback speed" header="Speed" />
       <button className={`dac-icon-btn ${loop ? '!text-[var(--accent)]' : ''}`} onClick={() => pb.set({ loop: !loop })} title="Loop"><Repeat size={14} /></button>
+      <button
+        className={`dac-icon-btn ${follow ? '!bg-[var(--accent-soft)] !text-[var(--accent)]' : ''}`}
+        onClick={() => toggleFollow(() => rf.fitView({ padding: 0.15, duration: 600, maxZoom: 1.2 }))}
+        title={follow ? 'Stop following the flow (C)' : 'Follow the flow: zoom in and move with the data (C)'}
+        aria-pressed={follow}
+        data-testid="follow-btn"
+      >
+        <ScanEye size={15} />
+      </button>
     </div>
   );
 }

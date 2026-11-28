@@ -14,7 +14,7 @@ import { Library } from './Library';
 import { Inspector } from './Inspector';
 import { FlowPanel } from './FlowPanel';
 import { CodePanel } from './CodePanel';
-import { PlaybackBar, togglePlay } from './PlaybackBar';
+import { PlaybackBar, toggleFollow, togglePlay } from './PlaybackBar';
 import { ExportDialog } from './ExportDialog';
 import { CommandPalette } from './CommandPalette';
 import { AiDialog } from './AiDialog';
@@ -118,6 +118,7 @@ function StudioInner() {
       if (e.key === ' ') { e.preventDefault(); togglePlay(); return; }
       if (e.key === 'Escape') { s.select({}); s.set({ recording: false }); usePlayback.getState().set({ playing: false }); return; }
       if (k === 'f' && !mod) { rf.fitView({ padding: 0.15, duration: 400 }); return; }
+      if (k === 'c' && !mod) { toggleFollow(() => rf.fitView({ padding: 0.15, duration: 600, maxZoom: 1.2 })); return; }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

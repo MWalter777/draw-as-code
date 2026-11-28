@@ -6,7 +6,7 @@ import { addFlow, addNode, runAutoLayout } from '../store/actions';
 import { SHAPES } from '../library/shapes';
 import { TEMPLATES } from '../library/templates';
 import { loadTemplate } from '../library/load';
-import { togglePlay } from './PlaybackBar';
+import { toggleFollow, togglePlay } from './PlaybackBar';
 import { startTour } from './Tour';
 import { emptyDiagram, uid } from '../model/types';
 
@@ -31,6 +31,7 @@ export function CommandPalette() {
       { id: 'play', title: 'Play / pause flow', hint: 'Space', run: togglePlay },
       { id: 'ai', title: 'Create with AI…', hint: 'Ctrl+I', run: () => s().set({ aiOpen: true }) },
       { id: 'repo', title: 'Diagram from a GitHub repo…', run: () => s().set({ repoOpen: true }) },
+      { id: 'follow', title: 'Follow the flow (camera on/off)', hint: 'C', run: () => toggleFollow(() => rf.fitView({ padding: 0.15, duration: 600, maxZoom: 1.2 })) },
       { id: 'export', title: 'Export…', hint: 'Ctrl+E', run: () => s().set({ exportOpen: true }) },
       { id: 'layout', title: 'Auto-layout diagram', run: () => runAutoLayout() },
       { id: 'fit', title: 'Fit to screen', hint: 'F', run: () => rf.fitView({ padding: 0.15, duration: 400 }) },

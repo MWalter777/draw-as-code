@@ -411,3 +411,26 @@ test('step captions narrate the flow while it plays', async ({ page }) => {
   await page.getByTestId('tab-flows').click();
   await expect(page.getByPlaceholder('caption: explain this step in plain words').first()).toHaveValue('First the browser asks DNS which server answers for shop.com');
 });
+
+test('follow the flow zooms in and moves with the data', async ({ page }) => {
+  await fresh(page);
+  const viewport = () => page.locator('.react-flow__viewport').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform));
+  const before = await viewport();
+  await page.getByTestId('follow-btn').click();
+  await expect(page.getByTestId('follow-btn')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(1500);
+  const a = await viewport();
+  expect(a.a).toBeGreaterThan(before.a * 1.2); // zoomed in
+  await page.screenshot({ path: 'e2e-shots/19-follow-a.png' });
+  await page.waitForTimeout(3500);
+  const b = await viewport();
+  expect(Math.hypot(b.e - a.e, b.f - a.f)).toBeGreaterThan(30); // camera moved along the flow
+  await page.screenshot({ path: 'e2e-shots/20-follow-b.png' });
+
+  // Scrolling the canvas hands the camera back to the user.
+  await page.mouse.move(700, 400);
+  await page.mouse.wheel(0, 200);
+  await expect(page.getByTestId('follow-btn')).toHaveAttribute('aria-pressed', 'false');
+  // Remembered off after reload.
+  expect(await page.evaluate(() => localStorage.getItem('dac:follow'))).toBe('0');
+});

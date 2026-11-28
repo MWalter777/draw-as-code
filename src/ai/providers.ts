@@ -1,6 +1,9 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import type { ChatFn } from './prompt';
+import { AiError, checkBaseUrl, serverKeyAllowed } from './guard';
+
+export { AiError };
 
 export interface ProviderConfig {
   provider: 'anthropic' | 'openai';
@@ -16,17 +19,19 @@ const EFFORT_MODELS = new Set(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-h
 /** Models that accept the server-side refusal fallback in its "default" form. */
 const FALLBACK_MODELS = new Set(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-1']);
 
-export class AiError extends Error {
-  constructor(message: string, public status = 500) { super(message); }
-}
-
+/** True when a request without its own key may use the server's ANTHROPIC_API_KEY. */
 export function serverHasClaudeKey(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) && serverKeyAllowed();
 }
 
 function claudeChat(cfg: ProviderConfig): ChatFn {
   if (!cfg.apiKey && !serverHasClaudeKey()) {
-    throw new AiError('No Claude API key. Paste one in AI settings, or set ANTHROPIC_API_KEY for the Next.js server.', 401);
+    throw new AiError(
+      process.env.ANTHROPIC_API_KEY && !serverKeyAllowed()
+        ? 'This server does not share its Claude key. Paste your own key in AI settings.'
+        : 'No Claude API key. Paste one in AI settings, or set ANTHROPIC_API_KEY for the Next.js server.',
+      401,
+    );
   }
   const client = new Anthropic(cfg.apiKey ? { apiKey: cfg.apiKey } : {});
   const model = cfg.model?.trim() || DEFAULT_CLAUDE_MODEL;
@@ -64,15 +69,16 @@ function claudeChat(cfg: ProviderConfig): ChatFn {
 }
 
 /** Any OpenAI-compatible chat completions endpoint (OpenAI, OpenRouter, Groq, Ollama, LM Studio...). */
-function openAiCompatibleChat(cfg: ProviderConfig): ChatFn {
-  const base = (cfg.baseUrl?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '');
+async function openAiCompatibleChat(cfg: ProviderConfig): Promise<ChatFn> {
   if (!cfg.model?.trim()) throw new AiError('Choose a model name for the OpenAI-compatible provider.', 400);
+  const base = await checkBaseUrl(cfg.baseUrl?.trim() || 'https://api.openai.com/v1');
   return async (system, turns) => {
     let res: Response;
     try {
       res = await fetch(`${base}/chat/completions`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...(cfg.apiKey ? { authorization: `Bearer ${cfg.apiKey}` } : {}) },
+        redirect: 'error',
         body: JSON.stringify({
           model: cfg.model,
           messages: [{ role: 'system', content: system }, ...turns.map((t) => ({ role: t.role, content: t.text }))],
@@ -81,13 +87,17 @@ function openAiCompatibleChat(cfg: ProviderConfig): ChatFn {
     } catch (e) {
       throw new AiError(`Could not reach ${base}: ${(e as Error).message}`, 502);
     }
-    const body = await res.text();
-    if (!res.ok) throw new AiError(`${base} answered ${res.status}: ${body.slice(0, 300)}`, res.status === 401 ? 401 : 502);
-    const json = JSON.parse(body) as { choices?: { message?: { content?: string } }[] };
+    let json: { choices?: { message?: { content?: string } }[]; error?: { message?: string } | string };
+    try { json = await res.json(); } catch { throw new AiError(`${base} did not answer with JSON (status ${res.status}).`, 502); }
+    if (!res.ok) {
+      // Only surface the provider's own error message, never the raw response body.
+      const msg = typeof json.error === 'string' ? json.error : json.error?.message;
+      throw new AiError(`Provider answered ${res.status}${msg ? `: ${String(msg).slice(0, 200)}` : ''}`, res.status === 401 ? 401 : 502);
+    }
     return { text: json.choices?.[0]?.message?.content ?? '' };
   };
 }
 
-export function chatFor(cfg: ProviderConfig): ChatFn {
+export async function chatFor(cfg: ProviderConfig): Promise<ChatFn> {
   return cfg.provider === 'openai' ? openAiCompatibleChat(cfg) : claudeChat(cfg);
 }

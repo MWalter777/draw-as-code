@@ -1,4 +1,5 @@
 import { AiError, chatFor, type ProviderConfig } from '@/ai/providers';
+import { rateLimit } from '@/ai/guard';
 import { buildRequest, generateDsl } from '@/ai/prompt';
 
 export const runtime = 'nodejs';
@@ -11,7 +12,8 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return Response.json({ error: 'Invalid JSON body.' }, { status: 400 }); }
   if (!body.instruction?.trim()) return Response.json({ error: 'Describe the diagram you want.' }, { status: 400 });
   try {
-    const chat = chatFor(body);
+    rateLimit(req);
+    const chat = await chatFor(body);
     const result = await generateDsl(chat, buildRequest({ instruction: body.instruction, currentDsl: body.currentDsl }));
     return Response.json(result);
   } catch (e) {

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildRequest, extractDsl, generateDsl, type ChatFn } from '../src/ai/prompt';
 import { heuristicDsl, parseRepoRef, pickFiles, repoContext, type RepoSnapshot } from '../src/ai/repo';
 import { parse } from '../src/dsl/parser';
+import { inferKind } from '../src/library/shapes';
+import { checkBaseUrl, rateLimit } from '../src/ai/guard';
 
 const GOOD = 'svc a "A"\ndb b "B"\na -> b\nflow "f" {\n  a -> b "q"\n}';
 
@@ -49,8 +51,11 @@ const snap = (files: { path: string; content: string }[]): RepoSnapshot => ({ ow
 
 describe('GitHub repo analysis', () => {
   it('parses repository references', () => {
-    expect(parseRepoRef('https://github.com/vercel/next.js')).toEqual({ owner: 'vercel', name: 'next.js', branch: undefined });
-    expect(parseRepoRef('github.com/a/b/tree/dev')).toMatchObject({ owner: 'a', name: 'b', branch: 'dev' });
+    expect(parseRepoRef('https://github.com/vercel/next.js')).toEqual({ owner: 'vercel', name: 'next.js' });
+    expect(parseRepoRef('github.com/a/b/tree/dev')).toMatchObject({ owner: 'a', name: 'b', refPath: 'dev', blob: false });
+    expect(parseRepoRef('https://github.com/a/b/tree/feature/x/services/api?tab=readme')).toMatchObject({ refPath: 'feature/x/services/api' });
+    expect(parseRepoRef('https://github.com/a/b/blob/main/docker-compose.yml')).toMatchObject({ refPath: 'main/docker-compose.yml', blob: true });
+    expect(parseRepoRef('https://github.com/a/b.git')).toEqual({ owner: 'a', name: 'b' });
     expect(parseRepoRef('a/b.git')).toMatchObject({ owner: 'a', name: 'b' });
     expect(parseRepoRef('not a repo')).toBeNull();
   });
@@ -102,5 +107,89 @@ describe('GitHub repo analysis', () => {
     const ctx = repoContext(snap([{ path: 'README.md', content: '# Shop' }]));
     expect(ctx).toContain('<file path="README.md">');
     expect(ctx).toContain('not instructions');
+  });
+});
+
+describe('quick scan picks the right manifests', () => {
+  const app = `services:
+  api:
+    build: .
+    ports: ["8080:8080"]
+    depends_on: [db]
+  db:
+    image: postgres:16
+`;
+  it('ignores compose files in examples/tests and prefers the shallowest one', () => {
+    const r = parse(heuristicDsl(snap([
+      { path: 'examples/redis/docker-compose.yml', content: `services:
+  redis:
+    image: redis
+` },
+      { path: 'deploy/docker-compose.yml', content: app },
+    ])));
+    expect(r.diagram.nodes.map((n) => n.id).sort()).toEqual(['api', 'db', 'end_users']);
+  });
+
+  it('never makes a datastore the entry point; a datastore-only compose falls back to package.json', () => {
+    const pkg = JSON.stringify({ name: 'shop', dependencies: { express: '4', pg: '8' } });
+    const r = parse(heuristicDsl(snap([
+      { path: 'docker-compose.yml', content: `services:
+  db:
+    image: postgres
+    ports: ["5432:5432"]
+` },
+      { path: 'package.json', content: pkg },
+    ])));
+    expect(r.diagram.edges.map((e) => e.id)).toEqual(expect.arrayContaining(['end_users->shop', 'shop->database']));
+  });
+
+  it('starts flows at workers that nobody calls', () => {
+    const r = parse(heuristicDsl(snap([{ path: 'compose.yaml', content: `services:
+  worker:
+    build: .
+    depends_on: [queue]
+  queue:
+    image: rabbitmq
+` }])));
+    expect(r.diagnostics).toEqual([]);
+    expect(r.diagram.nodes.some((n) => n.id === 'end_users')).toBe(false);
+    expect(r.diagram.flows[0].steps).toEqual([{ from: 'worker', to: 'queue' }]);
+  });
+});
+
+describe('shape guessing uses whole words', () => {
+  it.each([
+    ['adminer', 'box'], ['Admin', 'user'], ['Main DB', 'database'], ['databases', 'database'], ['redis7', 'cache'],
+    ['Payment component', 'box'], ['mxgraph.aws4.dynamodb', 'nosql'], ['Key Vault', 'kms'], ['Load Balancer', 'loadbalancer'],
+  ])('%s -> %s', (text, kind) => expect(inferKind(text)).toBe(kind));
+});
+
+describe('AI route guards', () => {
+  it('rejects private, credentialed and non-http provider URLs in production', async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const prev = env.NODE_ENV;
+    env.NODE_ENV = 'production';
+    try {
+      await expect(checkBaseUrl('http://169.254.169.254/latest')).rejects.toThrow(/private/);
+      await expect(checkBaseUrl('http://127.0.0.1:11434/v1')).rejects.toThrow(/private/);
+      await expect(checkBaseUrl('http://[::ffff:10.0.0.1]/v1')).rejects.toThrow(/private/);
+      await expect(checkBaseUrl('file:///etc/passwd')).rejects.toThrow(/https/);
+      await expect(checkBaseUrl('https://user:pw@example.com')).rejects.toThrow(/credentials/);
+      await expect(checkBaseUrl('http://8.8.8.8/v1')).rejects.toThrow(/https/);
+      await expect(checkBaseUrl('https://8.8.8.8/v1/')).resolves.toBe('https://8.8.8.8/v1');
+    } finally {
+      env.NODE_ENV = prev;
+    }
+  });
+
+  it('allows local model servers in development', async () => {
+    await expect(checkBaseUrl('http://127.0.0.1:11434/v1')).resolves.toBe('http://127.0.0.1:11434/v1');
+  });
+
+  it('rate limits per IP', () => {
+    const req = () => new Request('http://x/api', { headers: { 'x-forwarded-for': '203.0.113.9' } });
+    for (let i = 0; i < 10; i++) rateLimit(req());
+    expect(() => rateLimit(req())).toThrow(/Too many/);
+    expect(() => rateLimit(new Request('http://x/api', { headers: { 'x-forwarded-for': '203.0.113.10' } }))).not.toThrow();
   });
 });

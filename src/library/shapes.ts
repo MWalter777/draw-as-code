@@ -53,12 +53,12 @@ export const SHAPES: ShapeDef[] = [
   { kind: 'monitoring', title: 'Monitoring', category: 'ops', icon: 'Activity', aliases: ['metrics', 'logs', 'observability'], keywords: ['monitoring', 'metrics', 'prometheus', 'grafana', 'cloudwatch', 'datadog', 'logs', 'observability'] },
   { kind: 'auth', title: 'Auth / identity', category: 'ops', icon: 'KeyRound', aliases: ['idp', 'iam', 'oauth'], keywords: ['auth', 'identity', 'oauth', 'cognito', 'keycloak', 'okta', 'iam', 'sso', 'login'] },
 
-  { kind: 'kms', title: 'Key management (KMS/HSM)', category: 'security', icon: 'Vault', aliases: ['hsm', 'keyvault', 'key'], keywords: ['kms', 'hsm', 'key vault', 'keyvault', 'key management', 'master key'] },
-  { kind: 'certificate', title: 'Certificate / CA', category: 'security', icon: 'FileBadge', aliases: ['cert', 'ca', 'pki'], keywords: ['certificate', 'cert', 'pki', 'x509', 'tls cert', 'signing'] },
-  { kind: 'secret', title: 'Secret / key', category: 'security', icon: 'FileKey', aliases: ['secrets', 'keypair'], keywords: ['secret', 'private key', 'public key', 'keypair', 'secrets manager', 'signature'] },
-  { kind: 'class', title: 'Class / object', category: 'code', icon: 'Braces', aliases: ['object', 'impl'], keywords: ['class', 'object', 'concrete'] },
-  { kind: 'interface', title: 'Interface / abstract', category: 'code', icon: 'Component', aliases: ['abstract', 'protocol', 'contract'], keywords: ['interface', 'abstract', 'protocol', 'contract'] },
-  { kind: 'module', title: 'Module / component', category: 'code', icon: 'Puzzle', aliases: ['component', 'package', 'lib', 'plugin'], keywords: ['module', 'package', 'library', 'plugin', 'component'] },
+  { kind: 'kms', title: 'Key management (KMS/HSM)', category: 'security', icon: 'Vault', aliases: ['hsm', 'keyvault', 'key'], keywords: ['kms', 'hsm', 'key vault', 'keyvault', 'key management'] },
+  { kind: 'certificate', title: 'Certificate / CA', category: 'security', icon: 'FileBadge', aliases: ['cert', 'ca', 'pki'], keywords: ['certificate', 'pki', 'x509'] },
+  { kind: 'secret', title: 'Secret / key', category: 'security', icon: 'FileKey', aliases: ['secrets', 'keypair'], keywords: ['secrets manager', 'private key', 'public key', 'keypair'] },
+  { kind: 'class', title: 'Class / object', category: 'code', icon: 'Braces', aliases: ['object', 'impl'], keywords: ['class'] },
+  { kind: 'interface', title: 'Interface / abstract', category: 'code', icon: 'Component', aliases: ['abstract', 'protocol', 'contract'], keywords: ['interface', 'abstract class'] },
+  { kind: 'module', title: 'Module / component', category: 'code', icon: 'Puzzle', aliases: ['component', 'package', 'lib', 'plugin'], keywords: ['module'] },
   { kind: 'caller', title: 'Client code / caller', category: 'code', icon: 'SquareCode', aliases: ['code'], keywords: ['caller', 'client code'] },
   { kind: 'external', title: 'External API', category: 'external', icon: 'Cloud', aliases: ['ext', 'thirdparty', 'saas'], keywords: ['external', 'third party', '3rd party', 'stripe', 'twilio', 'saas', 'partner'] },
   { kind: 'box', title: 'Generic box', category: 'external', icon: 'Square', aliases: ['node', 'generic'], keywords: [] },
@@ -117,13 +117,21 @@ export function nodeColor(kind: NodeKind, override?: string): { c1: string; c2: 
 const keywordList: [string, NodeKind][] = SHAPES.flatMap((s) => s.keywords.map((k) => [k, s.kind] as [string, NodeKind])).sort(
   (a, b) => b[0].length - a[0].length,
 );
+const regexCache = new Map<string, RegExp>();
+function keywordRegex(k: string): RegExp {
+  let re = regexCache.get(k);
+  if (!re) {
+    const needle = k.toLowerCase().replace(/[^a-z0-9_ ]+/g, ' ').replace(/[ _]/g, '[ _]');
+    re = new RegExp(`[ _]${needle}(?:e?s)?(?=[ _0-9])`);
+    regexCache.set(k, re);
+  }
+  return re;
+}
 export function inferKind(text: string, fallback: NodeKind = 'box'): NodeKind {
   const t = ` ${text.toLowerCase().replace(/[^a-z0-9_ ]+/g, ' ')} `;
   for (const [k, kind] of keywordList) {
-    const needle = k.toLowerCase();
-    if (needle.length <= 3) {
-      if (new RegExp(`[ _]${needle}[ _0-9]`).test(t)) return kind;
-    } else if (t.includes(needle)) return kind;
+    // Whole words only ("adminer" is not "admin"); a trailing 's' or digits still match ("databases", "redis7").
+    if (keywordRegex(k).test(t)) return kind;
   }
   return fallback;
 }

@@ -43,9 +43,11 @@ function RepoDialogBody() {
       if (!res.ok) throw new Error(json.error ?? `Request failed (${res.status})`);
       const r = parse(json.dsl);
       if (r.hasErrors) throw new Error('The generated diagram has errors.');
-      const note = json.source === 'heuristic'
-        ? `Quick scan of ${json.files.length} files (no AI).`
-        : `AI read ${json.files.length} files${json.rounds > 1 ? `, fixed after ${json.rounds} rounds` : ''}.`;
+      const where = `${json.branch}${json.subdir ? ` / ${json.subdir}` : ''}`;
+      const note = (json.source === 'heuristic'
+        ? `Quick scan of ${json.files.length} files on ${where} (no AI).`
+        : `AI read ${json.files.length} files on ${where}${json.rounds > 1 ? `, fixed after ${json.rounds} rounds` : ''}.`)
+        + (json.truncated ? ' Very large repo: only part of it was read; paste a folder URL (…/tree/main/services/api) to focus.' : '');
       setResult({ diagram: await autoLayout(r.diagram), note });
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError((e as Error).message);
@@ -89,7 +91,7 @@ function RepoDialogBody() {
     >
       <input
         className="dac-input w-full"
-        placeholder="https://github.com/owner/repo"
+        placeholder="https://github.com/owner/repo  (or …/tree/branch/folder)"
         value={repo}
         onChange={(e) => setRepo(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && run()}

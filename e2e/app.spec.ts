@@ -339,7 +339,7 @@ service web "web"
 u -> web
 flow "f" {
   u -> web
-}`, source: 'heuristic', files: ['docker-compose.yml'], rounds: 0, warnings: [] } });
+}`, source: 'heuristic', files: ['docker-compose.yml'], branch: 'main', rounds: 0, warnings: [] } });
   });
   await page.getByTestId('repo-btn').click();
   await expect(page.getByTestId('repo-dialog')).toBeVisible();

@@ -372,7 +372,21 @@ api2 -> pg
 metrics ~> hpa : CPU / memory
 hpa => api_svc : scale replicas
 
-flow "Request routing" color=#6366f1 {
+flow "Load the website" color=#22c55e {
+  users -> ingress "GET /"
+  ingress -> web_svc "path /"
+  web_svc -> web1 "pod 1"
+  web_svc <- web1 "HTML"
+  ingress <- web_svc
+  users <- ingress "200"
+  users -> ingress "GET /app.js"
+  ingress -> web_svc
+  web_svc -> web2 "pod 2 (round-robin)"
+  web_svc <- web2
+  users <- ingress "200"
+}
+
+flow "API request" color=#6366f1 {
   users -> ingress "GET /api/cart"
   ingress -> api_svc "path /api"
   api_svc -> api2 "round-robin"
@@ -387,7 +401,9 @@ flow "Autoscale pods" color=#f59e0b {
   metrics -> hpa "CPU 90%"
   hpa -> api_svc "replicas 2 to 4" 1500ms
   ingress -> api_svc "more capacity"
-  api_svc -> api1, api2
+  api_svc -> api1, api2 "spread load"
+  api1 -> pg "query"
+  & api2 -> pg "query"
 }
 `,
   },
@@ -429,9 +445,12 @@ flow "Upload, transcode, watch" color=#f43f5e {
   app <- api "presigned URL"
   app -> raw "PUT video.mp4" 1500ms
   raw -> jobs "ObjectCreated"
-  jobs -> t1 "job"
-  t1 -> out "1080p / 720p / 480p" 1500ms
-  t1 -> meta "READY"
+  jobs -> t1 "job: 1080p"
+  & jobs -> t2 "job: 720p / 480p"
+  t1 -> out "1080p" 1500ms
+  & t2 -> out "720p / 480p" 1500ms
+  t1 -> meta "1080p READY"
+  & t2 -> meta "720p READY"
   viewer -> cdn "play"
   cdn -> out "fetch segments"
   viewer <- cdn "stream"
@@ -520,6 +539,12 @@ flow "Send a message" color=#0ea5e9 {
   ws2 -> bob "deliver"
   & push -> phone "notification"
 }
+
+flow "Bob connects" color=#a855f7 {
+  bob -> lb "open wss://chat"
+  lb -> ws2 "sticky: always server 2"
+  ws2 -> bob "connected + history"
+}
 `,
   },
   {
@@ -544,8 +569,8 @@ group green "Green: v2 (new)" {
 database db "Shared database"
 worker ci "CI/CD pipeline"
 
-users -> dns
-dns -> router
+users -> dns : resolve
+users -> router : HTTPS
 router -> blue1
 router -> blue2
 router -> green1
@@ -559,17 +584,21 @@ ci -> green2 : deploy v2
 ci => router : switch traffic
 
 flow "Before: all traffic on blue" color=#3b82f6 {
-  users -> dns
-  dns -> router
+  users -> dns "app.com?"
+  users <- dns "router IP"
+  users -> router "GET /"
   router -> blue1, blue2 "live traffic"
+  blue1 -> db "read/write"
+  & blue2 -> db "read/write"
 }
 
 flow "Deploy green & switch" color=#10b981 {
   ci -> green1, green2 "deploy v2"
   ci -> router "smoke tests OK: switch" 1500ms
-  users -> dns
-  dns -> router
+  users -> router "GET /"
   router -> green1, green2 "100% traffic"
+  green1 -> db "same data"
+  & green2 -> db "same data"
 }
 `,
   },

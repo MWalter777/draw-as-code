@@ -12,11 +12,22 @@ npm run e2e        # end-to-end tests (Playwright, starts its own server on :517
 npm run build      # production build
 ```
 
+## AI setup (optional)
+
+Create `.env.local` next to `package.json`:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-...   # or paste a key in the Ask AI dialog
+GITHUB_TOKEN=ghp_...           # optional: higher GitHub rate limits / private repos
+```
+
 ## Features
 
 - **Canvas + code, synced.** Drag shapes, connect nodes and group them, or edit the DSL in the code panel (`Ctrl+/`). Invalid code shows inline errors and leaves the canvas on the last valid version.
 - **Shape library:** clients, DNS/CDN/WAF, load balancers, API gateways, services, functions, containers, databases, caches, queues, topics, storage, search, auth, monitoring and external APIs. Containers: region, VPC, AZ, subnet, cluster, namespace, autoscaling group.
-- **Templates:** microservices, 3-tier web app, event-driven/Kafka, CQRS, serverless + CDN, CI/CD. Each comes with animated flows.
+- **31 templates** in 8 categories: architecture, scaling & HA, data, messaging, security, **cryptography** (TLS 1.3, envelope encryption, E2E chat, code signing, password hashing), **design patterns** (Observer, Strategy, Decorator, Adapter, Chain of responsibility, Circuit breaker, Transactional outbox) and DevOps. Every node in every template takes part in at least one animated flow (a unit test enforces this).
+- **Ask AI** (`Ctrl+I`): describe a system, or change the current diagram, and Claude (default `claude-opus-5-5`) or any OpenAI-compatible model (OpenAI, OpenRouter, Ollama…) writes the DSL. The result is checked by the real parser and sent back for repair if needed, and shown as a preview before it touches your canvas. No key? "Copy prompt" lets you use Claude.ai and paste the reply.
+- **From GitHub** (top bar, no key needed): paste a public repo URL. "Quick scan" builds the diagram from docker-compose or package.json without any AI. "AI analysis" (optional) reads its README, compose/Docker/Kubernetes/Terraform files and manifests so the AI can draw the full runtime architecture.
 - **Data-flow animation:** flows are ordered steps along edges, with request/response direction, parallel fan-out, per-step labels and timing. Record a flow by clicking edges (Flows tab). Shift-click records a response and Alt-click a parallel step.
 - **Export:** PNG (1–4×, transparent), SVG, animated GIF, MP4 (WebM fallback), project JSON, Mermaid, DSL.
 - **Import:** `.dac.json`, draw.io (`.drawio`, compressed or not, multi-page, AWS/Azure/GCP shapes mapped), Mermaid flowcharts, DSL. You can also drop a file anywhere on the window.

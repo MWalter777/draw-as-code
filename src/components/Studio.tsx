@@ -16,6 +16,8 @@ import { CodePanel } from './CodePanel';
 import { PlaybackBar, togglePlay } from './PlaybackBar';
 import { ExportDialog } from './ExportDialog';
 import { CommandPalette } from './CommandPalette';
+import { AiDialog } from './AiDialog';
+import { RepoDialog } from './RepoDialog';
 import { Toasts } from './Toasts';
 import { Tour } from './Tour';
 import { usePlayback } from '../store/playback';
@@ -81,6 +83,7 @@ function StudioInner() {
       const k = e.key.toLowerCase();
       if (mod && k === 'k') { e.preventDefault(); s.set({ paletteOpen: !s.paletteOpen }); return; }
       if (mod && k === 'e') { e.preventDefault(); s.set({ exportOpen: true }); return; }
+      if (mod && k === 'i') { e.preventDefault(); s.set({ aiOpen: true }); return; }
       if (mod && k === '/') { e.preventDefault(); s.set({ codeOpen: !s.codeOpen }); return; }
       if (mod && k === 's') { e.preventDefault(); saveDoc(s.diagram).then(() => s.toast('Saved in this browser', 'success')); return; }
       if (isTyping(e)) return;
@@ -158,6 +161,8 @@ function StudioInner() {
       )}
       <ExportDialog />
       <CommandPalette />
+      <AiDialog />
+      <RepoDialog />
       <Tour />
       <Toasts />
     </div>

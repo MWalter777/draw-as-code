@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Code2, Command, Download, GraduationCap, Moon, Redo2, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
+import { Code2, Command, Download, Github, GraduationCap, Moon, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
 import { startTour } from './Tour';
 import { useStore } from '../store/diagram';
 import { runAutoLayout } from '../store/actions';
@@ -60,6 +60,8 @@ export function TopBar() {
           data-testid="import-input"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }}
         />
+        <button className="dac-btn" onClick={() => set({ repoOpen: true })} title="Create a diagram from a GitHub repository (no AI key needed)" data-testid="repo-btn"><Github size={14} /> From GitHub</button>
+        <button className="dac-btn dac-ai-btn" onClick={() => set({ aiOpen: true })} title="Create or change a diagram with Claude or another AI (Ctrl+I)" data-testid="ai-btn"><Sparkles size={14} /> Ask AI</button>
         <button className="dac-btn dac-btn-primary" onClick={() => set({ exportOpen: true })} title="Export (Ctrl+E)" data-testid="export-btn"><Download size={14} /> Export</button>
         <div className="mx-1 h-5 w-px bg-[var(--border)]" />
         <button className="dac-icon-btn" onClick={() => set({ paletteOpen: true })} title="Command palette (Ctrl+K)"><Command size={16} /></button>

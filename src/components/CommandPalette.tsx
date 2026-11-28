@@ -29,6 +29,8 @@ export function CommandPalette() {
     return [
       { id: 'tour', title: 'Start guided tour', run: startTour },
       { id: 'play', title: 'Play / pause flow', hint: 'Space', run: togglePlay },
+      { id: 'ai', title: 'Create with AI…', hint: 'Ctrl+I', run: () => s().set({ aiOpen: true }) },
+      { id: 'repo', title: 'Diagram from a GitHub repo…', run: () => s().set({ repoOpen: true }) },
       { id: 'export', title: 'Export…', hint: 'Ctrl+E', run: () => s().set({ exportOpen: true }) },
       { id: 'layout', title: 'Auto-layout diagram', run: () => runAutoLayout() },
       { id: 'fit', title: 'Fit to screen', hint: 'F', run: () => rf.fitView({ padding: 0.15, duration: 400 }) },

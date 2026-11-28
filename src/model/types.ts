@@ -5,7 +5,9 @@ export type NodeKind =
   | 'dns' | 'cdn' | 'firewall' | 'loadbalancer' | 'gateway'
   | 'service' | 'function' | 'container' | 'worker' | 'server'
   | 'database' | 'nosql' | 'cache' | 'queue' | 'topic' | 'storage' | 'search'
-  | 'monitoring' | 'auth' | 'external' | 'box';
+  | 'monitoring' | 'auth' | 'kms' | 'certificate' | 'secret'
+  | 'class' | 'interface' | 'module' | 'caller'
+  | 'external' | 'box';
 
 export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'group';
 

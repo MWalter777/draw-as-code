@@ -1,7 +1,7 @@
 import {
   Activity, AppWindow, Box, Cloud, Cog, Container, Database, DatabaseZap, Globe, HardDrive, Inbox, KeyRound, Radio,
   Router, Search, Server, ShieldCheck, Signpost, Smartphone, Split, Square, SquareFunction, User, Zap,
-  Layers, Network, MapPin, Boxes, FolderTree, Scaling, Grid2x2,
+  Layers, Network, MapPin, Boxes, FolderTree, Scaling, Grid2x2, Vault, FileBadge, FileKey, Braces, Component, Puzzle, SquareCode,
 } from 'lucide';
 
 type IconNode = [string, Record<string, string | number>][];
@@ -9,7 +9,7 @@ type IconNode = [string, Record<string, string | number>][];
 const ICONS: Record<string, IconNode> = {
   Activity, AppWindow, Box, Cloud, Cog, Container, Database, DatabaseZap, Globe, HardDrive, Inbox, KeyRound, Radio,
   Router, Search, Server, ShieldCheck, Signpost, Smartphone, Split, Square, SquareFunction, User, Zap,
-  Layers, Network, MapPin, Boxes, FolderTree, Scaling, Grid2x2,
+  Layers, Network, MapPin, Boxes, FolderTree, Scaling, Grid2x2, Vault, FileBadge, FileKey, Braces, Component, Puzzle, SquareCode,
 } as unknown as Record<string, IconNode>;
 
 const esc = (v: string | number) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');

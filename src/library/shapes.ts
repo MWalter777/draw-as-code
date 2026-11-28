@@ -1,6 +1,6 @@
 import type { GroupKind, NodeKind } from '../model/types';
 
-export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'external';
+export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'security' | 'code' | 'external';
 
 export interface ShapeDef {
   kind: NodeKind;
@@ -19,6 +19,8 @@ export const CATEGORY_META: Record<Category, { title: string; color: string; col
   data: { title: 'Data', color: '#10b981', color2: '#34d399' },
   messaging: { title: 'Messaging', color: '#f59e0b', color2: '#fbbf24' },
   ops: { title: 'Ops & Security', color: '#f43f5e', color2: '#fb7185' },
+  security: { title: 'Crypto & Secrets', color: '#d946ef', color2: '#e879f9' },
+  code: { title: 'Code / Design patterns', color: '#0d9488', color2: '#2dd4bf' },
   external: { title: 'External', color: '#64748b', color2: '#94a3b8' },
 };
 
@@ -51,6 +53,13 @@ export const SHAPES: ShapeDef[] = [
   { kind: 'monitoring', title: 'Monitoring', category: 'ops', icon: 'Activity', aliases: ['metrics', 'logs', 'observability'], keywords: ['monitoring', 'metrics', 'prometheus', 'grafana', 'cloudwatch', 'datadog', 'logs', 'observability'] },
   { kind: 'auth', title: 'Auth / identity', category: 'ops', icon: 'KeyRound', aliases: ['idp', 'iam', 'oauth'], keywords: ['auth', 'identity', 'oauth', 'cognito', 'keycloak', 'okta', 'iam', 'sso', 'login'] },
 
+  { kind: 'kms', title: 'Key management (KMS/HSM)', category: 'security', icon: 'Vault', aliases: ['hsm', 'keyvault', 'key'], keywords: ['kms', 'hsm', 'key vault', 'keyvault', 'key management', 'master key'] },
+  { kind: 'certificate', title: 'Certificate / CA', category: 'security', icon: 'FileBadge', aliases: ['cert', 'ca', 'pki'], keywords: ['certificate', 'cert', 'pki', 'x509', 'tls cert', 'signing'] },
+  { kind: 'secret', title: 'Secret / key', category: 'security', icon: 'FileKey', aliases: ['secrets', 'keypair'], keywords: ['secret', 'private key', 'public key', 'keypair', 'secrets manager', 'signature'] },
+  { kind: 'class', title: 'Class / object', category: 'code', icon: 'Braces', aliases: ['object', 'impl'], keywords: ['class', 'object', 'concrete'] },
+  { kind: 'interface', title: 'Interface / abstract', category: 'code', icon: 'Component', aliases: ['abstract', 'protocol', 'contract'], keywords: ['interface', 'abstract', 'protocol', 'contract'] },
+  { kind: 'module', title: 'Module / component', category: 'code', icon: 'Puzzle', aliases: ['component', 'package', 'lib', 'plugin'], keywords: ['module', 'package', 'library', 'plugin', 'component'] },
+  { kind: 'caller', title: 'Client code / caller', category: 'code', icon: 'SquareCode', aliases: ['code'], keywords: ['caller', 'client code'] },
   { kind: 'external', title: 'External API', category: 'external', icon: 'Cloud', aliases: ['ext', 'thirdparty', 'saas'], keywords: ['external', 'third party', '3rd party', 'stripe', 'twilio', 'saas', 'partner'] },
   { kind: 'box', title: 'Generic box', category: 'external', icon: 'Square', aliases: ['node', 'generic'], keywords: [] },
 ];

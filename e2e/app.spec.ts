@@ -251,7 +251,7 @@ test('tour spotlight mid-way', async ({ page }) => {
 test('template gallery filters by category and loads the read-replica template', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(19);
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(31);
   await page.getByTestId('tcat-Data').click();
   await expect(page.locator('[data-testid^="template-"]')).toHaveCount(4);
   await page.screenshot({ path: 'e2e-shots/09-templates.png' });
@@ -261,4 +261,114 @@ test('template gallery filters by category and loads the read-replica template',
   await page.getByTestId('play').click();
   await page.waitForTimeout(4500);
   await page.screenshot({ path: 'e2e-shots/10-read-replica.png' });
+});
+
+test('flow picker is a custom dropdown that switches flows', async ({ page }) => {
+  await fresh(page);
+  const picker = page.getByTestId('flow-picker');
+  const first = (await picker.innerText()).trim();
+  await picker.click();
+  const opts = page.getByTestId('flow-picker-opt');
+  expect(await opts.count()).toBeGreaterThan(1);
+  await expect(opts.first()).toContainText('steps');
+  await page.screenshot({ path: 'e2e-shots/11-flow-picker.png' });
+  await opts.nth(1).click();
+  await expect(opts).toHaveCount(0);
+  await expect(picker).not.toHaveText(first);
+});
+
+test('cryptography and design-pattern templates', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('tcat-Cryptography').click();
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(5);
+  await page.getByTestId('template-tls-handshake').click();
+  await expect(page.getByTestId('node-ca')).toBeVisible();
+  await page.getByTestId('play').click();
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: 'e2e-shots/12-tls.png' });
+  await page.getByTestId('tcat-Design patterns').click();
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(7);
+  await page.getByTestId('template-observer').click();
+  await expect(page.getByTestId('node-observer')).toBeVisible();
+  await page.screenshot({ path: 'e2e-shots/13-observer.png' });
+});
+
+test('Ask AI generates a diagram and opens it', async ({ page }) => {
+  await fresh(page);
+  let sent: Record<string, unknown> = {};
+  await page.route('**/api/ai/status', (r) => r.fulfill({ json: { serverClaudeKey: false } }));
+  await page.route('**/api/ai/generate', async (r) => {
+    sent = r.request().postDataJSON();
+    await r.fulfill({ json: { dsl: `title "AI shop"
+browser web "Web"
+service api "API"
+database db "DB"
+web -> api
+api -> db
+flow "Buy" {
+  web -> api "POST"
+  api -> db "INSERT"
+}`, rounds: 1, warnings: [] } });
+  });
+  await page.getByTestId('ai-btn').click();
+  await expect(page.getByTestId('ai-dialog')).toBeVisible();
+  await page.getByText('New diagram').click();
+  await page.getByTestId('ai-prompt').fill('A tiny shop');
+  await page.getByTestId('ai-run').click();
+  await expect(page.getByTestId('ai-error')).toContainText('API key');
+  await page.getByTestId('ai-key').fill('sk-ant-test');
+  await page.getByTestId('ai-run').click();
+  await expect(page.getByTestId('ai-preview')).toBeVisible();
+  expect(sent).toMatchObject({ provider: 'anthropic', model: 'claude-opus-5-5', apiKey: 'sk-ant-test', instruction: 'A tiny shop' });
+  await page.screenshot({ path: 'e2e-shots/14-ai-dialog.png' });
+  await page.getByTestId('ai-apply').click();
+  await expect(page.getByTestId('ai-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('doc-title')).toHaveText('AI shop');
+  await expect(page.locator('.react-flow__node-tech')).toHaveCount(3);
+});
+
+test('From GitHub: quick scan works without an AI key', async ({ page }) => {
+  await fresh(page);
+  let sent: Record<string, unknown> = {};
+  await page.route('**/api/ai/status', (r) => r.fulfill({ json: { serverClaudeKey: false } }));
+  await page.route('**/api/ai/repo', async (r) => {
+    sent = r.request().postDataJSON();
+    await r.fulfill({ json: { dsl: `user u "Users"
+service web "web"
+u -> web
+flow "f" {
+  u -> web
+}`, source: 'heuristic', files: ['docker-compose.yml'], rounds: 0, warnings: [] } });
+  });
+  await page.getByTestId('repo-btn').click();
+  await expect(page.getByTestId('repo-dialog')).toBeVisible();
+  await page.getByTestId('repo-url').fill('https://github.com/acme/shop');
+  await page.getByTestId('repo-run').click();
+  await expect(page.getByTestId('ai-preview')).toBeVisible();
+  expect(sent).toEqual({ repo: 'https://github.com/acme/shop', mode: 'heuristic' });
+  await expect(page.getByTestId('repo-dialog')).toContainText('no AI');
+  await page.getByTestId('repo-mode-ai').click();
+  await page.getByTestId('repo-run').click();
+  await expect(page.getByTestId('ai-error')).toContainText('API key');
+  await page.screenshot({ path: 'e2e-shots/15-repo-dialog.png' });
+  await page.getByTestId('repo-mode-quick').click();
+  await page.getByTestId('repo-run').click();
+  await page.getByTestId('ai-apply').click();
+  await expect(page.locator('.react-flow__node-tech')).toHaveCount(2);
+});
+
+test('AI dialog fits a short window and its buttons stay reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await fresh(page);
+  await page.route('**/api/ai/status', (r) => r.fulfill({ json: { serverClaudeKey: false } }));
+  await page.getByTestId('ai-btn').click();
+  await page.getByTestId('ai-settings-toggle').click();
+  await page.getByTestId('ai-run').click();
+  const box = (await page.getByTestId('ai-dialog').boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(600);
+  await expect(page.getByTestId('ai-run')).toBeInViewport();
+  await page.getByTestId('ai-key').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('ai-key')).toBeInViewport();
+  await page.screenshot({ path: 'e2e-shots/16-ai-short-window.png' });
 });

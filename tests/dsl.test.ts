@@ -3,6 +3,7 @@ import { parse } from '../src/dsl/parser';
 import { serialize } from '../src/dsl/serializer';
 import { mergeLayout, placeNew } from '../src/model/layout';
 import { TEMPLATES } from '../src/library/templates';
+import { findEdge } from '../src/model/geometry';
 
 describe('DSL parser', () => {
   it('parses nodes, groups, edges and flows', () => {
@@ -83,6 +84,24 @@ describe('template library', () => {
     expect(TEMPLATES.length).toBeGreaterThanOrEqual(15);
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     for (const t of TEMPLATES) expect(parse(t.dsl).diagram.flows.length, t.id).toBeGreaterThan(0);
+  });
+
+  it('includes cryptography and design-pattern examples', () => {
+    expect(TEMPLATES.filter((t) => t.category === 'Cryptography').length).toBeGreaterThanOrEqual(3);
+    expect(TEMPLATES.filter((t) => t.category === 'Design patterns').length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each(TEMPLATES.map((t) => [t.id, t] as const))('template %s: every node and edge is used by some flow', (_id, t) => {
+    const d = parse(t.dsl).diagram;
+    const nodes = new Set<string>();
+    const edges = new Set<string>();
+    for (const f of d.flows) for (const s of f.steps) {
+      nodes.add(s.from); nodes.add(s.to);
+      const e = findEdge(d, s.from, s.to);
+      if (e) edges.add(e.edge.id);
+    }
+    expect(d.nodes.filter((n) => !nodes.has(n.id)).map((n) => n.id)).toEqual([]);
+    expect(d.edges.filter((e) => !edges.has(e.id)).map((e) => e.id)).toEqual([]);
   });
 });
 

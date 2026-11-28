@@ -34,6 +34,8 @@ interface State {
   toasts: Toast[];
   exportOpen: boolean;
   paletteOpen: boolean;
+  aiOpen: boolean;
+  repoOpen: boolean;
 
   load: (d: Diagram, origin?: Origin) => void;
   update: (fn: (d: Diagram) => Diagram, opts?: UpdateOpts) => void;
@@ -41,7 +43,7 @@ interface State {
   undo: () => void;
   redo: () => void;
   select: (sel: Partial<Selection>, additive?: boolean) => void;
-  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'leftTab' | 'tourStep' | 'activeFlowId' | 'recording' | 'ambient' | 'exportOpen' | 'paletteOpen'>>) => void;
+  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'leftTab' | 'tourStep' | 'activeFlowId' | 'recording' | 'ambient' | 'exportOpen' | 'paletteOpen' | 'aiOpen' | 'repoOpen'>>) => void;
   toast: (message: string, kind?: Toast['kind']) => void;
 }
 
@@ -83,6 +85,8 @@ export const useStore = create<State>((set, get) => ({
   toasts: [],
   exportOpen: false,
   paletteOpen: false,
+  aiOpen: false,
+  repoOpen: false,
 
   load: (d, origin = 'load') =>
     set((s) => ({

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useStore } from '../store/diagram';
 import { usePlayback } from '../store/playback';
 import { buildTimeline } from '../animation/timeline';
+import { Dropdown } from './Dropdown';
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
 
@@ -36,15 +37,15 @@ export function PlaybackBar() {
 
   return (
     <div className="dac-playbar" data-testid="playbar">
-      <select
-        className="dac-flow-select"
-        value={activeId ?? ''}
-        onChange={(e) => set({ activeFlowId: e.target.value })}
-        style={{ color: flow?.color }}
-        title="Flow to play"
-      >
-        {d.flows.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-      </select>
+      <Dropdown
+        value={activeId}
+        items={d.flows.map((f) => ({ value: f.id, label: f.name, color: f.color, hint: `${f.steps.length} step${f.steps.length === 1 ? '' : 's'} · ${(buildTimeline(d, f).total / 1000).toFixed(1)}s` }))}
+        onChange={(id) => set({ activeFlowId: id })}
+        title="Choose which flow to play"
+        header="Flows"
+        testId="flow-picker"
+      />
+      <div className="mx-0.5 h-5 w-px bg-[var(--border)]" />
       <button className="dac-icon-btn" onClick={() => jump(-1)} title="Previous step"><SkipBack size={15} /></button>
       <button
         className="grid h-9 w-9 place-items-center rounded-full text-white shadow-lg transition hover:scale-105"
@@ -78,9 +79,7 @@ export function PlaybackBar() {
         )}
       </div>
       <span className="w-[74px] text-right font-mono text-[11px] tabular-nums text-[var(--muted)]">{(time / 1000).toFixed(1)}s / {(total / 1000).toFixed(1)}s</span>
-      <select className="dac-mini-select" value={speed} onChange={(e) => pb.set({ speed: Number(e.target.value) })} title="Speed">
-        {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
-      </select>
+      <Dropdown compact value={speed} items={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))} onChange={(s) => pb.set({ speed: s })} title="Playback speed" header="Speed" />
       <button className={`dac-icon-btn ${loop ? '!text-[var(--accent)]' : ''}`} onClick={() => pb.set({ loop: !loop })} title="Loop"><Repeat size={14} /></button>
     </div>
   );

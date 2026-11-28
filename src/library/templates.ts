@@ -1,7 +1,8 @@
 import { MORE_TEMPLATES } from './templates-more';
+import { CRYPTO_TEMPLATES, PATTERN_TEMPLATES } from './templates-patterns';
 
-export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'DevOps';
-export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'DevOps'];
+export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'Cryptography' | 'Design patterns' | 'DevOps';
+export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'Cryptography', 'Design patterns', 'DevOps'];
 
 export interface Template { id: string; name: string; category: TemplateCategory; description: string; dsl: string }
 
@@ -115,6 +116,8 @@ primary ~> replica1 : replication
 primary ~> replica2 : replication
 
 flow "Round-robin requests" color=#6366f1 {
+  visitor -> dns "lookup shop.com"
+  visitor <- dns "203.0.113.7"
   visitor -> waf "GET /"
   waf -> alb
   alb -> app1 "req 1"
@@ -123,6 +126,10 @@ flow "Round-robin requests" color=#6366f1 {
   app1 -> primary "write"
   & app2 -> replica1 "read"
   & app3 -> replica2 "read"
+  app1 -> sessions "load session"
+  app1 <- sessions "cart"
+  alb <- app1 "200 OK"
+  visitor <- waf "HTML"
 }
 
 flow "Replication" color=#f59e0b {
@@ -169,6 +176,11 @@ flow "Event fan-out" color=#f59e0b {
   enrich -> warehouse "row"
   & indexer -> es "doc"
   & archiver -> lake "parquet"
+}
+
+flow "Health metrics" color=#10b981 {
+  app -> ingest "batch of events"
+  ingest -> metrics "events/sec, lag"
 }
 `,
   },
@@ -252,6 +264,8 @@ fn_get -> table
 fn_put -> table
 
 flow "Page load" color=#8b5cf6 {
+  browser -> dns "where is shop.com?"
+  browser <- dns "CDN edge IP"
   browser -> cdn "GET /index.html"
   cdn -> site "miss"
   cdn <- site
@@ -262,6 +276,17 @@ flow "Page load" color=#8b5cf6 {
   fn_get -> table "scan"
   fn_get <- table
   browser <- apigw "JSON"
+}
+
+flow "Save an item" color=#22c55e {
+  browser -> apigw "POST /items"
+  apigw -> cognito "check token"
+  apigw <- cognito "valid"
+  apigw -> fn_put "invoke"
+  fn_put -> table "put"
+  fn_put <- table "ok"
+  apigw <- fn_put
+  browser <- apigw "201 Created"
 }
 `,
   },
@@ -312,4 +337,4 @@ flow "Release" color=#10b981 {
   },
 ];
 
-export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES];
+export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES, ...CRYPTO_TEMPLATES, ...PATTERN_TEMPLATES];

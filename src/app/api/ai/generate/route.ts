@@ -1,0 +1,21 @@
+import { AiError, chatFor, type ProviderConfig } from '@/ai/providers';
+import { buildRequest, generateDsl } from '@/ai/prompt';
+
+export const runtime = 'nodejs';
+export const maxDuration = 300;
+
+interface Body extends ProviderConfig { instruction?: string; currentDsl?: string }
+
+export async function POST(req: Request) {
+  let body: Body;
+  try { body = await req.json(); } catch { return Response.json({ error: 'Invalid JSON body.' }, { status: 400 }); }
+  if (!body.instruction?.trim()) return Response.json({ error: 'Describe the diagram you want.' }, { status: 400 });
+  try {
+    const chat = chatFor(body);
+    const result = await generateDsl(chat, buildRequest({ instruction: body.instruction, currentDsl: body.currentDsl }));
+    return Response.json(result);
+  } catch (e) {
+    const status = e instanceof AiError ? e.status : 500;
+    return Response.json({ error: (e as Error).message }, { status });
+  }
+}

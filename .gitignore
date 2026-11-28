@@ -9,3 +9,4 @@ playwright-report
 *.local
 *.tsbuildinfo
 e2e-shots
+.env*.local

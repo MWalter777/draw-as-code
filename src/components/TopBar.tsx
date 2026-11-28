@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Code2, Command, Download, FileText, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
+import { Check, Code2, Command, Download, FileText, Languages, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
 import { startTour } from './Tour';
 import { shareUrl } from '../io/share';
 import { useStore } from '../store/diagram';
@@ -7,6 +7,7 @@ import { runAutoLayout } from '../store/actions';
 import { importAny } from '../io/importAny';
 import { tr } from '../i18n';
 import { useLocale, useT } from '../store/locale';
+import { LOCALES } from '../i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 export function useImportFile() {
@@ -39,6 +40,7 @@ export function TopBar() {
   const [more, setMore] = useState(false);
   const t = useT();
   const locale = useLocale((s) => s.locale);
+  const setLocale = useLocale((s) => s.setLocale);
 
   const copyShareLink = async () => {
     const { diagram, toast } = useStore.getState();
@@ -96,7 +98,7 @@ export function TopBar() {
         <button className="dac-icon-btn dac-hide-narrow" onClick={toggleTheme} title={t('top.theme')} aria-label={t('top.theme')} data-testid="theme-toggle">
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>
-        <LanguageSwitcher className="dac-hide-narrow" />
+        <span className="dac-hide-narrow"><LanguageSwitcher /></span>
         <div className="dac-only-narrow relative">
           <button className="dac-icon-btn" onClick={() => setMore(!more)} title={t('top.more')} aria-label={t('top.more')} aria-expanded={more} data-testid="more-btn"><MoreVertical size={17} /></button>
           {more && (
@@ -112,7 +114,13 @@ export function TopBar() {
                 <button role="menuitem" onClick={run(toggleTheme)}>{theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? t('top.menu.light') : t('top.menu.dark')}</button>
                 <a role="menuitem" href={`${locale === 'en' ? '' : `/${locale}`}/terms`} target="_blank" rel="noopener"><FileText size={15} /> {t('common.terms')}</a>
                 <a role="menuitem" href={`${locale === 'en' ? '' : `/${locale}`}/privacy`} target="_blank" rel="noopener"><ShieldCheck size={15} /> {t('common.privacy')}</a>
-                <div className="dac-menu-row"><LanguageSwitcher /></div>
+                <div className="dac-menu-sep" role="separator" />
+                <div className="dac-menu-head">{t('common.language')}</div>
+                {LOCALES.map((l) => (
+                  <button key={l.id} role="menuitemradio" aria-checked={l.id === locale} onClick={run(() => setLocale(l.id))} data-testid={`more-lang-${l.id}`}>
+                    <Languages size={15} /> <span className="flex-1">{l.name}</span>{l.id === locale && <Check size={14} className="text-[var(--accent)]" />}
+                  </button>
+                ))}
               </div>
             </>
           )}

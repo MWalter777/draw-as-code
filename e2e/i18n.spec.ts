@@ -39,7 +39,9 @@ test('a Spanish browser is sent to the Spanish landing page', async ({ browser }
 test('the studio switches language live and keeps it', async ({ page }) => {
   await page.goto('/app');
   await expect(page.getByTestId('playbar')).toBeVisible();
-  await page.getByTestId('lang-select').first().selectOption('es');
+  await page.getByTestId('lang-select').click();
+  await page.locator('[data-testid="lang-select-opt"][data-value="es"]').click();
+  await expect(page.getByTestId('lang-select')).toContainText('ES');
   await expect(page.getByTestId('share-btn')).toHaveAttribute('aria-label', 'Compartir');
   await expect(page.getByRole('button', { name: 'Plantillas' })).toBeVisible();
   // Node subtitles on the canvas follow the language too.
@@ -70,4 +72,14 @@ test('AI routes reject oversized requests', async ({ request }) => {
   const res = await request.post('/api/ai/generate', { data: { instruction: 'x'.repeat(9000) } });
   expect(res.status()).toBe(400);
   expect((await res.json()).error).toMatch(/too long/);
+});
+
+test('phones pick the language from the ⋮ menu', async ({ browser }) => {
+  const ctx = await browser.newContext({ locale: 'en-US', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto('/app');
+  await page.getByTestId('more-btn').click();
+  await page.getByTestId('more-lang-es').click();
+  await expect(page.getByTestId('export-btn')).toHaveAttribute('aria-label', 'Exportar');
+  await ctx.close();
 });

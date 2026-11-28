@@ -2,23 +2,27 @@
 import { Languages } from 'lucide-react';
 import { LOCALES, type Locale } from '../i18n';
 import { useLocale, useT } from '../store/locale';
+import { Dropdown } from './Dropdown';
 
-/** Compact language picker; lists every registered locale, so new languages appear automatically. */
-export function LanguageSwitcher({ className = '' }: { className?: string }) {
+/** Language picker in the studio's own dropdown style; lists every registered locale. */
+export function LanguageSwitcher() {
   const locale = useLocale((s) => s.locale);
   const setLocale = useLocale((s) => s.setLocale);
   const t = useT();
+  const cur = LOCALES.find((l) => l.id === locale);
   return (
-    <label className={`dac-lang ${className}`} title={t('common.language')}>
-      <Languages size={14} aria-hidden />
-      <select
-        aria-label={t('common.language')}
-        value={locale}
-        onChange={(e) => setLocale(e.target.value as Locale)}
-        data-testid="lang-select"
-      >
-        {LOCALES.map((l) => <option key={l.id} value={l.id}>{l.flag}</option>)}
-      </select>
-    </label>
+    <Dropdown<Locale>
+      compact
+      placement="down"
+      align="right"
+      value={locale}
+      items={LOCALES.map((l) => ({ value: l.id, label: l.name, hint: l.flag }))}
+      onChange={setLocale}
+      title={t('common.language')}
+      header={t('common.language')}
+      icon={<Languages size={13} className="shrink-0" />}
+      triggerLabel={cur?.flag}
+      testId="lang-select"
+    />
   );
 }

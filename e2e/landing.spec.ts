@@ -1,0 +1,36 @@
+import { expect, test } from '@playwright/test';
+
+test('landing page explains the product and leads into the studio', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Watch the data flow');
+  // The hero diagram is animated: captions change as the flow plays.
+  const caption = page.locator('.lp-live-caption').first();
+  await expect(caption).toContainText('Step 1/');
+  await expect(caption).toContainText('Step 3/', { timeout: 8000 });
+  await expect(page.locator('[data-testid="live-diagram"]:visible .dac-bubble').first()).toBeVisible({ timeout: 8000 });
+  await page.screenshot({ path: 'e2e-shots/lp-1-hero.png' });
+  await page.screenshot({ path: 'e2e-shots/lp-2-full.png', fullPage: true });
+
+  // A template card opens that template in the studio.
+  await page.getByTestId('lp-template-tls-handshake').click();
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByTestId('doc-title')).toHaveText(/TLS/, { timeout: 30_000 });
+});
+
+test('landing page on a phone has no sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.lp-live-caption:visible')).toContainText('Step', { timeout: 8000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.locator('.lp-window').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: 'e2e-shots/lp-4-phone-hero.png' });
+  await page.screenshot({ path: 'e2e-shots/lp-3-phone.png', fullPage: true });
+});
+
+test('old share links on / still open in the studio', async ({ page }) => {
+  await page.goto('/#share=not-a-real-link');
+  await expect(page).toHaveURL(/\/app/);
+  // The studio reads the link (this one is deliberately broken) and explains the problem.
+  await expect(page.getByText(/damaged|incomplete/)).toBeVisible({ timeout: 30_000 });
+});

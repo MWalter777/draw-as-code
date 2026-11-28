@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function fresh(page: Page) {
-  await page.goto('/');
+  await page.goto('/app');
   await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.removeItem('dac:code'); localStorage.setItem('dac:tour-seen', '1'); });
-  await page.goto('/');
+  await page.goto('/app');
   await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
 }
 

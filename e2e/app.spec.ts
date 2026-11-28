@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 async function fresh(page: Page) {
-  await page.goto('/');
+  await page.goto('/app');
   await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '1'); localStorage.setItem('dac:tour-seen', '1'); });
-  await page.goto('/');
+  await page.goto('/app');
   await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
 }
 
@@ -175,9 +175,9 @@ test('template gallery loads another template', async ({ page }) => {
 });
 
 test('showcase: default layout while a flow plays, and an exported GIF', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/app');
   await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '0'); localStorage.setItem('dac:tour-seen', '1'); });
-  await page.goto('/');
+  await page.goto('/app');
   await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(600);
   await page.getByTestId('play').click();
@@ -191,9 +191,9 @@ test('showcase: default layout while a flow plays, and an exported GIF', async (
 });
 
 test('first visit shows an optional tour invite that can be dismissed for good', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/app');
   await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.clear(); });
-  await page.goto('/');
+  await page.goto('/app');
   await expect(page.getByTestId('tour-invite')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'No thanks' }).click();
   await expect(page.getByTestId('tour-invite')).toBeHidden();

@@ -23,10 +23,15 @@ GITHUB_TOKEN=ghp_...           # optional: higher GitHub rate limits / private r
 
 In production (`next build && next start`) the server's own `ANTHROPIC_API_KEY` is **not** shared with visitors unless you set `AI_SERVER_KEY_PUBLIC=1`; otherwise each user pastes their own key. AI routes are rate-limited per IP (`AI_RATE_LIMIT`, default 10 requests/minute), and custom provider URLs must be public `https` addresses (local models such as Ollama work in development only).
 
+## Pages
+
+- `/`: landing page (static, server-rendered; template previews and the animated hero use the same renderer as the app). Old `/#share=...` links are forwarded to the studio.
+- `/app`: the studio. `/app?template=<id>` opens a template, `/app?new=1` a blank canvas.
+
 ## Features
 
 - **Canvas + code, synced.** Drag shapes, connect nodes and group them, or edit the DSL in the code panel (`Ctrl+/`). Invalid code shows inline errors and leaves the canvas on the last valid version.
-- **Shape library (43 elements):** clients, DNS/CDN/WAF, load balancers, API gateways, services, functions, containers, databases, tables, files, caches, queues, topics, storage, search, auth, monitoring, keys/certificates/secrets, external APIs, and code-level elements: class, interface, object (instance), enum, method, data object (DTO/struct), module, package, caller, event, state and API endpoint. Containers: region, VPC, AZ, subnet, cluster, namespace, autoscaling group.
+- **Shape library (41 elements):** clients, DNS/CDN/WAF, load balancers, API gateways, services, functions, containers, databases, tables, files, caches, queues, topics, storage, search, auth, monitoring, keys/certificates/secrets, external APIs, and code-level elements: class, interface, object (instance), enum, method, data object (DTO/struct), module, package, caller, event, state and API endpoint. Containers: region, VPC, AZ, subnet, cluster, namespace, autoscaling group.
 - **Every element explains itself:** select a node to see *what it is*, *what it's for*, *how to use it in a diagram* and real examples (also in the palette tooltips). The texts live in `src/library/shape-docs.ts`.
 - **Node comments:** give any node your own comment (Inspector, or `comment="..."` in code). A small badge marks commented nodes, and while a flow plays a speech bubble shows the comment when the data reaches that node (toggle in the play bar; also drawn in GIF/MP4 exports).
 - **34 templates** in 9 categories: architecture, scaling & HA, data, messaging, security, **cryptography** (TLS 1.3, envelope encryption, E2E chat, code signing, password hashing), **design patterns** (Observer, Strategy, Decorator, Adapter, Chain of responsibility, Circuit breaker, Transactional outbox), **code & classes** (an HTTP request inside the code, classes vs objects vs enums, an order state machine) and DevOps. Every node in every template takes part in at least one animated flow (a unit test enforces this).

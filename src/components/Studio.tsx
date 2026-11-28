@@ -7,6 +7,8 @@ import { shapeOf } from '../library/shapes';
 import { useStore } from '../store/diagram';
 import { lastDocId, loadDoc, saveDoc } from '../store/persist';
 import { loadTemplate } from '../library/load';
+import { TEMPLATES } from '../library/templates';
+import { emptyDiagram } from '../model/types';
 import { decodeShare, shareFromHash } from '../io/share';
 import { copySelection, deleteSelection, duplicateSelection, paste } from '../store/actions';
 import { Canvas } from '../canvas/Canvas';
@@ -80,6 +82,24 @@ function StudioInner() {
         } catch (e) {
           useStore.getState().toast((e as Error).message, 'error');
         }
+      }
+      // /app?template=<id> (links from the landing page) opens a template.
+      const params = new URLSearchParams(location.search);
+      const tpl = params.get('template');
+      if (tpl && TEMPLATES.some((t) => t.id === tpl)) {
+        history.replaceState(null, '', location.pathname);
+        const d = await loadTemplate(tpl);
+        useStore.getState().load(d);
+        useStore.getState().set({ activeFlowId: d.flows[0]?.id });
+        useStore.getState().toast(`Opened "${d.name}": press Play to watch the data flow`, 'success');
+        setReady(true);
+        return;
+      }
+      if (params.get('new') === '1') {
+        history.replaceState(null, '', location.pathname);
+        useStore.getState().load(emptyDiagram());
+        setReady(true);
+        return;
       }
       const id = await lastDocId();
       const saved = id ? await loadDoc(id).catch(() => undefined) : undefined;

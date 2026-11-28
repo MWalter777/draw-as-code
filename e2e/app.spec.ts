@@ -1,0 +1,191 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+async function fresh(page: Page) {
+  await page.goto('/');
+  await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '1'); });
+  await page.goto('/');
+  await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
+}
+
+const codeText = (page: Page) => page.locator('.cm-content').innerText();
+
+/** Decode an image/video file in the page and return the number of distinct colours in a sampled frame. */
+async function distinctColours(page: Page, file: string, mime: string, seek = 2): Promise<number> {
+  const b64 = readFileSync(file).toString('base64');
+  return page.evaluate(async ({ b64, mime, seek }) => {
+    const src = `data:${mime};base64,${b64}`;
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d')!;
+    if (mime.startsWith('video')) {
+      const v = document.createElement('video');
+      v.muted = true; v.src = src;
+      await new Promise((r) => (v.onloadeddata = r));
+      v.currentTime = seek;
+      await new Promise((r) => (v.onseeked = r));
+      c.width = v.videoWidth; c.height = v.videoHeight; ctx.drawImage(v, 0, 0);
+    } else {
+      const i = new Image(); i.src = src; await i.decode();
+      c.width = i.naturalWidth; c.height = i.naturalHeight; ctx.drawImage(i, 0, 0);
+    }
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const set = new Set<number>();
+    for (let k = 0; k < d.length; k += 4 * 97) set.add((d[k] << 16) | (d[k + 1] << 8) | d[k + 2]);
+    return set.size;
+  }, { b64, mime, seek });
+}
+
+
+test('loads the default template with nodes, edges and groups', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await fresh(page);
+  await expect(page.getByTestId('doc-title')).toHaveText('Microservices platform');
+  await expect(page.locator('.react-flow__node-tech')).toHaveCount(14);
+  await expect(page.locator('[data-testid^="edge-"]')).toHaveCount(13);
+  await expect(page.getByTestId('group-k8s')).toBeVisible();
+  await page.screenshot({ path: 'e2e-shots/01-default.png' });
+  expect(errors).toEqual([]);
+});
+
+test('dropping a shape onto the canvas adds it to the code', async ({ page }) => {
+  await fresh(page);
+  const canvas = page.locator('.react-flow__pane');
+  const box = (await canvas.boundingBox())!;
+  const dt = await page.evaluateHandle(() => new DataTransfer());
+  await page.getByTestId('shape-cache').dispatchEvent('dragstart', { dataTransfer: dt });
+  await page.locator('.dac-canvas').dispatchEvent('dragover', { dataTransfer: dt, clientX: box.x + 80, clientY: box.y + box.height - 120 });
+  await page.locator('.dac-canvas').dispatchEvent('drop', { dataTransfer: dt, clientX: box.x + 80, clientY: box.y + box.height - 120 });
+  await expect(page.getByTestId('node-cache')).toBeVisible();
+  await expect.poll(() => codeText(page)).toContain('cache cache "Cache"');
+});
+
+test('editing the code updates the canvas', async ({ page }) => {
+  await fresh(page);
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\nsearch es "Elasticsearch"\ncatalog -> es : index\n');
+  await expect(page.getByTestId('node-es')).toBeVisible();
+  await expect(page.getByTestId('edge-catalog->es')).toBeAttached();
+  // A syntax error keeps the canvas on the last valid model.
+  await page.keyboard.type('widget oops\n');
+  await expect(page.getByTestId('code-panel')).toContainText('1 error');
+  await expect(page.getByTestId('node-es')).toBeVisible();
+});
+
+test('canvas edits flow back into the code (inspector rename)', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('node-orders').click();
+  const label = page.getByTestId('node-label');
+  await label.fill('Order Service');
+  await label.press('Enter');
+  await expect.poll(() => codeText(page)).toContain('service orders "Order Service"');
+  await page.keyboard.press('Control+z');
+  await expect.poll(() => codeText(page)).toContain('service orders "Orders"');
+});
+
+test('playing a flow moves packets across the canvas', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('play').click();
+  const packet = page.locator('.dac-overlay circle[r="7"]');
+  await expect(packet.first()).toBeAttached();
+  const p1 = await packet.first().getAttribute('cx');
+  await page.waitForTimeout(400);
+  const p2 = await packet.first().getAttribute('cx');
+  expect(p1).not.toBe(p2);
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: 'e2e-shots/02-playing.png' });
+  await page.getByTestId('play').click();
+});
+
+test('recording a new flow by clicking edges', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('tab-flows').click();
+  await page.getByTestId('add-flow').click();
+  await page.getByTestId('edge-app->gw').locator('path.react-flow__edge-interaction').dispatchEvent('click');
+  await page.getByTestId('edge-gw->catalog').locator('path.react-flow__edge-interaction').dispatchEvent('click');
+  await expect(page.getByTestId('flow-panel').locator('.dac-step')).toHaveCount(2);
+  await expect.poll(() => codeText(page)).toContain('flow "Flow 3"');
+});
+
+test('exports PNG, SVG, JSON, Mermaid and an animated GIF', async ({ page }) => {
+  await fresh(page);
+  const formats: [string, RegExp][] = [['png', /\.png$/], ['svg', /\.svg$/], ['json', /\.dac\.json$/], ['mermaid', /\.mmd$/], ['gif', /\.gif$/]];
+  await page.getByTestId('export-btn').click();
+  for (const [fmt, re] of formats) {
+    await page.getByTestId(`fmt-${fmt}`).click();
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), page.getByTestId('do-export').click()]);
+    expect(dl.suggestedFilename()).toMatch(re);
+    const path = await dl.path();
+    const buf = readFileSync(path!);
+    expect(buf.length).toBeGreaterThan(200);
+    if (fmt === 'png') expect(buf.subarray(1, 4).toString()).toBe('PNG');
+    if (fmt === 'gif') {
+      expect(buf.subarray(0, 6).toString()).toBe('GIF89a');
+      expect(await distinctColours(page, path!, 'image/gif')).toBeGreaterThan(8);
+    }
+    if (fmt === 'png') expect(await distinctColours(page, path!, 'image/png')).toBeGreaterThan(8);
+    if (fmt === 'svg') expect(buf.toString()).toContain('<svg');
+  }
+  await page.screenshot({ path: 'e2e-shots/03-export.png' });
+});
+
+test('exports an MP4 video', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('export-btn').click();
+  await page.getByTestId('fmt-mp4').click();
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), page.getByTestId('do-export').click()]);
+  expect(dl.suggestedFilename()).toMatch(/\.(mp4|webm)$/);
+  const file = (await dl.path())!;
+  expect(readFileSync(file).length).toBeGreaterThan(5000);
+  const mime = dl.suggestedFilename().endsWith('.mp4') ? 'video/mp4' : 'video/webm';
+  expect(await distinctColours(page, file, mime)).toBeGreaterThan(8);
+});
+
+test('imports a draw.io file', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('import-input').setInputFiles(resolve('tests/fixtures/aws.drawio'));
+  await expect(page.getByTestId('doc-title')).toHaveText('aws');
+  await expect(page.locator('.react-flow__node-tech')).toHaveCount(4);
+  await expect(page.locator('.react-flow__node-group')).toHaveCount(1);
+  await page.screenshot({ path: 'e2e-shots/04-drawio.png' });
+});
+
+test('imports Mermaid and toggles dark mode', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('import-input').setInputFiles({
+    name: 'shop.mmd', mimeType: 'text/plain',
+    buffer: Buffer.from('flowchart LR\n user((Shopper)) --> lb{{Load Balancer}}\n lb --> api[Shop API]\n api --> db[(Postgres)]\n api -.->|publish| q>Orders queue]'),
+  });
+  await expect(page.getByTestId('doc-title')).toHaveText('shop');
+  await expect(page.locator('.react-flow__node-tech')).toHaveCount(5);
+  await page.getByTestId('theme-toggle').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.screenshot({ path: 'e2e-shots/05-mermaid-dark.png' });
+});
+
+test('template gallery loads another template', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('template-three-tier').click();
+  await expect(page.getByTestId('doc-title')).toHaveText('3-tier web application');
+  await expect(page.getByTestId('node-alb')).toBeVisible();
+  void readFileSync;
+});
+
+test('showcase: default layout while a flow plays, and an exported GIF', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '0'); });
+  await page.goto('/');
+  await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(600);
+  await page.getByTestId('play').click();
+  await page.waitForTimeout(5200);
+  await page.screenshot({ path: 'e2e-shots/06-showcase.png' });
+  await page.getByTestId('play').click();
+  await page.getByTestId('export-btn').click();
+  await page.getByTestId('fmt-gif').click();
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), page.getByTestId('do-export').click()]);
+  await dl.saveAs('e2e-shots/flow.gif');
+});

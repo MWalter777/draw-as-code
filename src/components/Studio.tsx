@@ -1,0 +1,163 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
+import { Upload } from 'lucide-react';
+import { useStore } from '../store/diagram';
+import { lastDocId, loadDoc, saveDoc } from '../store/persist';
+import { loadTemplate } from '../library/load';
+import { copySelection, deleteSelection, duplicateSelection, paste } from '../store/actions';
+import { Canvas } from '../canvas/Canvas';
+import { TopBar, useImportFile } from './TopBar';
+import { Library } from './Library';
+import { Inspector } from './Inspector';
+import { FlowPanel } from './FlowPanel';
+import { CodePanel } from './CodePanel';
+import { PlaybackBar, togglePlay } from './PlaybackBar';
+import { ExportDialog } from './ExportDialog';
+import { CommandPalette } from './CommandPalette';
+import { Toasts } from './Toasts';
+import { usePlayback } from '../store/playback';
+
+export function Studio() {
+  return (
+    <ReactFlowProvider>
+      <StudioInner />
+    </ReactFlowProvider>
+  );
+}
+
+function isTyping(e: KeyboardEvent) {
+  const t = e.target as HTMLElement | null;
+  return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || !!t.closest('.cm-editor'));
+}
+
+function StudioInner() {
+  const theme = useStore((s) => s.theme);
+  const codeOpen = useStore((s) => s.codeOpen);
+  const rightTab = useStore((s) => s.rightTab);
+  const set = useStore((s) => s.set);
+  const [ready, setReady] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const rf = useReactFlow();
+  const importFile = useImportFile();
+  const dragDepth = useRef(0);
+
+  // Theme class on <html> (Tailwind dark variant + CSS tokens).
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  // Initial document: last opened, otherwise the flagship template.
+  useEffect(() => {
+    (async () => {
+      const id = await lastDocId();
+      const saved = id ? await loadDoc(id).catch(() => undefined) : undefined;
+      useStore.getState().load(saved ?? (await loadTemplate('microservices')));
+      setReady(true);
+    })();
+  }, [rf]);
+
+  // Autosave (debounced).
+  useEffect(() => {
+    if (!ready) return;
+    let t: number | undefined;
+    const unsub = useStore.subscribe((s, prev) => {
+      if (s.diagram === prev.diagram) return;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => saveDoc(useStore.getState().diagram).catch(() => {}), 500);
+    });
+    saveDoc(useStore.getState().diagram).catch(() => {});
+    return () => { unsub(); window.clearTimeout(t); };
+  }, [ready]);
+
+  // Keyboard shortcuts.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const s = useStore.getState();
+      const mod = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+      if (mod && k === 'k') { e.preventDefault(); s.set({ paletteOpen: !s.paletteOpen }); return; }
+      if (mod && k === 'e') { e.preventDefault(); s.set({ exportOpen: true }); return; }
+      if (mod && k === '/') { e.preventDefault(); s.set({ codeOpen: !s.codeOpen }); return; }
+      if (mod && k === 's') { e.preventDefault(); saveDoc(s.diagram).then(() => s.toast('Saved in this browser', 'success')); return; }
+      if (isTyping(e)) return;
+      if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); s.undo(); return; }
+      if ((mod && k === 'y') || (mod && k === 'z' && e.shiftKey)) { e.preventDefault(); s.redo(); return; }
+      if (mod && k === 'd') { e.preventDefault(); duplicateSelection(); return; }
+      if (mod && k === 'c') { copySelection(); return; }
+      if (mod && k === 'v') { paste(); return; }
+      if (mod && k === 'a') { e.preventDefault(); s.select({ nodes: s.diagram.nodes.map((n) => n.id) }); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelection(); return; }
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); return; }
+      if (e.key === 'Escape') { s.select({}); s.set({ recording: false }); usePlayback.getState().set({ playing: false }); return; }
+      if (k === 'f' && !mod) { rf.fitView({ padding: 0.15, duration: 400 }); return; }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rf]);
+
+  // Drop a file anywhere to import it.
+  const hasFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
+
+  return (
+    <div
+      className="flex h-screen flex-col bg-[var(--bg)] text-[var(--text)]"
+      onDragEnter={(e) => { if (hasFiles(e)) { dragDepth.current++; setDragging(true); } }}
+      onDragLeave={(e) => { if (hasFiles(e) && --dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false); } }}
+      onDragOver={(e) => { if (hasFiles(e)) e.preventDefault(); }}
+      onDrop={(e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth.current = 0;
+        setDragging(false);
+        const f = e.dataTransfer.files[0];
+        if (f) importFile(f);
+      }}
+    >
+      <TopBar />
+      <div className="flex min-h-0 flex-1">
+        <aside className="w-[248px] shrink-0 border-r border-[var(--border)] bg-[var(--panel)]">
+          <Library />
+        </aside>
+        <main className="relative min-w-0 flex-1">
+          <Canvas />
+          <PlaybackBar />
+        </main>
+        {codeOpen && (
+          <section className="w-[380px] shrink-0 border-l border-[var(--border)] bg-[var(--panel)]">
+            <CodePanel />
+          </section>
+        )}
+        <aside className="flex w-[284px] shrink-0 flex-col border-l border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex gap-1 border-b border-[var(--border)] p-2">
+            {(['inspect', 'flows'] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => set({ rightTab: t })}
+                data-testid={`tab-${t}`}
+                className={`flex-1 rounded-lg px-2 py-1.5 text-[12px] font-medium transition ${rightTab === t ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--muted)] hover:bg-[var(--hover)]'}`}
+              >
+                {t === 'inspect' ? 'Inspector' : 'Flows'}
+              </button>
+            ))}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">{rightTab === 'inspect' ? <Inspector /> : <FlowPanel />}</div>
+        </aside>
+      </div>
+      {dragging && (
+        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-indigo-500/10 backdrop-blur-[2px]">
+          <div className="rounded-2xl border-2 border-dashed border-indigo-400 bg-[var(--panel)] px-10 py-8 text-center shadow-2xl">
+            <Upload className="mx-auto mb-2 text-indigo-500" />
+            <div className="font-semibold">Drop to import</div>
+            <div className="text-[12px] text-[var(--muted)]">.dac.json · .drawio · Mermaid · DSL</div>
+          </div>
+        </div>
+      )}
+      <ExportDialog />
+      <CommandPalette />
+      <Toasts />
+    </div>
+  );
+}

@@ -1,0 +1,87 @@
+import { Pause, Play, Repeat, SkipBack, SkipForward, Square } from 'lucide-react';
+import { useMemo } from 'react';
+import { useStore } from '../store/diagram';
+import { usePlayback } from '../store/playback';
+import { buildTimeline } from '../animation/timeline';
+
+const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
+
+export function togglePlay() {
+  const pb = usePlayback.getState();
+  const flow = useStore.getState().diagram.flows.find((f) => f.id === useStore.getState().activeFlowId);
+  if (!flow?.steps.length) { useStore.getState().toast('Add steps to a flow first (Flows tab)', 'info'); return; }
+  if (!pb.playing && pb.time >= pb.total) pb.set({ time: 0 });
+  pb.set({ playing: !pb.playing });
+}
+
+export function PlaybackBar() {
+  const d = useStore((s) => s.diagram);
+  const activeId = useStore((s) => s.activeFlowId);
+  const set = useStore((s) => s.set);
+  const { playing, time, total, speed, loop } = usePlayback();
+  const pb = usePlayback.getState();
+  const flow = d.flows.find((f) => f.id === activeId);
+  const tl = useMemo(() => (flow ? buildTimeline(d, flow) : undefined), [d, flow]);
+
+  if (!d.flows.length) return null;
+
+  const jump = (dir: -1 | 1) => {
+    if (!tl) return;
+    const starts = tl.phases.map((p) => p.start);
+    const cur = usePlayback.getState().time;
+    const next = dir > 0 ? starts.find((s) => s > cur + 1) ?? tl.total : [...starts].reverse().find((s) => s < cur - 50) ?? 0;
+    // Land a little into the phase so the packet is visible.
+    pb.set({ playing: false, time: Math.min(next + (dir > 0 && next < tl.total ? 350 : 0), tl.total) || 0.001 });
+  };
+
+  return (
+    <div className="dac-playbar" data-testid="playbar">
+      <select
+        className="dac-flow-select"
+        value={activeId ?? ''}
+        onChange={(e) => set({ activeFlowId: e.target.value })}
+        style={{ color: flow?.color }}
+        title="Flow to play"
+      >
+        {d.flows.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+      </select>
+      <button className="dac-icon-btn" onClick={() => jump(-1)} title="Previous step"><SkipBack size={15} /></button>
+      <button
+        className="grid h-9 w-9 place-items-center rounded-full text-white shadow-lg transition hover:scale-105"
+        style={{ background: flow?.color ?? '#6366f1', boxShadow: `0 6px 20px -6px ${flow?.color ?? '#6366f1'}` }}
+        onClick={togglePlay}
+        title="Play / pause (Space)"
+        data-testid="play"
+      >
+        {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
+      </button>
+      <button className="dac-icon-btn" onClick={() => jump(1)} title="Next step"><SkipForward size={15} /></button>
+      <button className="dac-icon-btn" onClick={() => pb.set({ playing: false, time: 0 })} title="Stop"><Square size={13} /></button>
+      <div className="relative mx-1 w-44">
+        <input
+          type="range"
+          min={0}
+          max={Math.max(total, 1)}
+          step={10}
+          value={time}
+          onChange={(e) => pb.set({ time: Number(e.target.value) || 0.001, playing: false })}
+          className="dac-range w-full"
+          style={{ ['--p' as string]: `${(time / Math.max(total, 1)) * 100}%`, ['--c' as string]: flow?.color ?? '#6366f1' }}
+          aria-label="Timeline"
+        />
+        {tl && (
+          <div className="pointer-events-none absolute inset-x-0 top-[13px] h-0">
+            {tl.phases.map((p, i) => (
+              <span key={i} className="absolute h-1 w-1 -translate-x-1/2 rounded-full bg-[var(--muted)] opacity-60" style={{ left: `${(p.start / Math.max(total, 1)) * 100}%` }} />
+            ))}
+          </div>
+        )}
+      </div>
+      <span className="w-[74px] text-right font-mono text-[11px] tabular-nums text-[var(--muted)]">{(time / 1000).toFixed(1)}s / {(total / 1000).toFixed(1)}s</span>
+      <select className="dac-mini-select" value={speed} onChange={(e) => pb.set({ speed: Number(e.target.value) })} title="Speed">
+        {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
+      </select>
+      <button className={`dac-icon-btn ${loop ? '!text-[var(--accent)]' : ''}`} onClick={() => pb.set({ loop: !loop })} title="Loop"><Repeat size={14} /></button>
+    </div>
+  );
+}

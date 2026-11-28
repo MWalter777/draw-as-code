@@ -1,0 +1,169 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --border: #e5e9f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --hover: #f1f5f9;
+  --input: #f8fafc;
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.1);
+  --shadow: 0 10px 40px -12px rgba(15, 23, 42, 0.25);
+  --cm-text: #1e293b;
+  --cm-keyword: #7c3aed;
+  --cm-type: #0284c7;
+  --cm-string: #059669;
+  --cm-comment: #94a3b8;
+  --cm-operator: #e11d48;
+  --cm-number: #d97706;
+  --cm-attr: #c026d3;
+  --cm-gutter: #cbd5e1;
+  --cm-active: rgba(99, 102, 241, 0.05);
+  --cm-selection: rgba(99, 102, 241, 0.18);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1020;
+  --panel: #0f1629;
+  --border: #1f2a44;
+  --text: #e2e8f0;
+  --muted: #8b9ab8;
+  --hover: #17213a;
+  --input: #0b1222;
+  --accent: #818cf8;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --shadow: 0 16px 50px -12px rgba(0, 0, 0, 0.7);
+  --cm-text: #dbe4f3;
+  --cm-keyword: #c4b5fd;
+  --cm-type: #7dd3fc;
+  --cm-string: #6ee7b7;
+  --cm-comment: #5b6b8c;
+  --cm-operator: #fb7185;
+  --cm-number: #fcd34d;
+  --cm-attr: #f0abfc;
+  --cm-gutter: #334164;
+  --cm-active: rgba(129, 140, 248, 0.07);
+  --cm-selection: rgba(129, 140, 248, 0.25);
+  color-scheme: dark;
+}
+
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+kbd { font-family: ui-monospace, monospace; font-size: 0.85em; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--hover); }
+button:disabled { opacity: 0.4; cursor: default; }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+/* ---------- controls ---------- */
+.dac-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 12.5px; font-weight: 500;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.dac-btn:hover:not(:disabled) { background: var(--hover); }
+.dac-btn:active:not(:disabled) { transform: translateY(1px); }
+.dac-btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: transparent; color: #fff; box-shadow: 0 4px 14px -4px rgba(99,102,241,.6); }
+.dac-btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #575ae6, #7c4ff0); }
+.dac-icon-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--muted); transition: background .15s, color .15s; }
+.dac-icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.dac-input {
+  width: 100%; height: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--input);
+  color: var(--text); font-size: 12.5px; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.dac-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+select.dac-input { padding-right: 4px; }
+.dac-seg { display: flex; padding: 2px; border-radius: 9px; background: var(--hover); gap: 2px; }
+.dac-seg > button { flex: 1; height: 26px; border-radius: 7px; font-size: 12px; font-weight: 500; color: var(--muted); transition: all .15s; }
+.dac-seg > button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.dac-switch { appearance: none; width: 34px; height: 20px; border-radius: 999px; background: var(--border); position: relative; transition: background .2s; cursor: pointer; flex-shrink: 0; }
+.dac-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.dac-switch:checked { background: var(--accent); }
+.dac-switch:checked::after { transform: translateX(14px); }
+
+.dac-shape-btn {
+  display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--panel); cursor: grab; transition: border-color .15s, box-shadow .15s, transform .15s; min-width: 0;
+}
+.dac-shape-btn:hover { border-color: var(--accent); box-shadow: 0 4px 14px -6px var(--accent); transform: translateY(-1px); }
+.dac-shape-btn:active { cursor: grabbing; }
+.dac-card { border-radius: 12px; border: 1px solid var(--border); background: var(--panel); transition: border-color .15s, box-shadow .2s, transform .2s; }
+button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-2px); }
+.dac-thumb { border-bottom: 1px solid var(--border); }
+.dac-step { border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; background: var(--panel); transition: border-color .2s, box-shadow .2s; }
+.dac-format { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); color: var(--muted); transition: all .15s; }
+.dac-format:hover { background: var(--hover); }
+.dac-format.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.dac-format.on span span:first-child { color: var(--text); }
+
+.dac-modal-backdrop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,.45); backdrop-filter: blur(4px); animation: dac-fade .15s ease-out; }
+.dac-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); animation: dac-pop .18s ease-out; }
+.dac-checker { background-color: var(--hover); background-image: linear-gradient(45deg, var(--border) 25%, transparent 25%), linear-gradient(-45deg, var(--border) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--border) 75%), linear-gradient(-45deg, transparent 75%, var(--border) 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.dac-toast { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; animation: dac-pop .2s ease-out; }
+
+/* ---------- playback bar ---------- */
+.dac-playbar {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 10;
+  display: flex; align-items: center; gap: 4px; padding: 6px 10px 6px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 82%, transparent); backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.dac-flow-select { max-width: 150px; background: transparent; font-size: 12.5px; font-weight: 600; outline: none; padding: 0 4px; cursor: pointer; }
+.dac-flow-select option, .dac-mini-select option { color: var(--text); background: var(--panel); }
+.dac-mini-select { background: transparent; font-size: 11.5px; color: var(--muted); outline: none; cursor: pointer; }
+.dac-range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--c) var(--p), var(--border) var(--p)); outline: none; cursor: pointer; }
+.dac-range::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2.5px solid var(--c); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.dac-range::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2.5px solid var(--c); }
+
+/* ---------- canvas ---------- */
+.react-flow { --xy-node-boxshadow-selected-default: none; --xy-selection-background-color-default: rgba(99,102,241,.08); --xy-selection-border-default: 1px dashed var(--accent); }
+.react-flow__node { cursor: grab; }
+.react-flow__node.dragging { cursor: grabbing; }
+.react-flow__node-tech, .react-flow__node-group { padding: 0; border: none; background: transparent; border-radius: 14px; box-shadow: none !important; }
+.react-flow__node-group { border-radius: 18px; }
+.dac-node { position: relative; }
+.dac-node-svg { overflow: visible; filter: drop-shadow(0 4px 10px rgba(15,23,42,.08)) drop-shadow(0 1px 2px rgba(15,23,42,.06)); transition: filter .2s, transform .2s; }
+.dark .dac-node-svg { filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+.react-flow__node-tech:hover .dac-node-svg { filter: drop-shadow(0 10px 22px rgba(99,102,241,.22)) drop-shadow(0 2px 4px rgba(15,23,42,.08)); }
+.react-flow__node-tech.selected .dac-node-svg { filter: drop-shadow(0 0 0 3px rgba(99,102,241,.25)) drop-shadow(0 10px 24px rgba(99,102,241,.3)); }
+.dac-handle { width: 10px !important; height: 10px !important; border: 2px solid #fff !important; background: var(--accent) !important; opacity: 0; transition: opacity .15s, transform .15s; }
+.react-flow__node-tech:hover .dac-handle, .react-flow__node-tech.selected .dac-handle { opacity: 1; }
+.dac-handle:hover { transform: translate(-50%, -50%) scale(1.35) !important; }
+.react-flow__handle-top.dac-handle:hover, .react-flow__handle-bottom.dac-handle:hover { transform: translate(-50%, 0) scale(1.35) !important; }
+.dac-handle-hidden { opacity: 0 !important; pointer-events: none !important; top: 50% !important; left: 50% !important; right: auto !important; width: 1px !important; height: 1px !important; min-width: 0 !important; min-height: 0 !important; border: 0 !important; }
+
+.dac-group { position: relative; pointer-events: none; }
+.dac-group svg { display: block; }
+.dac-group-grip { position: absolute; pointer-events: auto; cursor: grab; }
+.dac-group-header { left: 0; right: 0; top: 0; height: 38px; }
+.dac-group-edge-l { left: 0; top: 0; bottom: 0; width: 8px; }
+.dac-group-edge-r { right: 0; top: 0; bottom: 0; width: 8px; }
+.dac-group-edge-b { left: 0; right: 0; bottom: 0; height: 8px; }
+
+.react-flow__edge { cursor: pointer; }
+.react-flow__edge-interaction { pointer-events: stroke; }
+.dac-recording .react-flow__edge { cursor: crosshair; }
+.dac-recording .react-flow__edge:hover path { stroke-width: 3; }
+
+.dac-dots { animation: dac-dash 1.1s linear infinite; }
+.dac-march { animation: dac-march 0.9s linear infinite; }
+@keyframes dac-dash { to { stroke-dashoffset: -18.1; } }
+@keyframes dac-march { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .dac-dots, .dac-march { animation: none; } }
+
+.dac-minimap { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); background: var(--panel) !important; }
+.react-flow__controls { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow) !important; }
+.react-flow__controls-button { background: var(--panel) !important; border-bottom-color: var(--border) !important; color: var(--text) !important; fill: currentColor !important; }
+.react-flow__controls-button:hover { background: var(--hover) !important; }
+.react-flow__controls-button svg { fill: currentColor; }
+
+.dac-code .cm-editor { height: 100%; }
+
+@keyframes dac-fade { from { opacity: 0; } }
+@keyframes dac-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } }

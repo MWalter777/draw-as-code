@@ -1,0 +1,89 @@
+// Canonical diagram model. Every view (canvas, DSL, exports, importers) adapts to this.
+
+export type NodeKind =
+  | 'browser' | 'mobile' | 'user'
+  | 'dns' | 'cdn' | 'firewall' | 'loadbalancer' | 'gateway'
+  | 'service' | 'function' | 'container' | 'worker' | 'server'
+  | 'database' | 'nosql' | 'cache' | 'queue' | 'topic' | 'storage' | 'search'
+  | 'monitoring' | 'auth' | 'external' | 'box';
+
+export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'group';
+
+export type EdgeStyle = 'sync' | 'async' | 'emphasis';
+
+export interface DNode {
+  id: string;
+  kind: NodeKind;
+  label: string;
+  groupId?: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color?: string;
+}
+
+export interface DGroup {
+  id: string;
+  kind: GroupKind;
+  label: string;
+  parentId?: string;
+  /** Fallback rect used only when the group has no members. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface DEdge {
+  id: string;
+  from: string;
+  to: string;
+  label?: string;
+  style: EdgeStyle;
+}
+
+export interface FlowStep {
+  from: string;
+  to: string;
+  label?: string;
+  /** Travel time in ms. */
+  duration?: number;
+  /** Runs at the same time as the previous step. */
+  parallel?: boolean;
+}
+
+export interface Flow {
+  id: string;
+  name: string;
+  color: string;
+  steps: FlowStep[];
+}
+
+export type Direction = 'LR' | 'TB';
+
+export interface Diagram {
+  version: 1;
+  id: string;
+  name: string;
+  direction: Direction;
+  nodes: DNode[];
+  groups: DGroup[];
+  edges: DEdge[];
+  flows: Flow[];
+}
+
+export interface Rect { x: number; y: number; w: number; h: number }
+export interface Point { x: number; y: number }
+
+export const NODE_W = 176;
+export const NODE_H = 64;
+export const DEFAULT_STEP_MS = 1000;
+
+export function emptyDiagram(name = 'Untitled diagram'): Diagram {
+  return { version: 1, id: uid(), name, direction: 'LR', nodes: [], groups: [], edges: [], flows: [] };
+}
+
+export function uid(): string {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}

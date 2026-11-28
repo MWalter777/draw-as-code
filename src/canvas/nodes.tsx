@@ -1,0 +1,48 @@
+import { memo, useMemo } from 'react';
+import { Handle, Position, type NodeProps } from '@xyflow/react';
+import { useStore } from '../store/diagram';
+import { PALETTES } from '../render/theme';
+import { groupMarkup, nodeMarkup } from '../render/primitives';
+import { computeGroupRects } from '../model/geometry';
+
+const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
+
+export const TechNode = memo(function TechNode({ id, selected }: NodeProps) {
+  const node = useStore((s) => s.diagram.nodes.find((n) => n.id === id));
+  const theme = useStore((s) => s.theme);
+  const markup = useMemo(() => (node ? nodeMarkup(node, PALETTES[theme], { idPrefix: 'cv', selected }) : ''), [node, theme, selected]);
+  if (!node) return null;
+  return (
+    <div className="dac-node" style={{ width: node.w, height: node.h }} data-testid={`node-${id}`}>
+      <svg width={node.w} height={node.h} className="dac-node-svg" dangerouslySetInnerHTML={{ __html: markup }} />
+      {/* Hidden centre handles that edges attach to; edge geometry is computed separately. */}
+      <Handle id="c-s" type="source" position={Position.Right} className="dac-handle-hidden" isConnectable={false} />
+      <Handle id="c-t" type="target" position={Position.Left} className="dac-handle-hidden" isConnectable={false} />
+      {SIDES.map((p) => (
+        <Handle key={p} id={`h-${p}`} type="source" position={p} className="dac-handle" />
+      ))}
+    </div>
+  );
+});
+
+export const GroupNode = memo(function GroupNode({ id, selected }: NodeProps) {
+  const diagram = useStore((s) => s.diagram);
+  const theme = useStore((s) => s.theme);
+  const group = diagram.groups.find((g) => g.id === id);
+  const rect = useMemo(() => computeGroupRects(diagram).get(id), [diagram, id]);
+  const markup = useMemo(
+    () => (group && rect ? groupMarkup(group, rect, PALETTES[theme], { selected }) : ''),
+    [group, rect, theme, selected],
+  );
+  if (!group || !rect) return null;
+  return (
+    <div className="dac-group" style={{ width: rect.w, height: rect.h }} data-testid={`group-${id}`}>
+      <svg width={rect.w} height={rect.h} dangerouslySetInnerHTML={{ __html: markup }} />
+      {/* Only the header strip and border grab the pointer so edges inside stay clickable. */}
+      <div className="dac-group-grip dac-group-header" />
+      <div className="dac-group-grip dac-group-edge-l" />
+      <div className="dac-group-grip dac-group-edge-r" />
+      <div className="dac-group-grip dac-group-edge-b" />
+    </div>
+  );
+});

@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-e2e
+next-env.d.ts
+out
+dist
+test-results
+playwright-report
+*.local
+*.tsbuildinfo
+e2e-shots

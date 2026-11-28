@@ -58,7 +58,7 @@ body {
   overflow: hidden;
 }
 kbd { font-family: ui-monospace, monospace; font-size: 0.85em; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--hover); }
-button:disabled { opacity: 0.4; cursor: default; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
 * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 
 /* ---------- controls ---------- */

@@ -7,6 +7,7 @@ import { SHAPES } from '../library/shapes';
 import { TEMPLATES } from '../library/templates';
 import { loadTemplate } from '../library/load';
 import { togglePlay } from './PlaybackBar';
+import { startTour } from './Tour';
 import { emptyDiagram, uid } from '../model/types';
 
 interface Cmd { id: string; title: string; hint?: string; run: () => void }
@@ -26,6 +27,7 @@ export function CommandPalette() {
       return rf.screenToFlowPosition({ x: (r?.left ?? 0) + (r?.width ?? 800) / 2, y: (r?.top ?? 0) + (r?.height ?? 600) / 2 });
     };
     return [
+      { id: 'tour', title: 'Start guided tour', run: startTour },
       { id: 'play', title: 'Play / pause flow', hint: 'Space', run: togglePlay },
       { id: 'export', title: 'Export…', hint: 'Ctrl+E', run: () => s().set({ exportOpen: true }) },
       { id: 'layout', title: 'Auto-layout diagram', run: () => runAutoLayout() },

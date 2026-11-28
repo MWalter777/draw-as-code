@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { Code2, Command, Download, Moon, Redo2, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
+import { Code2, Command, Download, GraduationCap, Moon, Redo2, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
+import { startTour } from './Tour';
 import { useStore } from '../store/diagram';
 import { runAutoLayout } from '../store/actions';
 import { importAny } from '../io/importAny';
@@ -45,6 +46,7 @@ export function TopBar() {
         <button className="dac-icon-btn" disabled={!canUndo} onClick={undo} title="Undo (Ctrl+Z)"><Undo2 size={16} /></button>
         <button className="dac-icon-btn" disabled={!canRedo} onClick={redo} title="Redo (Ctrl+Shift+Z)"><Redo2 size={16} /></button>
         <div className="mx-1 h-5 w-px bg-[var(--border)]" />
+        <button className="dac-btn" onClick={startTour} title="Guided tour: build your first animated diagram" data-testid="tour-btn"><GraduationCap size={14} /> Tour</button>
         <button className="dac-btn" onClick={() => runAutoLayout()} title="Auto-layout"><Wand2 size={14} /> Layout</button>
         <button className={`dac-btn ${codeOpen ? '!border-[var(--accent)] !text-[var(--accent)]' : ''}`} onClick={() => set({ codeOpen: !codeOpen })} title="Toggle code (Ctrl+/)" data-testid="toggle-code">
           <Code2 size={14} /> Code

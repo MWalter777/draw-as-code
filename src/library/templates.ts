@@ -1,8 +1,14 @@
-export interface Template { id: string; name: string; description: string; dsl: string }
+import { MORE_TEMPLATES } from './templates-more';
 
-export const TEMPLATES: Template[] = [
+export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'DevOps';
+export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'DevOps'];
+
+export interface Template { id: string; name: string; category: TemplateCategory; description: string; dsl: string }
+
+const BASE_TEMPLATES: Template[] = [
   {
     id: 'microservices',
+    category: 'Architecture',
     name: 'Microservices + API gateway',
     description: 'Clients, gateway, auth, domain services with their own stores, and an event bus.',
     dsl: `title "Microservices platform"
@@ -71,6 +77,7 @@ flow "Browse catalog" color=#0ea5e9 {
   },
   {
     id: 'three-tier',
+    category: 'Architecture',
     name: '3-tier web app',
     description: 'DNS, load balancer, an autoscaling app tier and a primary database with read replicas.',
     dsl: `title "3-tier web application"
@@ -126,6 +133,7 @@ flow "Replication" color=#f59e0b {
   },
   {
     id: 'event-driven',
+    category: 'Messaging',
     name: 'Event-driven pipeline',
     description: 'Producers publish to Kafka; consumers fan out into analytics, search and storage.',
     dsl: `title "Event-driven pipeline"
@@ -166,6 +174,7 @@ flow "Event fan-out" color=#f59e0b {
   },
   {
     id: 'cqrs',
+    category: 'Data',
     name: 'CQRS + event sourcing',
     description: 'Commands append to an event store; projections build read models for queries.',
     dsl: `title "CQRS with event sourcing"
@@ -214,6 +223,7 @@ flow "Query" color=#0ea5e9 {
   },
   {
     id: 'serverless',
+    category: 'Architecture',
     name: 'CDN + serverless API',
     description: 'Static site on a CDN backed by object storage, with a serverless API behind a gateway.',
     dsl: `title "Static site + serverless API"
@@ -257,6 +267,7 @@ flow "Page load" color=#8b5cf6 {
   },
   {
     id: 'cicd',
+    category: 'DevOps',
     name: 'CI/CD pipeline',
     description: 'Push to deploy: build, test, scan, publish an image and roll out to staging and prod.',
     dsl: `title "CI/CD pipeline"
@@ -300,3 +311,5 @@ flow "Release" color=#10b981 {
 `,
   },
 ];
+
+export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES];

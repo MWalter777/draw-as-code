@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, FilePlus2, LayoutTemplate, Search, Shapes, Trash2, FolderOpen } from 'lucide-react';
 import { CATEGORY_META, GROUPS, SHAPES, type Category } from '../library/shapes';
-import { TEMPLATES } from '../library/templates';
+import { TEMPLATES, TEMPLATE_CATEGORIES, type TemplateCategory } from '../library/templates';
 import { loadTemplate } from '../library/load';
 import { renderToSvg } from '../render/svg';
 import { PALETTES } from '../render/theme';
@@ -16,7 +16,8 @@ import { addGroup, addNode } from '../store/actions';
 type Tab = 'shapes' | 'templates' | 'docs';
 
 export function Library() {
-  const [tab, setTab] = useState<Tab>('shapes');
+  const tab = useStore((s) => s.leftTab);
+  const setTab = (t: Tab) => useStore.getState().set({ leftTab: t });
   return (
     <div className="flex h-full flex-col">
       <div className="flex gap-1 border-b border-[var(--border)] p-2">
@@ -128,6 +129,11 @@ function TemplateGallery() {
   const [ready, setReady] = useState<Record<string, Diagram>>(() => Object.fromEntries(thumbCache));
   const load = useStore((s) => s.load);
   const toast = useStore((s) => s.toast);
+  const [cat, setCat] = useState<TemplateCategory | 'All'>('All');
+  const [q, setQ] = useState('');
+  const visible = TEMPLATES.filter((t) =>
+    (cat === 'All' || t.category === cat) &&
+    (!q || `${t.name} ${t.description} ${t.category}`.toLowerCase().includes(q.toLowerCase())));
 
   useEffect(() => {
     let alive = true;
@@ -151,7 +157,23 @@ function TemplateGallery() {
 
   return (
     <div className="grid gap-2.5 p-3">
-      {TEMPLATES.map((t) => {
+      <label className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5">
+        <Search size={14} className="text-[var(--muted)]" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${TEMPLATES.length} templates…`} className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[var(--muted)]" />
+      </label>
+      <div className="flex flex-wrap gap-1">
+        {(['All', ...TEMPLATE_CATEGORIES] as const).map((c) => {
+          const n = c === 'All' ? TEMPLATES.length : TEMPLATES.filter((t) => t.category === c).length;
+          return (
+            <button key={c} onClick={() => setCat(c)} data-testid={`tcat-${c}`}
+              className={`rounded-full border px-2 py-0.5 text-[11px] font-medium transition ${cat === c ? 'border-transparent bg-[var(--accent)] text-white' : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--hover)]'}`}>
+              {c} <span className="opacity-70">{n}</span>
+            </button>
+          );
+        })}
+      </div>
+      {visible.length === 0 && <p className="py-4 text-center text-[12px] text-[var(--muted)]">No templates match.</p>}
+      {visible.map((t) => {
         const d = ready[t.id];
         const thumb = d ? renderToSvg(d, { theme, padding: 24, idPrefix: `t-${t.id}` }) : undefined;
         return (
@@ -164,7 +186,10 @@ function TemplateGallery() {
               )}
             </div>
             <div className="p-2.5">
-              <div className="text-[12.5px] font-semibold">{t.name}</div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[12.5px] font-semibold">{t.name}</div>
+                <span className="shrink-0 text-[9.5px] font-semibold uppercase tracking-wide text-[var(--muted)]">{t.category}</span>
+              </div>
               <div className="mt-0.5 text-[11px] leading-4 text-[var(--muted)]">{t.description}</div>
               {d && <div className="mt-1.5 text-[10.5px] font-medium text-[var(--accent)]">{d.flows.length} animated flow{d.flows.length === 1 ? '' : 's'}</div>}
             </div>

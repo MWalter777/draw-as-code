@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 async function fresh(page: Page) {
   await page.goto('/');
-  await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '1'); });
+  await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '1'); localStorage.setItem('dac:tour-seen', '1'); });
   await page.goto('/');
   await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
 }
@@ -176,7 +176,7 @@ test('template gallery loads another template', async ({ page }) => {
 
 test('showcase: default layout while a flow plays, and an exported GIF', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '0'); });
+  await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.setItem('dac:code', '0'); localStorage.setItem('dac:tour-seen', '1'); });
   await page.goto('/');
   await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(600);
@@ -188,4 +188,77 @@ test('showcase: default layout while a flow plays, and an exported GIF', async (
   await page.getByTestId('fmt-gif').click();
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), page.getByTestId('do-export').click()]);
   await dl.saveAs('e2e-shots/flow.gif');
+});
+
+test('first visit shows an optional tour invite that can be dismissed for good', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { indexedDB.deleteDatabase('keyval-store'); localStorage.clear(); });
+  await page.goto('/');
+  await expect(page.getByTestId('tour-invite')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'No thanks' }).click();
+  await expect(page.getByTestId('tour-invite')).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('tour-invite')).toBeHidden();
+});
+
+test('guided tour builds a minimal animated diagram end to end', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('tour-btn').click();
+  const title = page.getByTestId('tour-title');
+  await expect(title).toHaveText('Build your first animated diagram');
+  await page.getByTestId('tour-primary').click();
+  await expect(page.locator('.react-flow__node-tech')).toHaveCount(0);
+
+  // Step done by the user (clicking a shape), detected automatically.
+  await expect(title).toContainText('Add a Web client');
+  await expect(page.locator('.dac-spotlight')).toBeVisible();
+  await page.getByTestId('shape-browser').click();
+  await expect(title).toContainText('Add a Microservice', { timeout: 5000 });
+
+  // Remaining steps via "Do it for me", waiting for each auto-advance.
+  const expected = ['Add a SQL database', 'Connect client → API', 'Connect API → database', 'Label a connection',
+    'Create a data flow', 'Record the steps', 'Press Play', "It's also code", 'Share it'];
+  await page.getByTestId('tour-auto').click();
+  for (const next of expected) {
+    await expect(title).toContainText(next, { timeout: 5000 });
+    // Steps already satisfied (e.g. code panel open) complete on their own and hide the button.
+    const auto = page.getByTestId('tour-auto');
+    if (await auto.isVisible()) await auto.click().catch(() => {});
+  }
+  await expect(title).toContainText("You're all set", { timeout: 5000 });
+  await page.screenshot({ path: 'e2e-shots/07-tour-done.png' });
+  await page.getByTestId('tour-primary').click();
+  await expect(page.getByTestId('tour')).toBeHidden();
+
+  await expect(page.locator('.react-flow__node-tech')).toHaveCount(3);
+  await expect(page.locator('[data-testid^="edge-"]')).toHaveCount(2);
+  await expect.poll(() => codeText(page)).toContain('flow "Load items"');
+  await expect.poll(() => codeText(page)).toContain(': HTTPS');
+  await expect(page.getByTestId('template-autoscaling')).toBeVisible();
+});
+
+test('tour spotlight mid-way', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('tour-btn').click();
+  await page.getByTestId('tour-primary').click();
+  for (let i = 0; i < 3; i++) { await page.getByTestId('tour-auto').click(); await page.waitForTimeout(1000); }
+  await expect(page.getByTestId('tour-title')).toContainText('Connect client');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'e2e-shots/08-tour-connect.png' });
+});
+
+test('template gallery filters by category and loads the read-replica template', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(19);
+  await page.getByTestId('tcat-Data').click();
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(4);
+  await page.screenshot({ path: 'e2e-shots/09-templates.png' });
+  await page.getByTestId('template-read-replica').click();
+  await expect(page.getByTestId('doc-title')).toHaveText('Primary + read replica database');
+  await expect(page.getByTestId('node-primary')).toBeVisible();
+  await page.getByTestId('play').click();
+  await page.waitForTimeout(4500);
+  await page.screenshot({ path: 'e2e-shots/10-read-replica.png' });
 });

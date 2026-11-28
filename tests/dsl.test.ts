@@ -78,6 +78,14 @@ flow "Order" color=#123456 {
   });
 });
 
+describe('template library', () => {
+  it('ships at least 15 templates with unique ids, each with a flow', () => {
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
+    for (const t of TEMPLATES) expect(parse(t.dsl).diagram.flows.length, t.id).toBeGreaterThan(0);
+  });
+});
+
 describe('layout merge', () => {
   it('keeps positions by id and places new nodes without overlap', () => {
     const prev = parse('svc a\nsvc b\na -> b').diagram;

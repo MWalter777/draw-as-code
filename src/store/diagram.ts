@@ -25,6 +25,9 @@ interface State {
   theme: ThemeName;
   codeOpen: boolean;
   rightTab: 'inspect' | 'flows';
+  leftTab: 'shapes' | 'templates' | 'docs';
+  /** Guided tour: undefined = closed, otherwise the current step index. */
+  tourStep?: number;
   activeFlowId?: string;
   recording: boolean;
   ambient: boolean;
@@ -38,7 +41,7 @@ interface State {
   undo: () => void;
   redo: () => void;
   select: (sel: Partial<Selection>, additive?: boolean) => void;
-  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'activeFlowId' | 'recording' | 'ambient' | 'exportOpen' | 'paletteOpen'>>) => void;
+  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'leftTab' | 'tourStep' | 'activeFlowId' | 'recording' | 'ambient' | 'exportOpen' | 'paletteOpen'>>) => void;
   toast: (message: string, kind?: Toast['kind']) => void;
 }
 
@@ -72,6 +75,8 @@ export const useStore = create<State>((set, get) => ({
   // Code panel opens by default only when there's room for it next to the canvas.
   codeOpen: safeGet('dac:code') ? safeGet('dac:code') === '1' : typeof window !== 'undefined' && window.innerWidth >= 1600,
   rightTab: 'inspect',
+  leftTab: 'shapes',
+  tourStep: undefined,
   activeFlowId: undefined,
   recording: false,
   ambient: safeGet('dac:ambient') !== '0',

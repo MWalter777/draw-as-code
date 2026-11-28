@@ -17,6 +17,7 @@ import { PlaybackBar, togglePlay } from './PlaybackBar';
 import { ExportDialog } from './ExportDialog';
 import { CommandPalette } from './CommandPalette';
 import { Toasts } from './Toasts';
+import { Tour } from './Tour';
 import { usePlayback } from '../store/playback';
 
 export function Studio() {
@@ -157,6 +158,7 @@ function StudioInner() {
       )}
       <ExportDialog />
       <CommandPalette />
+      <Tour />
       <Toasts />
     </div>
   );

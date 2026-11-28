@@ -101,3 +101,12 @@ describe('native format', () => {
     expect(() => importNative('{"hello":1}')).toThrow(/Not a draw-as-code/);
   });
 });
+
+describe('native format keeps explanations', () => {
+  it('keeps node comments and step notes', async () => {
+    const d = await loadTemplate('serverless');
+    const back = importNative(exportNative(d));
+    expect(back.nodes.every((n) => n.comment)).toBe(true);
+    expect(back.flows[0].steps[0].note).toBe(d.flows[0].steps[0].note);
+  });
+});

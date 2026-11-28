@@ -16,24 +16,24 @@ const BASE_TEMPLATES: Template[] = [
     dsl: `title "Microservices platform"
 direction LR
 
-browser web "Web App"
-mobile app "Mobile App"
-cdn edge "CDN"
+browser web "Web App" comment="The website customers use to browse and buy"
+mobile app "Mobile App" comment="The phone app; it talks to the same API as the website"
+cdn edge "CDN" comment="Serves images and scripts from servers close to the user"
 cluster k8s "Kubernetes cluster" {
-  gateway gw "API Gateway"
-  auth idp "Auth Service"
+  gateway gw "API Gateway" comment="Single front door: checks the login token and routes each call"
+  auth idp "Auth Service" comment="Signs users in and verifies their tokens (JWT)"
   namespace domain "Domain services" {
-    service orders "Orders"
-    service catalog "Catalog"
-    service payments "Payments"
+    service orders "Orders" comment="Owns orders: creating them, their status and history"
+    service catalog "Catalog" comment="Owns the product list, prices and descriptions"
+    service payments "Payments" comment="Takes the money by talking to Stripe"
   }
-  worker notifier "Notifier"
+  worker notifier "Notifier" comment="Sends emails and push messages in the background"
 }
-database orders_db "Orders DB"
-nosql catalog_db "Catalog Store"
-cache redis "Redis Cache"
-topic bus "Event Bus"
-external stripe "Stripe"
+database orders_db "Orders DB" comment="Only the Orders service may read or write this database"
+nosql catalog_db "Catalog Store" comment="Flexible document store for product data"
+cache redis "Redis Cache" comment="Keeps hot catalog data in memory for fast pages"
+topic bus "Event Bus" comment="Carries events like OrderPlaced to whoever is interested"
+external stripe "Stripe" comment="External payment provider: we never store card numbers"
 
 web -> edge : HTTPS
 app -> gw : HTTPS
@@ -85,22 +85,22 @@ flow "Browse catalog" color=#0ea5e9 {
     dsl: `title "3-tier web application"
 direction LR
 
-user visitor "Visitor"
-dns dns "DNS"
+user visitor "Visitor" comment="Someone opening the website"
+dns dns "DNS" comment="Turns the site name into the load balancer address"
 region aws "us-east-1" {
-  firewall waf "WAF"
-  loadbalancer alb "Load Balancer"
+  firewall waf "WAF" comment="Blocks attacks such as SQL injection before they reach the app"
+  loadbalancer alb "Load Balancer" comment="Spreads visitors over the healthy app servers"
   asg web_tier "App tier (autoscaling)" {
-    server app1 "App server 1"
-    server app2 "App server 2"
-    server app3 "App server 3"
+    server app1 "App server 1" comment="Identical copy of the app; any of them can answer"
+    server app2 "App server 2" comment="Identical copy of the app; any of them can answer"
+    server app3 "App server 3" comment="Identical copy of the app; any of them can answer"
   }
   subnet data "Private data subnet" {
-    database primary "Primary DB"
-    database replica1 "Read replica 1"
-    database replica2 "Read replica 2"
+    database primary "Primary DB" comment="The only database that accepts writes"
+    database replica1 "Read replica 1" comment="Read-only copy that takes load off the primary"
+    database replica2 "Read replica 2" comment="Read-only copy that takes load off the primary"
   }
-  cache sessions "Session cache"
+  cache sessions "Session cache" comment="Shared login sessions, so any server can serve any user"
 }
 
 visitor -> dns : resolve
@@ -147,18 +147,18 @@ flow "Replication" color=#f59e0b {
     dsl: `title "Event-driven pipeline"
 direction LR
 
-mobile app "Mobile App"
-service ingest "Ingest API"
-topic kafka "Kafka: events"
+mobile app "Mobile App" comment="Sends what users do (clicks, views) as events"
+service ingest "Ingest API" comment="Accepts events quickly and puts them on Kafka"
+topic kafka "Kafka: events" comment="Durable log of events that many consumers read at their own pace"
 cluster consumers "Consumer group" {
-  worker enrich "Enricher"
-  worker indexer "Indexer"
-  worker archiver "Archiver"
+  worker enrich "Enricher" comment="Adds extra data (location, device) to each event"
+  worker indexer "Indexer" comment="Makes events searchable"
+  worker archiver "Archiver" comment="Copies every event to cheap long-term storage"
 }
-search es "Search Index"
-storage lake "Data Lake (S3)"
-database warehouse "Warehouse"
-monitoring metrics "Metrics"
+search es "Search Index" comment="Answers search queries over recent events"
+storage lake "Data Lake (S3)" comment="Raw history of all events, kept for years"
+database warehouse "Warehouse" comment="Clean tables for reports and dashboards"
+monitoring metrics "Metrics" comment="Watches lag and errors in the pipeline"
 
 app -> ingest : events
 ingest ~> kafka : produce
@@ -193,17 +193,17 @@ flow "Health metrics" color=#10b981 {
     dsl: `title "CQRS with event sourcing"
 direction LR
 
-browser ui "Client"
-gateway api "API"
+browser ui "Client" comment="Sends commands (change something) and queries (show me)"
+gateway api "API" comment="Sends commands one way and queries the other"
 group write "Write side" {
-  service commands "Command handler"
-  database events "Event store"
+  service commands "Command handler" comment="Checks business rules and records what happened as events"
+  database events "Event store" comment="Append-only history: the source of truth"
 }
-topic stream "Event stream"
+topic stream "Event stream" comment="Publishes each new event to the projectors"
 group read "Read side" {
-  worker projector "Projector"
-  nosql views "Read models"
-  service queries "Query handler"
+  worker projector "Projector" comment="Turns events into ready-to-read views"
+  nosql views "Read models" comment="Denormalised data shaped for each screen"
+  service queries "Query handler" comment="Reads the views only; never touches the event store"
 }
 
 ui -> api
@@ -242,16 +242,16 @@ flow "Query" color=#0ea5e9 {
     dsl: `title "Static site + serverless API"
 direction LR
 
-browser browser "Browser"
-dns dns "DNS"
+browser browser "Browser" comment="Loads the website, then calls the API from JavaScript"
+dns dns "DNS" comment="Turns shop.com into the address of the nearest CDN edge"
 cdn cdn "CDN" comment="Keeps copies of the site close to users, so pages load fast"
 storage site "Static site bucket" comment="Holds the HTML, JS and images; no server needed"
 gateway apigw "API Gateway" comment="Front door for the API: checks the login token, then calls a function"
 region cloud "Cloud region" {
   function fn_get "getItems()" comment="Runs only when called; you pay per request"
-  function fn_put "putItem()"
+  function fn_put "putItem()" comment="Saves an item; scales to zero when nobody writes"
   nosql table "Items table" comment="Key-value store that scales without managing servers"
-  auth cognito "User pool"
+  auth cognito "User pool" comment="Signs users in and issues the tokens the gateway checks"
 }
 
 browser -> dns
@@ -299,21 +299,21 @@ flow "Save an item" color=#22c55e {
     dsl: `title "CI/CD pipeline"
 direction LR
 
-user dev "Developer"
-external repo "Git repository"
+user dev "Developer" comment="Pushes code; everything after this is automatic"
+external repo "Git repository" comment="Where the code lives; a push starts the pipeline"
 group ci "CI runner" {
-  worker build "Build"
-  worker test "Unit + integration tests"
-  firewall scan "Security scan"
+  worker build "Build" comment="Compiles the code and builds a container image"
+  worker test "Unit + integration tests" comment="Runs automated tests; a failure stops the release"
+  firewall scan "Security scan" comment="Looks for known vulnerabilities in code and dependencies"
 }
-storage registry "Container registry"
+storage registry "Container registry" comment="Stores the tested image so every environment runs the same one"
 cluster staging "Staging" {
-  container stg "App (staging)"
+  container stg "App (staging)" comment="A copy of production for a final check"
 }
 cluster prod "Production" {
-  container prd "App (prod)"
+  container prd "App (prod)" comment="The live app real users see"
 }
-monitoring obs "Monitoring"
+monitoring obs "Monitoring" comment="Watches errors after the release, so a bad one can be rolled back"
 
 dev -> repo : git push
 repo ~> build : webhook

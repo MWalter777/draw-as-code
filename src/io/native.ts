@@ -27,7 +27,7 @@ export function importNative(text: string): Diagram {
     nodes: arr(d.nodes).filter((n: any) => typeof n?.id === 'string').map((n: any) => ({
       id: n.id, kind: n.kind ?? 'box', label: String(n.label ?? n.id),
       x: Number(n.x) || 0, y: Number(n.y) || 0, w: Number(n.w) || NODE_W, h: Number(n.h) || NODE_H,
-      ...(n.groupId ? { groupId: String(n.groupId) } : {}), ...(n.color ? { color: String(n.color) } : {}),
+      ...(n.groupId ? { groupId: String(n.groupId) } : {}), ...(n.color ? { color: String(n.color) } : {}), ...(n.comment ? { comment: String(n.comment) } : {}),
     })),
     groups: arr(d.groups).filter((g: any) => typeof g?.id === 'string').map((g: any) => ({
       id: g.id, kind: g.kind ?? 'group', label: String(g.label ?? g.id),
@@ -42,7 +42,7 @@ export function importNative(text: string): Diagram {
       id: String(f.id ?? uid()), name: String(f.name ?? 'Flow'), color: String(f.color ?? '#22c55e'),
       steps: arr(f.steps).filter((s: any) => s?.from && s?.to).map((s: any) => ({
         from: String(s.from), to: String(s.to),
-        ...(s.label ? { label: String(s.label) } : {}), ...(s.duration ? { duration: Number(s.duration) } : {}), ...(s.parallel ? { parallel: true } : {}),
+        ...(s.label ? { label: String(s.label) } : {}), ...(s.duration ? { duration: Number(s.duration) } : {}), ...(s.parallel ? { parallel: true } : {}), ...(s.note ? { note: String(s.note) } : {}),
       })),
     })),
   };

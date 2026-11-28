@@ -10,18 +10,18 @@ export const MORE_TEMPLATES: Template[] = [
     dsl: `title "Autoscaling web tier"
 direction LR
 
-user users "Users"
-loadbalancer alb "Load Balancer"
+user users "Users" comment="Traffic goes up and down during the day"
+loadbalancer alb "Load Balancer" comment="Sends requests only to instances that passed health checks"
 region aws "us-east-1" {
   asg web "Auto Scaling group (min 2, max 10)" {
-    server i1 "Instance 1"
-    server i2 "Instance 2"
-    server i3 "Instance 3 (new)"
+    server i1 "Instance 1" comment="Running instance of the web app"
+    server i2 "Instance 2" comment="Running instance of the web app"
+    server i3 "Instance 3 (new)" comment="Started by the autoscaler when load got high"
   }
-  monitoring cw "CloudWatch metrics"
-  worker scaler "Autoscaler"
+  monitoring cw "CloudWatch metrics" comment="Measures CPU and raises an alarm above the limit"
+  worker scaler "Autoscaler" comment="Adds instances under load, removes them when quiet"
 }
-database db "Database"
+database db "Database" comment="Shared database; it does not scale with the web tier"
 
 users -> alb : HTTPS
 alb -> i1
@@ -64,15 +64,15 @@ flow "Balanced after scaling" color=#6366f1 {
     dsl: `title "Primary + read replica database"
 direction LR
 
-browser app "Application"
-service api "App server"
-loadbalancer proxy "DB proxy (read/write split)"
+browser app "Application" comment="The application making reads and writes"
+service api "App server" comment="Runs queries without knowing which database answers"
+loadbalancer proxy "DB proxy (read/write split)" comment="Sends writes to the primary and reads to the replica"
 subnet data "Database cluster" {
-  database primary "Primary (read/write)"
-  database replica "Replica (read-only)"
-  storage wal "WAL / binlog"
+  database primary "Primary (read/write)" comment="Takes every write; the single source of truth"
+  database replica "Replica (read-only)" comment="Copy for reads; may lag a little behind the primary"
+  storage wal "WAL / binlog" comment="Log of every change, replayed by the replica"
 }
-monitoring sentinel "Failover monitor"
+monitoring sentinel "Failover monitor" comment="Promotes the replica if the primary dies"
 
 app -> api : HTTPS
 api -> proxy : SQL
@@ -119,19 +119,19 @@ flow "Primary fails: promote replica" color=#f59e0b {
     dsl: `title "Multi-region disaster recovery"
 direction LR
 
-user users "Users"
-dns dns "DNS (failover routing)"
+user users "Users" comment="Users anywhere in the world"
+dns dns "DNS (failover routing)" comment="Sends users to the healthy region; switches on failure"
 region east "us-east-1 (active)" {
-  loadbalancer lb_east "Load Balancer"
-  service app_east "App"
-  database db_east "Primary DB"
+  loadbalancer lb_east "Load Balancer" comment="Entry point of the active region"
+  service app_east "App" comment="Serves all traffic while the region is healthy"
+  database db_east "Primary DB" comment="Primary database in the active region"
 }
 region west "us-west-2 (standby)" {
-  loadbalancer lb_west "Load Balancer"
-  service app_west "App (warm standby)"
-  database db_west "Replica DB"
+  loadbalancer lb_west "Load Balancer" comment="Entry point of the standby region"
+  service app_west "App (warm standby)" comment="Already running, ready to take over in minutes"
+  database db_west "Replica DB" comment="Continuously replicated copy of the primary"
 }
-storage backups "Cross-region backups"
+storage backups "Cross-region backups" comment="Snapshots stored in another region, for disasters"
 
 users -> dns
 dns -> lb_east : primary
@@ -170,10 +170,10 @@ flow "Region outage: failover" color=#f43f5e {
     dsl: `title "Cache-aside pattern"
 direction LR
 
-browser client "Client"
-service api "API"
-cache redis "Redis"
-database db "Database"
+browser client "Client" comment="Asks for the same data many times"
+service api "API" comment="Checks the cache first, the database only on a miss"
+cache redis "Redis" comment="In-memory copy of hot data with an expiry time"
+database db "Database" comment="Slow but complete source of truth"
 
 client -> api : HTTPS
 api -> redis : GET / SET
@@ -212,14 +212,14 @@ flow "Write + invalidate" color=#f43f5e {
     dsl: `title "Database sharding"
 direction LR
 
-browser client "Client"
-service api "API"
-service router "Shard router"
-cache shardmap "Shard map (user_id % 3)"
+browser client "Client" comment="Asks for a user profile"
+service api "API" comment="Asks the router instead of knowing about shards"
+service router "Shard router" comment="Works out which shard holds a key"
+cache shardmap "Shard map (user_id % 3)" comment="Rule that maps each key to a shard"
 group shards "Shards" {
-  database s0 "Shard 0"
-  database s1 "Shard 1"
-  database s2 "Shard 2"
+  database s0 "Shard 0" comment="Holds one third of the users"
+  database s1 "Shard 1" comment="Holds one third of the users"
+  database s2 "Shard 2" comment="Holds one third of the users"
 }
 
 client -> api
@@ -258,14 +258,14 @@ flow "Scatter-gather" color=#f59e0b {
     dsl: `title "Saga pattern (orchestration)"
 direction LR
 
-browser client "Client"
-service orders "Order service"
-database orders_db "Orders DB"
-worker saga "Saga orchestrator"
-topic bus "Message broker"
-service inventory "Inventory service"
-service payment "Payment service"
-service shipping "Shipping service"
+browser client "Client" comment="Places an order and waits for the result"
+service orders "Order service" comment="Creates the order as PENDING and starts the saga"
+database orders_db "Orders DB" comment="Stores the order and its current saga state"
+worker saga "Saga orchestrator" comment="Runs each step in order and undoes earlier steps on failure"
+topic bus "Message broker" comment="Carries commands and replies between services"
+service inventory "Inventory service" comment="Reserves stock; can release it again (compensation)"
+service payment "Payment service" comment="Charges the customer; can refund (compensation)"
+service shipping "Shipping service" comment="Books the delivery; the last step of the saga"
 
 client -> orders
 orders -> orders_db
@@ -307,12 +307,12 @@ flow "Payment fails: compensate" color=#f43f5e {
     dsl: `title "OAuth 2.0 / OIDC login"
 direction LR
 
-user user "User"
-browser spa "Web app (SPA)"
-auth idp "Identity provider"
-gateway gw "API gateway"
-cache jwks "JWKS key cache"
-service api "Resource API"
+user user "User" comment="The person signing in"
+browser spa "Web app (SPA)" comment="Never sees the password; it receives tokens instead"
+auth idp "Identity provider" comment="Checks the password and issues signed tokens"
+gateway gw "API gateway" comment="Rejects calls without a valid token"
+cache jwks "JWKS key cache" comment="Public keys used to check token signatures without calling the IdP"
+service api "Resource API" comment="Trusts the user id inside the verified token"
 
 user -> spa
 user -> idp : sign in
@@ -344,21 +344,21 @@ flow "Auth code + PKCE" color=#8b5cf6 {
     dsl: `title "Kubernetes: ingress, services, HPA"
 direction LR
 
-user users "Users"
+user users "Users" comment="People visiting the website"
 cluster k8s "Kubernetes cluster" {
-  loadbalancer ingress "Ingress controller"
+  loadbalancer ingress "Ingress controller" comment="Routes each URL path to the right Kubernetes service"
   namespace shop "namespace: shop" {
-    gateway web_svc "Service: web"
-    container web1 "web pod 1"
-    container web2 "web pod 2"
-    gateway api_svc "Service: api"
-    container api1 "api pod 1"
-    container api2 "api pod 2"
+    gateway web_svc "Service: web" comment="Stable address that load-balances across web pods"
+    container web1 "web pod 1" comment="One running copy of the web container"
+    container web2 "web pod 2" comment="One running copy of the web container"
+    gateway api_svc "Service: api" comment="Stable address that load-balances across api pods"
+    container api1 "api pod 1" comment="One running copy of the api container"
+    container api2 "api pod 2" comment="One running copy of the api container"
   }
-  monitoring metrics "metrics-server"
-  monitoring hpa "HorizontalPodAutoscaler"
+  monitoring metrics "metrics-server" comment="Collects CPU and memory use of every pod"
+  monitoring hpa "HorizontalPodAutoscaler" comment="Adds or removes pods to keep CPU near the target"
 }
-database pg "Managed Postgres"
+database pg "Managed Postgres" comment="Database run by the cloud provider, outside the cluster"
 
 users -> ingress : HTTPS
 ingress -> web_svc : /
@@ -415,18 +415,18 @@ flow "Autoscale pods" color=#f59e0b {
     dsl: `title "Video upload & transcoding"
 direction LR
 
-mobile app "Mobile app"
-gateway api "Upload API"
-storage raw "Raw uploads bucket"
-queue jobs "Transcode queue"
+mobile app "Mobile app" comment="Records the video and uploads it"
+gateway api "Upload API" comment="Gives the app a one-time upload URL; video bytes skip the API"
+storage raw "Raw uploads bucket" comment="Original uploads, before processing"
+queue jobs "Transcode queue" comment="List of videos waiting to be transcoded"
 asg farm "Transcoder fleet" {
-  worker t1 "Transcoder 1"
-  worker t2 "Transcoder 2"
+  worker t1 "Transcoder 1" comment="Converts videos into several sizes and formats"
+  worker t2 "Transcoder 2" comment="Second worker; add more when the queue grows"
 }
-storage out "Processed bucket"
-database meta "Video metadata"
-cdn cdn "CDN"
-browser viewer "Viewer"
+storage out "Processed bucket" comment="Ready-to-stream video files"
+database meta "Video metadata" comment="Title, owner, status and available formats of each video"
+cdn cdn "CDN" comment="Streams video from a server near the viewer"
+browser viewer "Viewer" comment="Watches the video"
 
 app -> api : upload URL
 app -> raw : PUT (presigned)
@@ -465,14 +465,14 @@ flow "Upload, transcode, watch" color=#f43f5e {
     dsl: `title "Change data capture to search"
 direction LR
 
-service app "App"
-database db "Postgres"
-worker cdc "Debezium (CDC)"
-topic kafka "Kafka"
-worker indexer "Indexer"
-search es "Elasticsearch"
-service search_api "Search API"
-browser web "Web"
+service app "App" comment="Writes to Postgres as usual; knows nothing about search"
+database db "Postgres" comment="Source of truth; its change log feeds the pipeline"
+worker cdc "Debezium (CDC)" comment="Reads the database log and emits every insert, update and delete"
+topic kafka "Kafka" comment="Buffers change events so search can catch up after a pause"
+worker indexer "Indexer" comment="Applies each change to the search index"
+search es "Elasticsearch" comment="Full-text search, kept seconds behind the database"
+service search_api "Search API" comment="Runs search queries for the website"
+browser web "Web" comment="The search box users type into"
 
 app -> db : writes
 db ~> cdc : WAL
@@ -506,17 +506,17 @@ flow "Search" color=#0ea5e9 {
     dsl: `title "Real-time chat (WebSockets)"
 direction LR
 
-browser alice "Alice"
-browser bob "Bob"
-loadbalancer lb "LB (sticky sessions)"
+browser alice "Alice" comment="Sends a message from her browser"
+browser bob "Bob" comment="Connected to a different server than Alice"
+loadbalancer lb "LB (sticky sessions)" comment="Keeps each user on the same WebSocket server"
 cluster ws "WebSocket servers" {
-  service ws1 "WS server 1"
-  service ws2 "WS server 2"
+  service ws1 "WS server 1" comment="Holds open connections for some users"
+  service ws2 "WS server 2" comment="Holds open connections for other users"
 }
-topic pubsub "Redis Pub/Sub"
-nosql messages "Messages store"
-worker push "Push notifier"
-mobile phone "Carol's phone"
+topic pubsub "Redis Pub/Sub" comment="Passes messages between WebSocket servers"
+nosql messages "Messages store" comment="Chat history, so messages survive reconnects"
+worker push "Push notifier" comment="Sends a phone notification to users who are offline"
+mobile phone "Carol's phone" comment="Carol is offline; she gets a push notification"
 
 alice -> lb : wss
 bob -> lb : wss
@@ -555,19 +555,19 @@ flow "Bob connects" color=#a855f7 {
     dsl: `title "Blue/green deployment"
 direction LR
 
-user users "Users"
-dns dns "DNS"
-loadbalancer router "Router"
+user users "Users" comment="Should never notice the release"
+dns dns "DNS" comment="Points the site name at the router"
+loadbalancer router "Router" comment="Sends all traffic to blue or green: switching is instant"
 group blue "Blue: v1 (live)" {
-  service blue1 "App v1 #1"
-  service blue2 "App v1 #2"
+  service blue1 "App v1 #1" comment="Current version, serving users"
+  service blue2 "App v1 #2" comment="Current version, serving users"
 }
 group green "Green: v2 (new)" {
-  service green1 "App v2 #1"
-  service green2 "App v2 #2"
+  service green1 "App v2 #1" comment="New version, tested before it gets traffic"
+  service green2 "App v2 #2" comment="New version, tested before it gets traffic"
 }
-database db "Shared database"
-worker ci "CI/CD pipeline"
+database db "Shared database" comment="Shared by both versions, so schema changes must be compatible"
+worker ci "CI/CD pipeline" comment="Deploys green, runs smoke tests, then flips the router"
 
 users -> dns : resolve
 users -> router : HTTPS
@@ -610,15 +610,15 @@ flow "Deploy green & switch" color=#10b981 {
     dsl: `title "URL shortener"
 direction LR
 
-browser user "Browser"
-loadbalancer lb "Load balancer"
-service shorten "Shorten service"
-service redirect "Redirect service"
-worker keygen "Key generator"
-nosql kv "URL store (KV)"
-cache hot "Hot links cache"
-topic clicks "Click stream"
-worker analytics "Analytics"
+browser user "Browser" comment="Creates short links and clicks them"
+loadbalancer lb "Load balancer" comment="Sends writes and redirects to separate services"
+service shorten "Shorten service" comment="Saves a long URL under a new short key"
+service redirect "Redirect service" comment="Looks up a key and answers 301 with the long URL"
+worker keygen "Key generator" comment="Pre-generates unique keys so writes never collide"
+nosql kv "URL store (KV)" comment="Key to URL mapping; huge and simple"
+cache hot "Hot links cache" comment="Popular links served from memory"
+topic clicks "Click stream" comment="Every click as an event, without slowing redirects"
+worker analytics "Analytics" comment="Counts clicks per link, country and day"
 
 user -> lb
 lb -> shorten : POST /shorten

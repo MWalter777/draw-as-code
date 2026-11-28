@@ -81,3 +81,10 @@ describe('shared core stays platform-neutral (for a React Native app)', () => {
     expect(src).not.toMatch(/\.tsx['"]/);
   });
 });
+
+describe('templates', () => {
+  it.each(TEMPLATES.map((t) => [t.id, t] as const))('%s: every node has a comment', (_id, t) => {
+    const d = parse(t.dsl).diagram;
+    expect(d.nodes.filter((n) => !n.comment).map((n) => n.id)).toEqual([]);
+  });
+});

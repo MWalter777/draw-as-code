@@ -11,13 +11,13 @@ export const CRYPTO_TEMPLATES: Template[] = [
     dsl: `title "TLS 1.3 handshake"
 direction LR
 
-browser client "Browser"
+browser client "Browser" comment="Wants a private, verified connection to the site"
 group site "example.com" {
-  server web "Web server"
-  certificate cert "Server certificate"
-  secret pkey "Server private key"
+  server web "Web server" comment="Proves its identity and agrees on keys with the browser"
+  certificate cert "Server certificate" comment="Says this public key belongs to this domain, signed by a CA"
+  secret pkey "Server private key" comment="Never leaves the server; proves it owns the certificate"
 }
-certificate ca "Trusted root CA"
+certificate ca "Trusted root CA" comment="Authority the browser already trusts"
 
 client -> web : TCP :443
 web -> cert : presents
@@ -46,11 +46,11 @@ flow "Handshake" color=#d946ef {
     dsl: `title "Envelope encryption with KMS"
 direction LR
 
-user user "User"
-service app "App service"
-kms kms "KMS (master key)"
-secret dek "Data key (DEK)"
-storage bucket "Encrypted storage"
+user user "User" comment="Uploads a private file"
+service app "App service" comment="Encrypts data locally; never stores a usable key"
+kms kms "KMS (master key)" comment="Holds the master key; it never leaves KMS"
+secret dek "Data key (DEK)" comment="One-off key that encrypts this file, stored only in wrapped form"
+storage bucket "Encrypted storage" comment="Holds the ciphertext plus the wrapped data key"
 
 user -> app : upload file
 app -> kms : GenerateDataKey / Decrypt
@@ -85,12 +85,12 @@ flow "Read & decrypt" color=#0ea5e9 {
     dsl: `title "End-to-end encrypted messaging"
 direction LR
 
-mobile alice "Alice's phone"
-secret alice_keys "Alice's key pair"
-service directory "Public key directory"
-service relay "Relay server"
-mobile bob "Bob's phone"
-secret bob_keys "Bob's key pair"
+mobile alice "Alice's phone" comment="Encrypts on the phone before sending"
+secret alice_keys "Alice's key pair" comment="Her private key never leaves her phone"
+service directory "Public key directory" comment="Lets anyone look up a public key"
+service relay "Relay server" comment="Forwards messages it cannot read"
+mobile bob "Bob's phone" comment="Decrypts on his phone"
+secret bob_keys "Bob's key pair" comment="Only Bob can decrypt messages sent to him"
 
 bob -> directory : publish public key
 alice -> directory : fetch Bob's key
@@ -125,12 +125,12 @@ flow "Alice sends 'Hi'" color=#d946ef {
     dsl: `title "Digital signatures: code signing"
 direction LR
 
-user dev "Developer"
-worker ci "Build pipeline"
-kms signer "Signing key (HSM)"
-storage registry "Artifact registry"
-server deploy "Production server"
-certificate pub "Public key / cert"
+user dev "Developer" comment="Merges code; signing happens automatically"
+worker ci "Build pipeline" comment="Builds the artifact and asks for a signature"
+kms signer "Signing key (HSM)" comment="Private signing key inside hardware; it cannot be copied"
+storage registry "Artifact registry" comment="Stores the artifact with its signature"
+server deploy "Production server" comment="Refuses to run anything whose signature does not check out"
+certificate pub "Public key / cert" comment="Public key used to verify signatures; safe to share"
 
 dev -> ci : git push
 ci -> signer : sign digest
@@ -161,10 +161,10 @@ flow "Verify before running" color=#10b981 {
     dsl: `title "Storing passwords safely"
 direction LR
 
-browser user "Sign-up form"
-service auth "Auth service"
-secret hasher "argon2id (salt + slow hash)"
-database users "users table"
+browser user "Sign-up form" comment="Where the password is typed, sent only over HTTPS"
+service auth "Auth service" comment="Hashes passwords; never logs or stores them"
+secret hasher "argon2id (salt + slow hash)" comment="Deliberately slow, salted hash: guessing becomes very costly"
+database users "users table" comment="Stores salt + hash only, never the password"
 
 user -> auth : HTTPS
 auth -> hasher : hash(password, salt)
@@ -199,12 +199,12 @@ export const PATTERN_TEMPLATES: Template[] = [
     dsl: `title "Observer pattern"
 direction LR
 
-caller app "Client code"
-class store "OrderStore (subject)"
-interface observer "Observer interface"
-class email "EmailNotifier"
-class stats "StatsDashboard"
-class audit "AuditLog"
+caller app "Client code" comment="Registers observers and triggers changes"
+class store "OrderStore (subject)" comment="The subject: keeps the observer list and notifies it"
+interface observer "Observer interface" comment="The update(event) contract every listener implements"
+class email "EmailNotifier" comment="Sends a receipt when an order is placed"
+class stats "StatsDashboard" comment="Updates live sales numbers"
+class audit "AuditLog" comment="Writes a permanent record of the change"
 
 app -> store : subscribe / placeOrder
 store -> observer : notify(event)
@@ -229,12 +229,12 @@ flow "Notify everyone" color=#f59e0b {
     dsl: `title "Strategy pattern"
 direction LR
 
-caller checkout "Checkout"
-class ctx "PaymentContext"
-interface strategy "PaymentStrategy"
-class card "CardStrategy"
-class paypal "PayPalStrategy"
-class crypto "CryptoStrategy"
+caller checkout "Checkout" comment="Picks a strategy based on the customer's choice"
+class ctx "PaymentContext" comment="Uses whatever strategy it was given; no if/else per method"
+interface strategy "PaymentStrategy" comment="Common pay(amount) contract"
+class card "CardStrategy" comment="Pays by card"
+class paypal "PayPalStrategy" comment="Pays through PayPal"
+class crypto "CryptoStrategy" comment="Pays with cryptocurrency; added without touching the context"
 
 checkout -> ctx : pay(amount)
 ctx -> strategy : execute(amount)
@@ -265,11 +265,11 @@ flow "Swap at runtime" color=#8b5cf6 {
     dsl: `title "Decorator pattern"
 direction LR
 
-caller app "Client code"
-interface source "DataSource interface"
-class compress "CompressionDecorator"
-class encrypt "EncryptionDecorator"
-class file "FileDataSource"
+caller app "Client code" comment="Sees only a DataSource; does not know about the layers"
+interface source "DataSource interface" comment="The read/write contract every layer keeps"
+class compress "CompressionDecorator" comment="Adds compression, then passes the call inward"
+class encrypt "EncryptionDecorator" comment="Adds encryption, then passes the call inward"
+class file "FileDataSource" comment="The real object that writes to disk"
 
 app -> source : write(data)
 source -> compress : outer layer
@@ -296,10 +296,10 @@ flow "write(data) through the layers" color=#14b8a6 {
     dsl: `title "Adapter pattern"
 direction LR
 
-caller app "App code"
-interface target "PaymentGateway interface"
-class adapter "StripeAdapter"
-external stripe "Stripe SDK"
+caller app "App code" comment="Written against our own interface, not Stripe"
+interface target "PaymentGateway interface" comment="The interface the app expects"
+class adapter "StripeAdapter" comment="Translates our calls into Stripe SDK calls"
+external stripe "Stripe SDK" comment="Third-party SDK with a different API"
 
 app -> target : charge(order)
 target -> adapter : implemented by
@@ -323,11 +323,11 @@ flow "charge(order)" color=#14b8a6 {
     dsl: `title "Chain of responsibility (middleware)"
 direction LR
 
-browser req "HTTP request"
-module auth "AuthHandler"
-module rate "RateLimitHandler"
-module validate "ValidationHandler"
-class controller "OrderController"
+browser req "HTTP request" comment="Incoming request that passes through every handler"
+module auth "AuthHandler" comment="Stops the request if the user is not logged in"
+module rate "RateLimitHandler" comment="Stops clients that send too many requests"
+module validate "ValidationHandler" comment="Stops requests with invalid data"
+class controller "OrderController" comment="Only runs if every handler let the request through"
 
 req -> auth -> rate -> validate -> controller
 
@@ -356,11 +356,11 @@ flow "Stopped early" color=#ef4444 {
     dsl: `title "Circuit breaker"
 direction LR
 
-service orders "Order service"
-class breaker "CircuitBreaker"
-external payments "Payment API"
-monitoring counter "Failure counter"
-cache fallback "Fallback response"
+service orders "Order service" comment="Needs payments, but must not hang when payments are down"
+class breaker "CircuitBreaker" comment="Closed: calls pass; Open: fails fast; Half-open: tries again"
+external payments "Payment API" comment="Remote dependency that sometimes fails or is slow"
+monitoring counter "Failure counter" comment="Counts recent failures to decide when to open"
+cache fallback "Fallback response" comment="Answer used while the circuit is open"
 
 orders -> breaker : call()
 breaker -> payments : CLOSED: forward
@@ -398,14 +398,14 @@ flow "Open (fail fast)" color=#ef4444 {
     dsl: `title "Transactional outbox"
 direction LR
 
-service orders "Order service"
+service orders "Order service" comment="Saves the order and the event in one transaction"
 group tx "One database transaction" {
-  database orders_tbl "orders table"
-  database outbox "outbox table"
+  database orders_tbl "orders table" comment="The business data"
+  database outbox "outbox table" comment="Events waiting to be published, committed with the order"
 }
-worker relay "Outbox relay"
-topic bus "Message broker"
-service shipping "Shipping service"
+worker relay "Outbox relay" comment="Publishes outbox rows and marks them as sent"
+topic bus "Message broker" comment="Delivers events to other services"
+service shipping "Shipping service" comment="Reacts to OrderPlaced; must handle duplicates"
 
 orders -> orders_tbl : INSERT order
 orders -> outbox : INSERT event

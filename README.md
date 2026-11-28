@@ -90,3 +90,20 @@ The domain code is kept free of React, the DOM and browser-only APIs, so a React
 
 Platform-specific parts to rewrite for mobile: the canvas (`src/canvas/`), the panels (`src/components/`), raster export (`src/io/image.ts`, `video.ts`), draw.io import (uses `DOMParser`) and persistence (IndexedDB → AsyncStorage/SQLite). The Zustand stores work in React Native unchanged.
 
+
+## Languages, legal pages and security
+
+- **English and Spanish** everywhere: landing (`/` and `/es`), studio, mobile app. The studio has a
+  language picker (top bar, ⋮ menu, command palette) and remembers the choice. Strings live in
+  `src/i18n` (`en.ts`, `es.ts`, plus Spanish element docs, templates, tour, landing and legal texts).
+  Adding a language = one dictionary + an entry in `LOCALES`; TypeScript flags missing keys.
+- **Terms of use / Privacy policy**: `/terms`, `/privacy`, `/es/terms`, `/es/privacy`, linked from the
+  landing footer, the studio inspector and the ⋮ menu. The mobile app asks to accept them on first run.
+  They are a sensible starting point, not legal advice: have them reviewed and add the operator's contact details.
+- **Security headers** (`next.config.ts`): Content-Security-Policy, X-Frame-Options DENY, nosniff,
+  Referrer-Policy, Permissions-Policy, COOP, HSTS in production. AI routes reject oversized requests.
+
+## Mobile app
+
+`mobile/` is the React Native (Expo SDK 58) app, which reuses the shared core in `src/`. See
+[mobile/README.md](mobile/README.md) for features, how to build the Android APK and how to run it.

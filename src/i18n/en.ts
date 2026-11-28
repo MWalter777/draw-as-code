@@ -387,6 +387,13 @@ export const en = {
   'code.warnings': '{n} warning(s)',
   'repo.truncated': 'Very large repo: only part of it was read; paste a folder URL (…/tree/main/services/api) to focus.',
   'tour.skipStep': 'Skip step',
+  'app.paste': 'Paste',
+  'app.theme': 'Theme',
+  'app.themeSystem': 'System',
+  'app.termsUpdated': 'The terms or the privacy policy have changed. Please review and accept them again.',
+  'app.emptyCanvas': 'Empty diagram. Tap + to add your first element, or write it in the Code tab.',
+  'app.shareNote': 'The whole diagram travels inside the link: nothing is uploaded. Whoever opens it gets their own copy.',
+  'app.line': 'line {n}',
 } as const;
 
 export type MessageKey = keyof typeof en;

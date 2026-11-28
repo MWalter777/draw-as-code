@@ -372,4 +372,11 @@ export const es: Record<MessageKey, string> = {
   'code.warnings': '{n} aviso(s)',
   'repo.truncated': 'Repositorio muy grande: solo se leyó una parte; pega la URL de una carpeta (…/tree/main/services/api) para centrarte en ella.',
   'tour.skipStep': 'Saltar paso',
+  'app.paste': 'Pegar',
+  'app.theme': 'Tema',
+  'app.themeSystem': 'Sistema',
+  'app.termsUpdated': 'Los términos o la política de privacidad han cambiado. Revísalos y acéptalos de nuevo.',
+  'app.emptyCanvas': 'Diagrama vacío. Pulsa + para añadir tu primer elemento, o escríbelo en la pestaña Código.',
+  'app.shareNote': 'El diagrama completo viaja dentro del enlace: no se sube nada. Quien lo abra recibe su propia copia.',
+  'app.line': 'línea {n}',
 };

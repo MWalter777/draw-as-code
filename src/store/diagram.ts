@@ -36,6 +36,9 @@ interface State {
   paletteOpen: boolean;
   aiOpen: boolean;
   repoOpen: boolean;
+  /** Small screens: the shapes/templates drawer and the inspector/flows drawer. */
+  leftOpen: boolean;
+  rightOpen: boolean;
 
   load: (d: Diagram, origin?: Origin) => void;
   update: (fn: (d: Diagram) => Diagram, opts?: UpdateOpts) => void;
@@ -43,7 +46,7 @@ interface State {
   undo: () => void;
   redo: () => void;
   select: (sel: Partial<Selection>, additive?: boolean) => void;
-  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'leftTab' | 'tourStep' | 'activeFlowId' | 'recording' | 'ambient' | 'exportOpen' | 'paletteOpen' | 'aiOpen' | 'repoOpen'>>) => void;
+  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'leftTab' | 'tourStep' | 'activeFlowId' | 'recording' | 'ambient' | 'exportOpen' | 'paletteOpen' | 'aiOpen' | 'repoOpen' | 'leftOpen' | 'rightOpen'>>) => void;
   toast: (message: string, kind?: Toast['kind']) => void;
 }
 
@@ -87,6 +90,8 @@ export const useStore = create<State>((set, get) => ({
   paletteOpen: false,
   aiOpen: false,
   repoOpen: false,
+  leftOpen: false,
+  rightOpen: false,
 
   load: (d, origin = 'load') =>
     set((s) => ({

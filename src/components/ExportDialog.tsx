@@ -98,7 +98,7 @@ export function ExportDialog() {
 
   return (
     <div className="dac-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="dac-modal w-[860px] max-w-[95vw]" role="dialog" aria-label="Export" data-testid="export-dialog">
+      <div className="dac-modal max-h-[calc(100dvh-16px)] w-[860px] max-w-[calc(100vw-16px)] overflow-y-auto" role="dialog" aria-label="Export" data-testid="export-dialog">
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
           <div>
             <div className="text-[15px] font-semibold">Export diagram</div>
@@ -106,8 +106,8 @@ export function ExportDialog() {
           </div>
           <button className="dac-icon-btn" onClick={close}><X size={16} /></button>
         </div>
-        <div className="grid grid-cols-[1fr_300px] gap-0">
-          <div className="dac-checker m-4 grid min-h-[340px] place-items-center overflow-hidden rounded-xl border border-[var(--border)]">
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-[1fr_300px]">
+          <div className="dac-checker m-4 grid min-h-[200px] md:min-h-[340px] place-items-center overflow-hidden rounded-xl border border-[var(--border)]">
             <div className="h-full max-h-[420px] w-full p-3 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: preview }} />
           </div>
           <div className="border-l border-[var(--border)] p-4">
@@ -142,8 +142,8 @@ export function ExportDialog() {
                     {d.flows.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
                 </Row>
-                {d.flows.find((f) => f.id === flowId)?.steps.some((s) => s.note) && (
-                  <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} data-testid="export-captions" /> Show step captions</label>
+                {(d.flows.find((f) => f.id === flowId)?.steps.some((s) => s.note) || d.nodes.some((n) => n.comment)) && (
+                  <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} data-testid="export-captions" /> Show captions and node comments</label>
                 )}
                 <Row label="Frame rate">
                   <div className="dac-seg">{(format === 'gif' ? [12, 15, 20, 24] : [24, 30, 60]).map((v) => <button key={v} className={fps === v ? 'on' : ''} onClick={() => setFps(v)}>{v}</button>)}</div>

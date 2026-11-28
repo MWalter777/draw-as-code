@@ -10,6 +10,7 @@ import { TechNode, GroupNode } from './nodes';
 import { FloatingEdge } from './FloatingEdge';
 import { FlowOverlay } from './FlowOverlay';
 import { FollowCamera } from './FollowCamera';
+import { isNarrow } from '../components/useNarrow';
 import { setFollow, usePlayback } from '../store/playback';
 import { PALETTES } from '../render/theme';
 import { nodeColor } from '../library/shapes';
@@ -136,7 +137,7 @@ export function Canvas() {
           if (useStore.getState().recording) recordEdgeStep(edge.id, e.shiftKey, e.altKey);
         }}
         onNodeDoubleClick={(_e, n) => {
-          useStore.getState().set({ rightTab: 'inspect' });
+          useStore.getState().set({ rightTab: 'inspect', ...(isNarrow() ? { rightOpen: true } : {}) });
           setTimeout(() => window.dispatchEvent(new CustomEvent('dac:focus-label', { detail: n.id })), 30);
         }}
         onMoveStart={(e) => {

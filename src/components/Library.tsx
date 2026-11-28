@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, FilePlus2, LayoutTemplate, Search, Shapes, Trash2, FolderOpen } from 'lucide-react';
 import { CATEGORY_META, GROUPS, SHAPES, type Category } from '../library/shapes';
+import { docFor } from '../library/shape-docs';
+import { isNarrow } from './useNarrow';
+
+/** On phones the library is a drawer: close it once something was picked so the result is visible. */
+const closeOnPhone = () => { if (isNarrow()) useStore.getState().set({ leftOpen: false }); };
 import { TEMPLATES, TEMPLATE_CATEGORIES, type TemplateCategory } from '../library/templates';
 import { loadTemplate } from '../library/load';
 import { renderToSvg } from '../render/svg';
@@ -78,8 +83,8 @@ function ShapePalette() {
                   key={s.kind}
                   draggable
                   onDragStart={(e) => { e.dataTransfer.setData(DND_MIME, `node:${s.kind}`); e.dataTransfer.effectAllowed = 'copy'; }}
-                  onClick={() => addNode(s.kind, center())}
-                  title={`${s.title} — drag onto the canvas or click to add\nDSL: ${s.kind}${s.aliases.length ? ` (${s.aliases.join(', ')})` : ''}`}
+                  onClick={() => { addNode(s.kind, center()); closeOnPhone(); }}
+                  title={`${s.title}: ${docFor(s.kind).what}\n\nUsed for: ${docFor(s.kind).use}\n\nDrag onto the canvas or click to add · code: ${s.kind}${s.aliases.length ? ` (${s.aliases.join(', ')})` : ''}`}
                   className="dac-shape-btn group"
                   data-testid={`shape-${s.kind}`}
                 >
@@ -102,7 +107,7 @@ function ShapePalette() {
                 key={g.kind}
                 draggable
                 onDragStart={(e) => { e.dataTransfer.setData(DND_MIME, `group:${g.kind}`); e.dataTransfer.effectAllowed = 'copy'; }}
-                onClick={() => addGroup(g.kind, center())}
+                onClick={() => { addGroup(g.kind, center()); closeOnPhone(); }}
                 className="dac-shape-btn"
                 title={`${g.title} — drop shapes inside it`}
               >
@@ -177,7 +182,7 @@ function TemplateGallery() {
         const d = ready[t.id];
         const thumb = d ? renderToSvg(d, { theme, padding: 24, idPrefix: `t-${t.id}` }) : undefined;
         return (
-          <button key={t.id} onClick={() => open(t.id)} className="dac-card group overflow-hidden text-left" data-testid={`template-${t.id}`}>
+          <button key={t.id} onClick={() => { open(t.id); closeOnPhone(); }} className="dac-card group overflow-hidden text-left" data-testid={`template-${t.id}`}>
             <div className="dac-thumb aspect-[16/9] w-full overflow-hidden" style={{ background: PALETTES[theme].bg }}>
               {thumb ? (
                 <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: thumb.svg.replace(/width="\d+" height="\d+"/, 'preserveAspectRatio="xMidYMid meet"') }} />
@@ -235,7 +240,7 @@ function MyDiagrams() {
       <ul className="grid gap-1.5">
         {sorted.map((m) => (
           <li key={m.id} className={`dac-card flex items-center gap-2 px-2.5 py-2 ${m.id === currentId ? 'ring-2 ring-[var(--accent)]' : ''}`}>
-            <button className="min-w-0 flex-1 text-left" onClick={() => open(m.id)}>
+            <button className="min-w-0 flex-1 text-left" onClick={() => { open(m.id); closeOnPhone(); }}>
               <div className="truncate text-[12.5px] font-medium">{m.name}</div>
               <div className="text-[10.5px] text-[var(--muted)]">{m.nodes} nodes · {new Date(m.updatedAt).toLocaleString()}</div>
             </button>

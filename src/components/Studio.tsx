@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
-import { Upload } from 'lucide-react';
+import { Info, Upload, X } from 'lucide-react';
+import { shapeOf } from '../library/shapes';
 import { useStore } from '../store/diagram';
 import { lastDocId, loadDoc, saveDoc } from '../store/persist';
 import { loadTemplate } from '../library/load';
@@ -22,6 +23,7 @@ import { RepoDialog } from './RepoDialog';
 import { Toasts } from './Toasts';
 import { Tour } from './Tour';
 import { usePlayback } from '../store/playback';
+import { useNarrow } from './useNarrow';
 
 export function Studio() {
   return (
@@ -41,6 +43,9 @@ function StudioInner() {
   const codeOpen = useStore((s) => s.codeOpen);
   const rightTab = useStore((s) => s.rightTab);
   const set = useStore((s) => s.set);
+  const narrow = useNarrow();
+  const leftOpen = useStore((s) => s.leftOpen);
+  const rightOpen = useStore((s) => s.rightOpen);
   const [ready, setReady] = useState(false);
   const [dragging, setDragging] = useState(false);
   const rf = useReactFlow();
@@ -143,20 +148,28 @@ function StudioInner() {
       }}
     >
       <TopBar />
-      <div className="flex min-h-0 flex-1">
-        <aside className="w-[248px] shrink-0 border-r border-[var(--border)] bg-[var(--panel)]">
-          <Library />
-        </aside>
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* On narrow screens the side panels are drawers over the canvas. */}
+        {narrow && (leftOpen || rightOpen || codeOpen) && (
+          <div className="dac-backdrop" onClick={() => set({ leftOpen: false, rightOpen: false, codeOpen: false })} data-testid="drawer-backdrop" />
+        )}
+        {(!narrow || leftOpen) && (
+          <aside className={narrow ? 'dac-drawer dac-drawer-left' : 'w-[248px] shrink-0 border-r border-[var(--border)] bg-[var(--panel)]'} data-testid="library-panel">
+            <Library />
+          </aside>
+        )}
         <main className="relative min-w-0 flex-1">
           <Canvas />
+          {narrow && !rightOpen && <SelectionChip />}
           <PlaybackBar />
         </main>
         {codeOpen && (
-          <section className="w-[380px] shrink-0 border-l border-[var(--border)] bg-[var(--panel)]">
+          <section className={narrow ? 'dac-drawer dac-drawer-code' : 'w-[380px] shrink-0 border-l border-[var(--border)] bg-[var(--panel)] max-[1180px]:w-[320px]'}>
             <CodePanel />
           </section>
         )}
-        <aside className="flex w-[284px] shrink-0 flex-col border-l border-[var(--border)] bg-[var(--panel)]">
+        {(!narrow || rightOpen) && (
+        <aside className={narrow ? 'dac-drawer dac-drawer-right flex flex-col' : 'flex w-[284px] shrink-0 flex-col border-l border-[var(--border)] bg-[var(--panel)]'} data-testid="details-panel">
           <div className="flex gap-1 border-b border-[var(--border)] p-2">
             {(['inspect', 'flows'] as const).map((t) => (
               <button
@@ -168,9 +181,11 @@ function StudioInner() {
                 {t === 'inspect' ? 'Inspector' : 'Flows'}
               </button>
             ))}
+            {narrow && <button className="dac-icon-btn" onClick={() => set({ rightOpen: false })} aria-label="Close details" data-testid="close-details"><X size={16} /></button>}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">{rightTab === 'inspect' ? <Inspector /> : <FlowPanel />}</div>
         </aside>
+        )}
       </div>
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-indigo-500/10 backdrop-blur-[2px]">
@@ -188,5 +203,18 @@ function StudioInner() {
       <Tour />
       <Toasts />
     </div>
+  );
+}
+
+/** Phones: a tap selects a node; this chip opens its details (what it is, comment, settings). */
+function SelectionChip() {
+  const node = useStore((s) => (s.selection.nodes.length === 1 ? s.diagram.nodes.find((n) => n.id === s.selection.nodes[0]) : undefined));
+  const set = useStore((s) => s.set);
+  if (!node) return null;
+  return (
+    <button className="dac-sel-chip" onClick={() => set({ rightOpen: true, rightTab: 'inspect' })} data-testid="selection-chip">
+      <Info size={14} /> <span className="truncate font-medium">{node.label}</span>
+      <span className="text-[var(--muted)]">· {shapeOf(node.kind).title} · details</span>
+    </button>
   );
 }

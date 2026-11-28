@@ -2,13 +2,17 @@ import { useEffect, useMemo, useRef } from 'react';
 import { ViewportPortal } from '@xyflow/react';
 import { useStore } from '../store/diagram';
 import { usePlayback } from '../store/playback';
-import { buildTimeline, sampleTimeline } from '../animation/timeline';
+import { buildTimeline, commentsAt, sampleTimeline } from '../animation/timeline';
+import { commentBubbleMarkup } from '../render/svg';
+import { PALETTES } from '../render/theme';
 import { packetMarkup, pulseMarkup } from '../render/primitives';
 
 /** Drives the playback clock and draws packets on top of the canvas (in flow coordinates). */
 export function FlowOverlay() {
   const diagram = useStore((s) => s.diagram);
   const flowId = useStore((s) => s.activeFlowId);
+  const theme = useStore((s) => s.theme);
+  const showComments = usePlayback((s) => s.comments);
   const flow = diagram.flows.find((f) => f.id === flowId);
   const timeline = useMemo(() => (flow ? buildTimeline(diagram, flow) : undefined), [diagram, flow]);
   const svgRef = useRef<SVGGElement>(null);
@@ -58,7 +62,8 @@ export function FlowOverlay() {
       if (!el) return;
       if (!tl || time <= 0) { el.innerHTML = ''; setActive(new Set()); return; }
       const fr = sampleTimeline(tl, time);
-      el.innerHTML = fr.pulses.map(pulseMarkup).join('') + fr.packets.map(packetMarkup).join('');
+      const bubbles = showComments ? commentsAt(diagram, tl, time).map((c) => commentBubbleMarkup(c, tl.flow.color, PALETTES[theme])).join('') : '';
+      el.innerHTML = fr.pulses.map(pulseMarkup).join('') + fr.packets.map(packetMarkup).join('') + bubbles;
       setActive(fr.activeEdges);
     };
     const setActive = (next: Set<string>) => {
@@ -71,7 +76,7 @@ export function FlowOverlay() {
     return usePlayback.subscribe((s) => {
       if (s.time !== lastTime) { lastTime = s.time; draw(s.time); }
     });
-  }, [timeline]);
+  }, [timeline, diagram, theme, showComments]);
 
   return (
     <ViewportPortal>

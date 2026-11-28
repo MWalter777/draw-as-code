@@ -7,7 +7,7 @@ import { inferKind, resolveGroupKind, resolveNodeKind } from '../library/shapes'
 
     title "Checkout platform"
     direction LR                       # or TB
-    browser app "Web App"              # <kind> <id> ["label"] [color=#hex]
+    browser app "Web App"              # <kind> <id> ["label"] [color=#hex] [comment="..."]
     vpc prod "Production VPC" {        # <group-kind> <id> ["label"] {  ... }
       lb  edge "ALB"
       svc orders "Orders API"
@@ -202,13 +202,16 @@ export function parse(text: string): ParseResult {
     if (taken(idTok.value)) { err(idTok, `Duplicate id '${idTok.value}'`); return; }
     let label = idTok.value;
     let color: string | undefined;
+    let comment: string | undefined;
     for (const t of toks.slice(2)) {
       if (t.type === 'string') label = t.value;
       else if (t.type === 'kv' && t.key === 'color') color = t.value;
+      else if (t.type === 'kv' && t.key === 'comment') comment = t.value.trim() || undefined;
       else err(t, `Unexpected '${t.value}' in node declaration`);
     }
     const n: DNode = { id: idTok.value, kind, label, x: 0, y: 0, w: NODE_W, h: NODE_H, groupId: currentGroup() };
     if (color) n.color = color;
+    if (comment) n.comment = comment;
     if (!n.groupId) delete n.groupId;
     nodes.set(n.id, n);
     d.nodes.push(n);

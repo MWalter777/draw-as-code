@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { alignSelection, deleteSelection, renameId, runAutoLayout, type Align } from '../store/actions';
-import { GROUPS, SHAPES, CATEGORY_META } from '../library/shapes';
+import { GROUPS, SHAPES, CATEGORY_META, shapeOf } from '../library/shapes';
+import { GROUP_DOCS, docFor } from '../library/shape-docs';
 import type { DEdge, DGroup, DNode, EdgeStyle } from '../model/types';
 import { descendantGroupIds } from '../model/geometry';
 
@@ -43,6 +44,47 @@ export function CommitInput({ value, onCommit, testId, focusKey, ...rest }: { va
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === 'Enter') { commit(); (e.target as HTMLInputElement).blur(); } if (e.key === 'Escape') { setV(value); (e.target as HTMLInputElement).blur(); } }}
     />
+  );
+}
+
+/** Multi-line text that commits on blur or Ctrl/Cmd+Enter (one undo step per edit). */
+export function CommitTextarea({ value, onCommit, testId, placeholder, rows = 3 }: { value: string; onCommit: (v: string) => void; testId?: string; placeholder?: string; rows?: number }) {
+  const [v, setV] = useState(value);
+  const committed = useRef(value);
+  useEffect(() => { setV(value); committed.current = value; }, [value]);
+  const commit = () => { if (v !== committed.current) { committed.current = v; onCommit(v); } };
+  return (
+    <textarea
+      data-testid={testId}
+      className="dac-input min-h-[64px] resize-y leading-5"
+      rows={rows}
+      value={v}
+      placeholder={placeholder}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { commit(); (e.target as HTMLTextAreaElement).blur(); }
+        if (e.key === 'Escape') { setV(value); (e.target as HTMLTextAreaElement).blur(); }
+      }}
+    />
+  );
+}
+
+/** "What is this?" card: plain-language explanation of an element type. */
+export function AboutKind({ kind }: { kind: DNode['kind'] }) {
+  const shape = shapeOf(kind);
+  const doc = docFor(kind);
+  const color = CATEGORY_META[shape.category].color;
+  return (
+    <section className="dac-about" style={{ ['--c' as string]: color }} data-testid="node-about">
+      <div className="dac-about-title">About: {shape.title}</div>
+      <dl>
+        <dt>What it is</dt><dd>{doc.what}</dd>
+        <dt>What it's for</dt><dd>{doc.use}</dd>
+        <dt>How to use it here</dt><dd>{doc.how}</dd>
+        <dt>Examples</dt><dd>{doc.examples.join(' · ')}</dd>
+      </dl>
+    </section>
   );
 }
 
@@ -117,6 +159,14 @@ function NodeInspector({ node }: { node: DNode }) {
     <div className="p-4">
       <Header title={node.label} subtitle={`${incoming} in · ${outgoing} out`} onDelete={deleteSelection} />
       <Field label="Label"><CommitInput value={node.label} onCommit={(label) => patch({ label })} focusKey={node.id} testId="node-label" /></Field>
+      <Field label="Comment (shown when a flow reaches this node)">
+        <CommitTextarea
+          value={node.comment ?? ''}
+          onCommit={(v) => patch({ comment: v.replace(/\s+/g, ' ').trim() || undefined })}
+          testId="node-comment"
+          placeholder="e.g. Keeps the last 5 minutes of prices so the database isn't hit on every page view"
+        />
+      </Field>
       <Field label="Id (used in code)"><CommitInput value={node.id} onCommit={(v) => renameId(node.id, v)} className="font-mono" /></Field>
       <Field label="Type">
         <select className="dac-input" value={node.kind} onChange={(e) => patch({ kind: e.target.value as DNode['kind'] })}>
@@ -146,6 +196,7 @@ function NodeInspector({ node }: { node: DNode }) {
           ))}
         </div>
       </Field>
+      <AboutKind kind={node.kind} />
     </div>
   );
 }
@@ -172,6 +223,10 @@ function GroupInspector({ group }: { group: DGroup }) {
         </select>
       </Field>
       <p className="text-[11px] text-[var(--muted)]">Deleting a container keeps its contents.</p>
+      <section className="dac-about mt-4" style={{ ['--c' as string]: GROUPS.find((g) => g.kind === group.kind)?.color }}>
+        <div className="dac-about-title">About: {GROUPS.find((g) => g.kind === group.kind)?.title}</div>
+        <dl><dt>What it is</dt><dd>{GROUP_DOCS[group.kind].what}</dd><dt>What it's for</dt><dd>{GROUP_DOCS[group.kind].use}</dd></dl>
+      </section>
     </div>
   );
 }

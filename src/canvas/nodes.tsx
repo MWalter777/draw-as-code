@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
+import { MessageSquareText } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { PALETTES } from '../render/theme';
 import { groupMarkup, nodeMarkup } from '../render/primitives';
@@ -15,6 +16,11 @@ export const TechNode = memo(function TechNode({ id, selected }: NodeProps) {
   return (
     <div className="dac-node" style={{ width: node.w, height: node.h }} data-testid={`node-${id}`}>
       <svg width={node.w} height={node.h} className="dac-node-svg" dangerouslySetInnerHTML={{ __html: markup }} />
+      {node.comment && (
+        <span className="dac-node-comment" title={node.comment} data-testid={`node-comment-${id}`}>
+          <MessageSquareText size={11} />
+        </span>
+      )}
       {/* Hidden centre handles that edges attach to; edge geometry is computed separately. */}
       <Handle id="c-s" type="source" position={Position.Right} className="dac-handle-hidden" isConnectable={false} />
       <Handle id="c-t" type="target" position={Position.Left} className="dac-handle-hidden" isConnectable={false} />

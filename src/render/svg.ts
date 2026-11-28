@@ -3,7 +3,7 @@ import { computeGroupRects, groupDepth, union } from '../model/geometry';
 import { edgeGeomFor, labelSize } from './edgePath';
 import { edgeMarkup, escXml, groupMarkup, nodeMarkup, packetMarkup, pulseMarkup } from './primitives';
 import { FONT, PALETTES, type Palette, type ThemeName } from './theme';
-import { buildTimeline, captionAt, sampleTimeline, type Caption, type Timeline } from '../animation/timeline';
+import { buildTimeline, captionAt, commentsAt, sampleTimeline, type Caption, type CommentBubble, type Timeline } from '../animation/timeline';
 
 export interface RenderOptions {
   theme?: ThemeName;
@@ -24,6 +24,8 @@ export interface RenderOptions {
 
 /** Height of the narration bar added under animated exports. */
 export const CAPTION_H = 84;
+/** Headroom above the diagram for node comment bubbles in exports. */
+export const BUBBLE_ROOM = 78;
 
 export interface RenderResult { svg: string; width: number; height: number; frame: Rect }
 
@@ -52,11 +54,13 @@ export function renderToSvg(d: Diagram, o: RenderOptions = {}): RenderResult {
   const flow = o.flowId !== undefined ? d.flows.find((f) => f.id === o.flowId) : undefined;
   const timeline = flow ? o.timeline ?? buildTimeline(d, flow) : undefined;
   const withCaptions = Boolean(o.captions && flow?.steps.some((s) => s.note));
-  // Leave headroom for packet labels above the top row, and room for captions below.
+  const withComments = Boolean(o.captions && flow && d.nodes.some((n) => n.comment?.trim()));
+  const top = (o.flowId ? 24 : 0) + (withComments ? BUBBLE_ROOM : 0);
+  // Leave headroom for packet labels / comment bubbles above the top row, and room for captions below.
   const frame = o.frame ?? {
-    x: b.x - pad, y: b.y - pad - (o.flowId ? 24 : 0),
+    x: b.x - pad, y: b.y - pad - top,
     w: Math.max(b.w + pad * 2, withCaptions ? 520 : 0),
-    h: b.h + pad * 2 + (o.flowId ? 24 : 0) + (withCaptions ? CAPTION_H : 0),
+    h: b.h + pad * 2 + top + (withCaptions ? CAPTION_H : 0),
   };
   if (withCaptions && frame.w > b.w + pad * 2) frame.x = b.x + b.w / 2 - frame.w / 2;
   const W = Math.max(1, Math.round(frame.w)), H = Math.max(1, Math.round(frame.h));
@@ -91,6 +95,9 @@ export function renderToSvg(d: Diagram, o: RenderOptions = {}): RenderResult {
     for (const pl of frameData.pulses) parts.push(pulseMarkup(pl));
     for (const pk of frameData.packets) parts.push(packetMarkup(pk));
   }
+  if (withComments && timeline && flow && o.time !== undefined) {
+    for (const c of commentsAt(d, timeline, o.time)) parts.push(commentBubbleMarkup(c, flow.color, p));
+  }
   if (withCaptions && timeline && flow) {
     const c = captionAt(timeline, o.time ?? 0);
     if (c) parts.push(captionMarkup(c, flow.color, frame, p));
@@ -100,7 +107,7 @@ export function renderToSvg(d: Diagram, o: RenderOptions = {}): RenderResult {
 }
 
 /** Wrap text into at most `maxLines` lines of about `width` characters. */
-function wrap(text: string, width: number, maxLines: number): string[] {
+export function wrap(text: string, width: number, maxLines: number): string[] {
   const lines: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/).filter(Boolean)) {
@@ -126,6 +133,24 @@ function captionMarkup(c: Caption, color: string, frame: Rect, p: Palette): stri
     `<rect x="${x}" y="${y}" width="5" height="${h}" rx="2.5" fill="${color}"/>`,
     `<text x="${x + 20}" y="${y + 18}" font-family="${FONT}" font-size="10.5" font-weight="700" letter-spacing="0.06em" fill="${color}">STEP ${c.step}/${c.total}</text>`,
     ...lines.map((l, i) => `<text x="${x + 20}" y="${top + i * 19}" font-family="${FONT}" font-size="14" fill="${p.text}">${escXml(l)}</text>`),
+    `</g>`,
+  ].join('');
+}
+
+/** Speech bubble above a node with the user's comment (flow coordinates). */
+export function commentBubbleMarkup(c: CommentBubble, color: string, p: Palette): string {
+  const lines = wrap(c.text, 34, 3);
+  const longest = Math.max(...lines.map((l) => l.length));
+  const w = Math.round(Math.min(250, Math.max(110, longest * 6.3 + 26)));
+  const h = lines.length * 15 + 14;
+  const cx = c.rect.x + c.rect.w / 2;
+  const x = cx - w / 2, y = c.rect.y - h - 12;
+  return [
+    `<g class="dac-bubble" data-node="${escXml(c.id)}">`,
+    `<path d="M${cx - 7},${y + h - 1} L${cx},${y + h + 8} L${cx + 7},${y + h - 1} Z" fill="${p.nodeFill}" stroke="${color}" stroke-width="1.5"/>`,
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${p.nodeFill}" stroke="${color}" stroke-width="1.5"/>`,
+    `<rect x="${cx - 6}" y="${y + h - 2}" width="12" height="3" fill="${p.nodeFill}"/>`,
+    ...lines.map((l, i) => `<text x="${x + 12}" y="${y + 19 + i * 15}" font-family="${FONT}" font-size="11.5" fill="${p.text}">${escXml(l)}</text>`),
     `</g>`,
   ].join('');
 }

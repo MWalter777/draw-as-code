@@ -254,7 +254,7 @@ test('tour spotlight mid-way', async ({ page }) => {
 test('template gallery filters by category and loads the read-replica template', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(31);
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(34);
   await page.getByTestId('tcat-Data').click();
   await expect(page.locator('[data-testid^="template-"]')).toHaveCount(4);
   await page.screenshot({ path: 'e2e-shots/09-templates.png' });

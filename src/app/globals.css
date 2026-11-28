@@ -102,7 +102,7 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .dac-format.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .dac-format.on span span:first-child { color: var(--text); }
 
-.dac-modal-backdrop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,.45); backdrop-filter: blur(4px); animation: dac-fade .15s ease-out; }
+.dac-modal-backdrop { position: fixed; inset: 0; z-index: 70; padding: 8px; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,.45); backdrop-filter: blur(4px); animation: dac-fade .15s ease-out; }
 .dac-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); animation: dac-pop .18s ease-out; }
 .dac-checker { background-color: var(--hover); background-image: linear-gradient(45deg, var(--border) 25%, transparent 25%), linear-gradient(-45deg, var(--border) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--border) 75%), linear-gradient(-45deg, transparent 75%, var(--border) 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
 .dac-toast { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; animation: dac-pop .2s ease-out; }
@@ -210,4 +210,46 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
     cursor: pointer;
   }
   button:disabled, select:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+
+/* "About this element" card in the inspector */
+.dac-about { margin-top: 6px; border: 1px solid var(--border); border-left: 3px solid var(--c, var(--accent)); border-radius: 10px; padding: 10px 12px; background: var(--hover); font-size: 12px; line-height: 1.5; }
+.dac-about-title { font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.dac-about dt { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--c, var(--accent)); margin-top: 6px; }
+.dac-about dd { margin: 1px 0 0; color: var(--muted); }
+/* Small marker on nodes that have a comment */
+.dac-node-comment { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--border); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); pointer-events: auto; }
+
+/* ---------- Responsive: drawers on tablets / phones ---------- */
+.dac-backdrop { position: absolute; inset: 0; z-index: 39; background: rgba(15, 23, 42, .28); backdrop-filter: blur(1px); animation: dac-fade .15s ease-out; }
+.dac-drawer { position: absolute; top: 0; bottom: 0; z-index: 40; background: var(--panel); box-shadow: 0 10px 40px -8px rgba(15, 23, 42, .35); overflow: hidden; }
+.dac-drawer-left { left: 0; width: min(300px, 86vw); border-right: 1px solid var(--border); animation: dac-slide-l .2s ease-out; }
+.dac-drawer-right { right: 0; width: min(340px, 92vw); border-left: 1px solid var(--border); animation: dac-slide-r .2s ease-out; }
+.dac-drawer-code { left: 0; right: 0; bottom: 0; top: auto; height: min(70%, 560px); border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; animation: dac-slide-u .2s ease-out; }
+@keyframes dac-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes dac-slide-l { from { transform: translateX(-100%) } to { transform: none } }
+@keyframes dac-slide-r { from { transform: translateX(100%) } to { transform: none } }
+@keyframes dac-slide-u { from { transform: translateY(100%) } to { transform: none } }
+
+/* Top bar: labels collapse to icons, secondary actions move into the "More" menu. */
+.dac-only-narrow { display: none !important; }
+@media (max-width: 1240px) { .dac-btn .dac-label { display: none; } .dac-btn:has(.dac-label) { padding-left: 8px; padding-right: 8px; } }
+@media (max-width: 900px) { .dac-only-narrow { display: inline-flex !important; } .dac-hide-narrow { display: none !important; } }
+@media (max-width: 560px) { .dac-hide-phone { display: none !important; } }
+.dac-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 70; min-width: 210px; padding: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.dac-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 13px; text-align: left; }
+.dac-menu button:hover { background: var(--hover); }
+
+/* Play bar on phones: full width, timeline on its own row */
+@media (max-width: 640px) {
+  .dac-playbar { left: 8px; right: 8px; bottom: 10px; transform: none; flex-wrap: wrap; justify-content: center; border-radius: 18px; row-gap: 2px; }
+  .dac-pb-track { order: 10; flex: 1 1 100%; width: auto !important; margin: 2px 6px 0 !important; }
+  .dac-pb-time, .dac-pb-stop { display: none !important; }
+  .dac-caption { left: 0; right: 0; transform: none; width: auto; max-width: none; font-size: 12.5px; }
+  .react-flow__minimap { display: none; }
+}
+.dac-sel-chip { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 12; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 24px); padding: 7px 12px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); color: var(--accent); }
+.dac-sel-chip > span { overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+@media (max-width: 900px) {
+  .dac-tour-card { left: 8px !important; right: 8px !important; top: auto !important; bottom: 128px !important; width: auto !important; }
 }

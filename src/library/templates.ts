@@ -1,8 +1,9 @@
 import { MORE_TEMPLATES } from './templates-more';
 import { CRYPTO_TEMPLATES, PATTERN_TEMPLATES } from './templates-patterns';
+import { CODE_TEMPLATES } from './templates-code';
 
-export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'Cryptography' | 'Design patterns' | 'DevOps';
-export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'Cryptography', 'Design patterns', 'DevOps'];
+export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'Cryptography' | 'Design patterns' | 'Code & classes' | 'DevOps';
+export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'Cryptography', 'Design patterns', 'Code & classes', 'DevOps'];
 
 export interface Template { id: string; name: string; category: TemplateCategory; description: string; dsl: string }
 
@@ -243,13 +244,13 @@ direction LR
 
 browser browser "Browser"
 dns dns "DNS"
-cdn cdn "CDN"
-storage site "Static site bucket"
-gateway apigw "API Gateway"
+cdn cdn "CDN" comment="Keeps copies of the site close to users, so pages load fast"
+storage site "Static site bucket" comment="Holds the HTML, JS and images; no server needed"
+gateway apigw "API Gateway" comment="Front door for the API: checks the login token, then calls a function"
 region cloud "Cloud region" {
-  function fn_get "getItems()"
+  function fn_get "getItems()" comment="Runs only when called; you pay per request"
   function fn_put "putItem()"
-  nosql table "Items table"
+  nosql table "Items table" comment="Key-value store that scales without managing servers"
   auth cognito "User pool"
 }
 
@@ -337,4 +338,4 @@ flow "Release" color=#10b981 {
   },
 ];
 
-export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES, ...CRYPTO_TEMPLATES, ...PATTERN_TEMPLATES];
+export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES, ...CRYPTO_TEMPLATES, ...PATTERN_TEMPLATES, ...CODE_TEMPLATES];

@@ -1,7 +1,7 @@
 import type { DGroup, Diagram } from '../model/types';
 import { DEFAULT_STEP_MS } from '../model/types';
 
-const quote = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+const quote = (s: string) => `"${s.replace(/\s*\n\s*/g, ' ').replace(/\\/g,'\\\\').replace(/"/g, '\\"')}"`;
 const SAFE_ID = /^[A-Za-z0-9_][A-Za-z0-9_.\-]*$/;
 
 /** Canonical DSL text for a diagram. Positions are intentionally not written. */
@@ -15,6 +15,7 @@ export function serialize(d: Diagram): string {
     let s = `${indent}${n.kind} ${n.id}`;
     if (n.label !== n.id) s += ` ${quote(n.label)}`;
     if (n.color) s += ` color=${n.color}`;
+    if (n.comment) s += ` comment=${quote(n.comment)}`;
     return s;
   };
 

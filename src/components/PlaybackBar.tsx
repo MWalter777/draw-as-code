@@ -1,4 +1,4 @@
-import { Pause, Play, Repeat, ScanEye, SkipBack, SkipForward, Square } from 'lucide-react';
+import { MessageSquareText, Pause, Play, Repeat, ScanEye, SkipBack, SkipForward, Square } from 'lucide-react';
 import { useReactFlow } from '@xyflow/react';
 import { useMemo } from 'react';
 import { useStore } from '../store/diagram';
@@ -27,7 +27,8 @@ export function PlaybackBar() {
   const d = useStore((s) => s.diagram);
   const activeId = useStore((s) => s.activeFlowId);
   const set = useStore((s) => s.set);
-  const { playing, time, total, speed, loop, follow } = usePlayback();
+  const { playing, time, total, speed, loop, follow, comments } = usePlayback();
+  const hasComments = useStore((s) => s.diagram.nodes.some((n) => n.comment));
   const rf = useReactFlow();
   const pb = usePlayback.getState();
   const flow = d.flows.find((f) => f.id === activeId);
@@ -73,8 +74,8 @@ export function PlaybackBar() {
         {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
       </button>
       <button className="dac-icon-btn" onClick={() => jump(1)} title="Next step"><SkipForward size={15} /></button>
-      <button className="dac-icon-btn" onClick={() => pb.set({ playing: false, time: 0 })} title="Stop"><Square size={13} /></button>
-      <div className="relative mx-1 w-44">
+      <button className="dac-icon-btn dac-pb-stop" onClick={() => pb.set({ playing: false, time: 0 })} title="Stop"><Square size={13} /></button>
+      <div className="dac-pb-track relative mx-1 w-44">
         <input
           type="range"
           min={0}
@@ -94,7 +95,7 @@ export function PlaybackBar() {
           </div>
         )}
       </div>
-      <span className="w-[74px] text-right font-mono text-[11px] tabular-nums text-[var(--muted)]">{(time / 1000).toFixed(1)}s / {(total / 1000).toFixed(1)}s</span>
+      <span className="dac-pb-time w-[74px] text-right font-mono text-[11px] tabular-nums text-[var(--muted)]">{(time / 1000).toFixed(1)}s / {(total / 1000).toFixed(1)}s</span>
       <Dropdown compact value={speed} items={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))} onChange={(s) => pb.set({ speed: s })} title="Playback speed" header="Speed" />
       <button className={`dac-icon-btn ${loop ? '!text-[var(--accent)]' : ''}`} onClick={() => pb.set({ loop: !loop })} title="Loop"><Repeat size={14} /></button>
       <button
@@ -106,6 +107,17 @@ export function PlaybackBar() {
       >
         <ScanEye size={15} />
       </button>
+      {hasComments && (
+        <button
+          className={`dac-icon-btn ${comments ? '!text-[var(--accent)]' : ''}`}
+          onClick={() => pb.set({ comments: !comments })}
+          title={comments ? 'Hide node comments while playing' : 'Show node comments while playing'}
+          aria-pressed={comments}
+          data-testid="comments-btn"
+        >
+          <MessageSquareText size={15} />
+        </button>
+      )}
     </div>
   );
 }

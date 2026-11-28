@@ -12,7 +12,7 @@ title "Diagram title"
 direction LR            # LR (left to right, default) or TB (top to bottom)
 
 ## Nodes
-<kind> <id> "Label" [color=#hex]
+<kind> <id> "Label" [color=#hex] [comment="what this part does, in plain words"]
 Ids are snake_case and unique. Kinds:
 ${SHAPES.map((s) => `- ${s.kind}: ${s.title}`).join('\n')}
 
@@ -41,9 +41,10 @@ flow "Name" color=#hex {
 - Every flow step must follow an edge declared above (in either direction). Steps without an edge are errors.
 - Every node should appear in at least one flow, so a beginner can see why each part exists.
 - Give every step a short note="..." (under 90 characters) that explains to a beginner what happens and why, e.g. note="The CDN has no copy yet, so it fetches the file from storage".
+- Give every important node a short comment="..." (under 90 characters) saying what it does in THIS system, e.g. comment="Keeps sessions so users stay logged in". It is shown when the flow reaches the node.
+- For code-level diagrams use class, interface, object (instances), enum, method, record (DTO/struct), module, package, endpoint, event, state and table nodes.
 - Write 1 to 3 flows that tell the main stories (e.g. "Read path", "Write path", "Failure"), 4 to 12 steps each. Step labels say what data moves ("POST /orders", "JWT", "OrderPlaced").
 - Prefer 5 to 18 nodes. Use containers for real boundaries (VPC, cluster, region) or to group related classes.
-- For code design patterns use class, interface, module and caller nodes.
 - Use distinct flow colors such as #6366f1 #22c55e #f59e0b #ef4444 #0ea5e9 #d946ef.
 - Do not write coordinates; layout is automatic.
 
@@ -53,9 +54,9 @@ title "Checkout"
 direction LR
 browser web "Web App"
 vpc prod "Production VPC" {
-  loadbalancer alb "ALB"
-  service orders "Orders API"
-  database pg "Postgres"
+  loadbalancer alb "ALB" comment="Spreads requests over several Orders servers"
+  service orders "Orders API" comment="Owns everything about orders"
+  database pg "Postgres" comment="The source of truth for orders"
 }
 queue events "Order events"
 worker mailer "Email worker"

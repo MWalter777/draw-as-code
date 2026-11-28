@@ -93,3 +93,31 @@ export function captionAt(tl: Timeline, t: number): Caption | null {
   const notes = [...new Set(tl.phases[idx].runs.map((r) => r.step.note).filter((n): n is string => Boolean(n)))];
   return { step: idx + 1, total: tl.phases.length, text: notes.join(' ') };
 }
+
+/**
+ * Nodes the flow is "at" during time t: the senders of the current step group, and the
+ * receivers once their packet is most of the way there. Used to show node comments.
+ */
+export function reachedNodesAt(tl: Timeline, t: number): string[] {
+  let idx = -1;
+  for (let i = 0; i < tl.phases.length; i++) if (t >= tl.phases[i].start) idx = i;
+  if (idx < 0 || t <= 0) return [];
+  const ids = new Set<string>();
+  for (const r of tl.phases[idx].runs) {
+    if (t < r.start) continue;
+    ids.add(r.step.from);
+    if (t >= r.start + r.duration * 0.6) ids.add(r.step.to);
+  }
+  return [...ids];
+}
+
+export interface CommentBubble { id: string; text: string; rect: Rect }
+
+/** Comment bubbles to show at time t (only nodes that have a comment). */
+export function commentsAt(d: Diagram, tl: Timeline, t: number): CommentBubble[] {
+  const byId = new Map(d.nodes.map((n) => [n.id, n]));
+  return reachedNodesAt(tl, t)
+    .map((id) => byId.get(id))
+    .filter((n): n is NonNullable<typeof n> => Boolean(n?.comment?.trim()))
+    .map((n) => ({ id: n.id, text: n.comment!.trim(), rect: { x: n.x, y: n.y, w: n.w, h: n.h } }));
+}

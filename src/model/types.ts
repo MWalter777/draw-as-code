@@ -6,7 +6,9 @@ export type NodeKind =
   | 'service' | 'function' | 'container' | 'worker' | 'server'
   | 'database' | 'nosql' | 'cache' | 'queue' | 'topic' | 'storage' | 'search'
   | 'monitoring' | 'auth' | 'kms' | 'certificate' | 'secret'
-  | 'class' | 'interface' | 'module' | 'caller'
+  | 'table' | 'file'
+  | 'class' | 'interface' | 'object' | 'enum' | 'method' | 'record' | 'module' | 'package' | 'caller'
+  | 'event' | 'state' | 'endpoint'
   | 'external' | 'box';
 
 export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'group';
@@ -23,6 +25,8 @@ export interface DNode {
   w: number;
   h: number;
   color?: string;
+  /** User comment about this node: shown in a bubble while a flow reaches it, and in exports. */
+  comment?: string;
 }
 
 export interface DGroup {

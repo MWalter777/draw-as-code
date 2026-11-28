@@ -17,6 +17,7 @@ import { inferKind, resolveGroupKind, resolveNodeKind } from '../library/shapes'
     flow "Place order" color=#22c55e { # animation script
       app -> edge "POST /orders"       # optional quoted label and duration (800ms / 1.5s)
       & edge -> users                  # '&' runs in parallel with the previous step
+      users -> db "SELECT" note="Users service loads the profile"   # caption while it plays
       app <- edge "201 Created"        # '<-' travels right-to-left (a response)
     }
 */
@@ -80,10 +81,10 @@ function tokenizeLine(line: string, offset: number, diags: Diagnostic[]): { toks
       i += m[0].length;
       continue;
     }
-    const kv = /^([A-Za-z_]+)=("[^"]*"|[^\s,{}]+)/.exec(line.slice(i));
+    const kv = /^([A-Za-z_]+)=("(?:[^"\\]|\\.)*"|[^\s,{}]+)/.exec(line.slice(i));
     if (kv) {
       let v = kv[2];
-      if (v.startsWith('"')) v = v.slice(1, -1);
+      if (v.startsWith('"')) v = v.slice(1, -1).replace(/\\(.)/g, '$1');
       toks.push({ type: 'kv', key: kv[1].toLowerCase(), value: v, from, to: from + kv[0].length });
       i += kv[0].length;
       continue;
@@ -301,6 +302,7 @@ export function parse(text: string): ParseResult {
     if (left.length === 0) { err(toks[i] ?? toks[0], 'Flow step must start with a node id'); return; }
     let label: string | undefined = rest?.text || undefined;
     let duration: number | undefined;
+    let note: string | undefined;
     const segs: { from: Tok[]; to: Tok[]; back: boolean; arrow: Tok }[] = [];
     while (i < toks.length && toks[i].type === 'arrow') {
       const arrow = toks[i];
@@ -315,6 +317,7 @@ export function parse(text: string): ParseResult {
       const t = toks[i];
       if (t.type === 'string') label = t.value;
       else if (t.type === 'duration') duration = Number(t.value);
+      else if (t.type === 'kv' && t.key === 'note') note = t.value.trim() || undefined;
       else if (t.type !== 'colon') err(t, `Unexpected '${t.value}' in flow step`);
     }
     segs.forEach((s, si) => {
@@ -323,6 +326,7 @@ export function parse(text: string): ParseResult {
         const step: FlowStep = s.back ? { from: b.value, to: a.value } : { from: a.value, to: b.value };
         if (label) step.label = label;
         if (duration) step.duration = duration;
+        if (note && first && si === 0) step.note = note; // narrate once per line
         // Fan-out on one line runs in parallel; chained segments run sequentially.
         if ((si === 0 && first && parallel) || !first) step.parallel = true;
         first = false;

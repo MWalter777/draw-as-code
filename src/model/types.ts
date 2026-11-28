@@ -53,6 +53,8 @@ export interface FlowStep {
   duration?: number;
   /** Runs at the same time as the previous step. */
   parallel?: boolean;
+  /** Plain-language narration shown as a caption while this step plays. */
+  note?: string;
 }
 
 export interface Flow {

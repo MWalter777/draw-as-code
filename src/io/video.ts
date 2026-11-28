@@ -12,6 +12,8 @@ export interface AnimExportOptions {
   /** Max output width in px; the frame is scaled down to fit. */
   maxWidth: number;
   background?: boolean;
+  /** Add the step narration bar (flows with notes only). */
+  captions?: boolean;
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
 }
@@ -21,13 +23,13 @@ function prepare(d: Diagram, o: AnimExportOptions) {
   if (!flow) throw new Error('Pick a flow to animate');
   if (!flow.steps.length) throw new Error('This flow has no steps yet');
   const timeline = buildTimeline(d, flow);
-  const base = renderToSvg(d, { theme: o.theme, flowId: flow.id, time: 0, timeline });
+  const base = renderToSvg(d, { theme: o.theme, flowId: flow.id, time: 0, timeline, captions: o.captions });
   const scale = Math.min(2, o.maxWidth / base.width);
   // Video encoders need even dimensions.
   const width = Math.max(2, Math.floor((base.width * scale) / 2) * 2);
   const height = Math.max(2, Math.floor((base.height * scale) / 2) * 2);
   const frames = Math.max(1, Math.ceil((timeline.total / 1000) * o.fps));
-  const svgAt = (i: number) => renderToSvg(d, { theme: o.theme, flowId: flow.id, time: (i / o.fps) * 1000, timeline, frame: base.frame, background: o.background }).svg;
+  const svgAt = (i: number) => renderToSvg(d, { theme: o.theme, flowId: flow.id, time: (i / o.fps) * 1000, timeline, frame: base.frame, background: o.background, captions: o.captions }).svg;
   return { width, height, frames, svgAt, base, scale: width / base.width };
 }
 

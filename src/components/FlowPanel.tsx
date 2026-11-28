@@ -116,6 +116,9 @@ export function FlowPanel() {
                       </button>
                     )}
                   </div>
+                  <div className="mt-1.5 pl-6">
+                    <CommitInput value={s.note ?? ''} placeholder="caption: explain this step in plain words" onCommit={(v) => patchStep(i, { note: v.trim() || undefined })} />
+                  </div>
                   {!hasEdge && <div className="mt-1 pl-6 text-[10.5px] text-amber-600">No edge between these nodes — packet flies straight.</div>}
                 </li>
               );

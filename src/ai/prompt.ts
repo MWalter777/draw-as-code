@@ -34,11 +34,13 @@ flow "Name" color=#hex {
   a -> b "what travels" 800ms     # duration optional, default 1000ms
   & a -> c "in parallel"          # '&' runs together with the previous step
   a <- b "response"               # travels back along the edge a -> b
+  b -> c "query" note="Plain-language caption shown while this step plays"
 }
 
 # Rules
 - Every flow step must follow an edge declared above (in either direction). Steps without an edge are errors.
 - Every node should appear in at least one flow, so a beginner can see why each part exists.
+- Give every step a short note="..." (under 90 characters) that explains to a beginner what happens and why, e.g. note="The CDN has no copy yet, so it fetches the file from storage".
 - Write 1 to 3 flows that tell the main stories (e.g. "Read path", "Write path", "Failure"), 4 to 12 steps each. Step labels say what data moves ("POST /orders", "JWT", "OrderPlaced").
 - Prefer 5 to 18 nodes. Use containers for real boundaries (VPC, cluster, region) or to group related classes.
 - For code design patterns use class, interface, module and caller nodes.
@@ -63,12 +65,12 @@ orders -> pg : SQL
 orders ~> events : publish
 events ~> mailer : consume
 flow "Place order" color=#22c55e {
-  web -> alb "POST /orders"
-  alb -> orders
-  orders -> pg "INSERT order"
-  orders -> events "OrderPlaced"
-  web <- alb "201 Created"
-  events -> mailer "send receipt"
+  web -> alb "POST /orders" note="The shopper clicks Buy; the browser sends the order"
+  alb -> orders note="The load balancer picks a healthy Orders server"
+  orders -> pg "INSERT order" note="The order is saved permanently"
+  orders -> events "OrderPlaced" note="Other services are told, without waiting for them"
+  web <- alb "201 Created" note="The shopper sees the confirmation right away"
+  events -> mailer "send receipt" note="In the background, a worker emails the receipt"
 }
 \`\`\``;
 

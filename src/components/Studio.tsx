@@ -6,6 +6,7 @@ import { Upload } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { lastDocId, loadDoc, saveDoc } from '../store/persist';
 import { loadTemplate } from '../library/load';
+import { decodeShare, shareFromHash } from '../io/share';
 import { copySelection, deleteSelection, duplicateSelection, paste } from '../store/actions';
 import { Canvas } from '../canvas/Canvas';
 import { TopBar, useImportFile } from './TopBar';
@@ -45,6 +46,7 @@ function StudioInner() {
   const rf = useReactFlow();
   const importFile = useImportFile();
   const dragDepth = useRef(0);
+  const booted = useRef(false);
 
   // Theme class on <html> (Tailwind dark variant + CSS tokens).
   useEffect(() => {
@@ -52,9 +54,28 @@ function StudioInner() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  // Initial document: last opened, otherwise the flagship template.
+  // Initial document: a share link if present, else the last opened, else the flagship template.
   useEffect(() => {
+    // Run once: Strict Mode mounts effects twice, and a second run would load the last
+    // document over a shared one (the share fragment is already gone by then).
+    if (booted.current) return;
+    booted.current = true;
     (async () => {
+      const shared = shareFromHash(location.hash);
+      if (shared) {
+        // Drop the fragment so a reload doesn't re-import over later edits.
+        history.replaceState(null, '', location.pathname + location.search);
+        try {
+          const d = await decodeShare(shared);
+          useStore.getState().load(d);
+          useStore.getState().set({ activeFlowId: d.flows[0]?.id });
+          useStore.getState().toast(`Opened shared diagram "${d.name}". It is saved as your own copy.`, 'success');
+          setReady(true);
+          return;
+        } catch (e) {
+          useStore.getState().toast((e as Error).message, 'error');
+        }
+      }
       const id = await lastDocId();
       const saved = id ? await loadDoc(id).catch(() => undefined) : undefined;
       useStore.getState().load(saved ?? (await loadTemplate('microservices')));

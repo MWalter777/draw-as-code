@@ -220,8 +220,11 @@ test('guided tour builds a minimal animated diagram end to end', async ({ page }
   const expected = ['Add a SQL database', 'Connect client → API', 'Connect API → database', 'Label a connection',
     'Create a data flow', 'Record the steps', 'Press Play', "It's also code", 'Share it'];
   await page.getByTestId('tour-auto').click();
-  for (const next of expected) {
-    await expect(title).toContainText(next, { timeout: 5000 });
+  for (const [i, next] of expected.entries()) {
+    // "It's also code" completes by itself (the code panel is already open) and can
+    // advance before we look, so accept the following step too.
+    if (next === "It's also code") await expect(title).toHaveText(new RegExp(`${next}|${expected[i + 1]}`), { timeout: 5000 });
+    else await expect(title).toContainText(next, { timeout: 5000 });
     // Steps already satisfied (e.g. code panel open) complete on their own and hide the button.
     const auto = page.getByTestId('tour-auto');
     if (await auto.isVisible()) await auto.click().catch(() => {});
@@ -371,4 +374,40 @@ test('AI dialog fits a short window and its buttons stay reachable', async ({ pa
   await page.getByTestId('ai-key').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('ai-key')).toBeInViewport();
   await page.screenshot({ path: 'e2e-shots/16-ai-short-window.png' });
+});
+
+test('share link opens the same diagram in a fresh browser', async ({ page, context, browser }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('template-oauth').click();
+  await expect(page.getByTestId('doc-title')).not.toHaveText('Microservices platform');
+  const title = await page.getByTestId('doc-title').innerText();
+  await page.getByTestId('share-btn').click();
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(url).toMatch(/#share=[A-Za-z0-9_-]+$/);
+
+  const other = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p2 = await other.newPage();
+  await p2.goto(url);
+  await expect(p2.getByTestId('doc-title')).toHaveText(title, { timeout: 30_000 });
+  await expect(p2.getByText('Opened shared diagram')).toBeVisible();
+  expect(p2.url()).not.toContain('#share=');
+  await p2.screenshot({ path: 'e2e-shots/17-shared.png' });
+  await other.close();
+});
+
+test('step captions narrate the flow while it plays', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('template-serverless').click();
+  await expect(page.getByTestId('caption')).toHaveCount(0);
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('caption')).toContainText('First the browser asks DNS');
+  await expect(page.getByTestId('caption')).toContainText('Step 1/');
+  await expect(page.getByTestId('caption')).toContainText('CDN', { timeout: 6000 });
+  await page.screenshot({ path: 'e2e-shots/18-caption.png' });
+  await page.getByTestId('play').click();
+  await page.getByTestId('tab-flows').click();
+  await expect(page.getByPlaceholder('caption: explain this step in plain words').first()).toHaveValue('First the browser asks DNS which server answers for shop.com');
 });

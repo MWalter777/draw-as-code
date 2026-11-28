@@ -2,7 +2,7 @@ import { Pause, Play, Repeat, SkipBack, SkipForward, Square } from 'lucide-react
 import { useMemo } from 'react';
 import { useStore } from '../store/diagram';
 import { usePlayback } from '../store/playback';
-import { buildTimeline } from '../animation/timeline';
+import { buildTimeline, captionAt } from '../animation/timeline';
 import { Dropdown } from './Dropdown';
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
@@ -23,6 +23,7 @@ export function PlaybackBar() {
   const pb = usePlayback.getState();
   const flow = d.flows.find((f) => f.id === activeId);
   const tl = useMemo(() => (flow ? buildTimeline(d, flow) : undefined), [d, flow]);
+  const caption = tl ? captionAt(tl, time) : null;
 
   if (!d.flows.length) return null;
 
@@ -37,6 +38,12 @@ export function PlaybackBar() {
 
   return (
     <div className="dac-playbar" data-testid="playbar">
+      {caption && (playing || time > 0) && (
+        <div key={caption.step} className="dac-caption" data-testid="caption" style={{ ['--c' as string]: flow?.color ?? '#6366f1' }}>
+          <span className="dac-caption-step">Step {caption.step}/{caption.total}</span>
+          <span>{caption.text || <span className="text-[var(--muted)]">…</span>}</span>
+        </div>
+      )}
       <Dropdown
         value={activeId}
         items={d.flows.map((f) => ({ value: f.id, label: f.name, color: f.color, hint: `${f.steps.length} step${f.steps.length === 1 ? '' : 's'} · ${(buildTimeline(d, f).total / 1000).toFixed(1)}s` }))}

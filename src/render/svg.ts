@@ -1,9 +1,9 @@
 import type { Diagram, Rect } from '../model/types';
 import { computeGroupRects, groupDepth, union } from '../model/geometry';
 import { edgeGeomFor, labelSize } from './edgePath';
-import { edgeMarkup, groupMarkup, nodeMarkup, packetMarkup, pulseMarkup } from './primitives';
-import { PALETTES, type ThemeName } from './theme';
-import { buildTimeline, sampleTimeline, type Timeline } from '../animation/timeline';
+import { edgeMarkup, escXml, groupMarkup, nodeMarkup, packetMarkup, pulseMarkup } from './primitives';
+import { FONT, PALETTES, type Palette, type ThemeName } from './theme';
+import { buildTimeline, captionAt, sampleTimeline, type Caption, type Timeline } from '../animation/timeline';
 
 export interface RenderOptions {
   theme?: ThemeName;
@@ -18,7 +18,12 @@ export interface RenderOptions {
   frame?: Rect;
   idPrefix?: string;
   dots?: boolean;
+  /** Reserve a bar under the diagram and draw the step narration in it (flows with notes only). */
+  captions?: boolean;
 }
+
+/** Height of the narration bar added under animated exports. */
+export const CAPTION_H = 84;
 
 export interface RenderResult { svg: string; width: number; height: number; frame: Rect }
 
@@ -44,8 +49,16 @@ export function renderToSvg(d: Diagram, o: RenderOptions = {}): RenderResult {
   const groupRects = computeGroupRects(d);
   const nodeRects = new Map<string, Rect>(d.nodes.map((n) => [n.id, n]));
   const b = contentBounds(d);
-  // Leave headroom for packet labels above the top row.
-  const frame = o.frame ?? { x: b.x - pad, y: b.y - pad - (o.flowId ? 24 : 0), w: b.w + pad * 2, h: b.h + pad * 2 + (o.flowId ? 24 : 0) };
+  const flow = o.flowId !== undefined ? d.flows.find((f) => f.id === o.flowId) : undefined;
+  const timeline = flow ? o.timeline ?? buildTimeline(d, flow) : undefined;
+  const withCaptions = Boolean(o.captions && flow?.steps.some((s) => s.note));
+  // Leave headroom for packet labels above the top row, and room for captions below.
+  const frame = o.frame ?? {
+    x: b.x - pad, y: b.y - pad - (o.flowId ? 24 : 0),
+    w: Math.max(b.w + pad * 2, withCaptions ? 520 : 0),
+    h: b.h + pad * 2 + (o.flowId ? 24 : 0) + (withCaptions ? CAPTION_H : 0),
+  };
+  if (withCaptions && frame.w > b.w + pad * 2) frame.x = b.x + b.w / 2 - frame.w / 2;
   const W = Math.max(1, Math.round(frame.w)), H = Math.max(1, Math.round(frame.h));
 
   const parts: string[] = [];
@@ -65,10 +78,7 @@ export function renderToSvg(d: Diagram, o: RenderOptions = {}): RenderResult {
   }
 
   let frameData: ReturnType<typeof sampleTimeline> | undefined;
-  if (o.flowId !== undefined && o.time !== undefined) {
-    const flow = d.flows.find((f) => f.id === o.flowId);
-    if (flow) frameData = sampleTimeline(o.timeline ?? buildTimeline(d, flow), o.time);
-  }
+  if (timeline && o.time !== undefined) frameData = sampleTimeline(timeline, o.time);
 
   for (const e of d.edges) {
     const g = edgeGeomFor(d, e, nodeRects);
@@ -81,6 +91,41 @@ export function renderToSvg(d: Diagram, o: RenderOptions = {}): RenderResult {
     for (const pl of frameData.pulses) parts.push(pulseMarkup(pl));
     for (const pk of frameData.packets) parts.push(packetMarkup(pk));
   }
+  if (withCaptions && timeline && flow) {
+    const c = captionAt(timeline, o.time ?? 0);
+    if (c) parts.push(captionMarkup(c, flow.color, frame, p));
+  }
   parts.push('</svg>');
   return { svg: parts.join(''), width: W, height: H, frame };
+}
+
+/** Wrap text into at most `maxLines` lines of about `width` characters. */
+function wrap(text: string, width: number, maxLines: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if ((line + ' ' + word).trim().length > width && line) { lines.push(line); line = word; } else line = (line + ' ' + word).trim();
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/.{0,2}$/, '') + '…';
+  }
+  return lines;
+}
+
+function captionMarkup(c: Caption, color: string, frame: Rect, p: Palette): string {
+  const m = 16;
+  const x = frame.x + m, w = frame.w - m * 2, h = CAPTION_H - m;
+  const y = frame.y + frame.h - CAPTION_H;
+  const lines = wrap(c.text, Math.max(20, Math.floor((w - 40) / 7.6)), 2);
+  const top = y + (lines.length > 1 ? 30 : 39);
+  return [
+    `<g>`,
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${p.nodeFill}" stroke="${p.nodeStroke}"/>`,
+    `<rect x="${x}" y="${y}" width="5" height="${h}" rx="2.5" fill="${color}"/>`,
+    `<text x="${x + 20}" y="${y + 18}" font-family="${FONT}" font-size="10.5" font-weight="700" letter-spacing="0.06em" fill="${color}">STEP ${c.step}/${c.total}</text>`,
+    ...lines.map((l, i) => `<text x="${x + 20}" y="${top + i * 19}" font-family="${FONT}" font-size="14" fill="${p.text}">${escXml(l)}</text>`),
+    `</g>`,
+  ].join('');
 }

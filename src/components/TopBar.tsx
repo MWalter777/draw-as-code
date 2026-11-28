@@ -1,6 +1,7 @@
 import { useRef } from 'react';
-import { Code2, Command, Download, Github, GraduationCap, Moon, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
+import { Code2, Command, Download, Github, GraduationCap, Link2, Moon, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
 import { startTour } from './Tour';
+import { shareUrl } from '../io/share';
 import { useStore } from '../store/diagram';
 import { runAutoLayout } from '../store/actions';
 import { importAny } from '../io/importAny';
@@ -30,6 +31,17 @@ export function TopBar() {
   const { set, undo, redo } = useStore.getState();
   const fileRef = useRef<HTMLInputElement>(null);
   const importFile = useImportFile();
+
+  const copyShareLink = async () => {
+    const { diagram, toast } = useStore.getState();
+    const url = shareUrl(diagram);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(url.length > 8000 ? `Link copied (${Math.round(url.length / 1000)} KB, long: some chat apps may cut it)` : 'Share link copied. Anyone who opens it gets their own copy.', 'success');
+    } catch {
+      toast('Could not access the clipboard', 'error');
+    }
+  };
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--panel)] px-3">
@@ -62,6 +74,7 @@ export function TopBar() {
         />
         <button className="dac-btn" onClick={() => set({ repoOpen: true })} title="Create a diagram from a GitHub repository (no AI key needed)" data-testid="repo-btn"><Github size={14} /> From GitHub</button>
         <button className="dac-btn dac-ai-btn" onClick={() => set({ aiOpen: true })} title="Create or change a diagram with Claude or another AI (Ctrl+I)" data-testid="ai-btn"><Sparkles size={14} /> Ask AI</button>
+        <button className="dac-btn" onClick={copyShareLink} title="Copy a link that opens this diagram (nothing is uploaded: the diagram is inside the link)" data-testid="share-btn"><Link2 size={14} /> Share</button>
         <button className="dac-btn dac-btn-primary" onClick={() => set({ exportOpen: true })} title="Export (Ctrl+E)" data-testid="export-btn"><Download size={14} /> Export</button>
         <div className="mx-1 h-5 w-px bg-[var(--border)]" />
         <button className="dac-icon-btn" onClick={() => set({ paletteOpen: true })} title="Command palette (Ctrl+K)"><Command size={16} /></button>

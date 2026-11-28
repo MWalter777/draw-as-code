@@ -25,15 +25,15 @@ web -> pkey : signs with
 client -> ca : verify chain
 
 flow "Handshake" color=#d946ef {
-  client -> web "ClientHello + key share"
+  client -> web "ClientHello + key share" note="The browser says hello and sends half of a fresh key exchange"
   web -> cert "load cert chain"
   & web -> pkey "sign handshake transcript"
   web <- pkey "CertificateVerify"
-  client <- web "ServerHello + cert + Finished" 1200ms
-  client -> ca "issued by a CA I trust?"
+  client <- web "ServerHello + cert + Finished" 1200ms note="The server answers with its half, its certificate and a signature"
+  client -> ca "issued by a CA I trust?" note="The browser checks the certificate was signed by a trusted authority"
   client <- ca "yes: root is in trust store"
   client -> web "Finished"
-  client -> web "encrypted HTTP (AES-GCM)" 1200ms
+  client -> web "encrypted HTTP (AES-GCM)" 1200ms note="Both sides now share a secret key; everything after this is encrypted"
   client <- web "encrypted response"
 }
 `,
@@ -59,10 +59,10 @@ app -> bucket : ciphertext + wrapped DEK
 
 flow "Encrypt & store" color=#d946ef {
   user -> app "upload report.pdf"
-  app -> kms "GenerateDataKey"
-  app <- kms "plain DEK + wrapped DEK"
+  app -> kms "GenerateDataKey" note="The app asks KMS for a new one-off data key"
+  app <- kms "plain DEK + wrapped DEK" note="KMS returns the key twice: usable, and locked with the master key"
   app -> dek "AES-256 encrypt the file"
-  app -> bucket "ciphertext + wrapped DEK" 1200ms
+  app -> bucket "ciphertext + wrapped DEK" 1200ms note="Only the locked key is stored, so the file is useless without KMS"
   user <- app "saved"
 }
 
@@ -215,9 +215,9 @@ flow "Subscribe" color=#14b8a6 {
 }
 
 flow "Notify everyone" color=#f59e0b {
-  app -> store "placeOrder()"
-  store -> observer "notify(OrderPlaced)"
-  observer -> email, stats, audit "update(event)"
+  app -> store "placeOrder()" note="Something changes in the subject"
+  store -> observer "notify(OrderPlaced)" note="The subject does not know who listens; it just notifies the interface"
+  observer -> email, stats, audit "update(event)" note="Every subscribed observer reacts in its own way"
 }
 `,
   },

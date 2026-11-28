@@ -78,3 +78,18 @@ export function sampleTimeline(tl: Timeline, t: number): Frame {
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;
+
+export interface Caption { step: number; total: number; text: string }
+
+/**
+ * Narration for time t: the notes of the latest step group that has started.
+ * Returns null when the flow has no notes at all (captions are opt-in per flow).
+ */
+export function captionAt(tl: Timeline, t: number): Caption | null {
+  if (!tl.flow.steps.some((s) => s.note)) return null;
+  let idx = -1;
+  for (let i = 0; i < tl.phases.length; i++) if (t >= tl.phases[i].start) idx = i;
+  if (idx < 0) return null;
+  const notes = [...new Set(tl.phases[idx].runs.map((r) => r.step.note).filter((n): n is string => Boolean(n)))];
+  return { step: idx + 1, total: tl.phases.length, text: notes.join(' ') };
+}

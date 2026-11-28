@@ -35,6 +35,7 @@ export function ExportDialog() {
   const [flowId, setFlowId] = useState(activeFlowId);
   const [fps, setFps] = useState(24);
   const [width, setWidth] = useState(1280);
+  const [captions, setCaptions] = useState(true);
   const [busy, setBusy] = useState<number | null>(null);
   const abort = useRef<AbortController | undefined>(undefined);
 
@@ -51,9 +52,9 @@ export function ExportDialog() {
     if (!open) return '';
     const flow = d.flows.find((f) => f.id === flowId);
     const animated = fmt.animated && flow;
-    return renderToSvg(d, { theme, background: !transparent || !!fmt.animated, idPrefix: 'pv', ...(animated ? { flowId: flow!.id, time: 600 } : {}) }).svg
+    return renderToSvg(d, { theme, background: !transparent || !!fmt.animated, idPrefix: 'pv', ...(animated ? { flowId: flow!.id, time: 600, captions } : {}) }).svg
       .replace(/width="\d+" height="\d+"/, 'preserveAspectRatio="xMidYMid meet"');
-  }, [open, d, theme, transparent, fmt, flowId]);
+  }, [open, d, theme, transparent, fmt, flowId, captions]);
 
   if (!open) return null;
   const base = slug(d.name);
@@ -74,7 +75,7 @@ export function ExportDialog() {
         if (!flowId) { toast('Create a flow first to export an animation', 'error'); return; }
         abort.current = new AbortController();
         setBusy(0);
-        const o = { flowId, theme, fps, maxWidth: width, onProgress: (p: number) => setBusy(p), signal: abort.current.signal };
+        const o = { flowId, theme, fps, maxWidth: width, captions, onProgress: (p: number) => setBusy(p), signal: abort.current.signal };
         if (format === 'gif') downloadBlob(await exportGif(d, o), `${base}.gif`);
         else { const r = await exportVideo(d, o); downloadBlob(r.blob, `${base}.${r.ext}`); }
       }
@@ -141,6 +142,9 @@ export function ExportDialog() {
                     {d.flows.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
                 </Row>
+                {d.flows.find((f) => f.id === flowId)?.steps.some((s) => s.note) && (
+                  <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} data-testid="export-captions" /> Show step captions</label>
+                )}
                 <Row label="Frame rate">
                   <div className="dac-seg">{(format === 'gif' ? [12, 15, 20, 24] : [24, 30, 60]).map((v) => <button key={v} className={fps === v ? 'on' : ''} onClick={() => setFps(v)}>{v}</button>)}</div>
                 </Row>

@@ -264,18 +264,18 @@ fn_get -> table
 fn_put -> table
 
 flow "Page load" color=#8b5cf6 {
-  browser -> dns "where is shop.com?"
-  browser <- dns "CDN edge IP"
-  browser -> cdn "GET /index.html"
-  cdn -> site "miss"
+  browser -> dns "where is shop.com?" note="First the browser asks DNS which server answers for shop.com"
+  browser <- dns "CDN edge IP" note="DNS replies with the address of the nearest CDN edge"
+  browser -> cdn "GET /index.html" note="The browser asks the CDN for the page"
+  cdn -> site "miss" note="The CDN has no copy yet, so it fetches it from the storage bucket"
   cdn <- site
-  browser <- cdn "200 (cached)"
-  browser -> apigw "GET /items"
+  browser <- cdn "200 (cached)" note="The page arrives; the CDN keeps a copy for the next visitor"
+  browser -> apigw "GET /items" note="The page's JavaScript calls the API for data"
   apigw -> cognito
   apigw -> fn_get
   fn_get -> table "scan"
   fn_get <- table
-  browser <- apigw "JSON"
+  browser <- apigw "JSON" note="The items come back as JSON and the page renders them"
 }
 
 flow "Save an item" color=#22c55e {

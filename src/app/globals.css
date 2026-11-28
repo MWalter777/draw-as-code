@@ -190,3 +190,13 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .dac-ai-btn { position: relative; border-color: transparent; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #d97757, #a855f7, #6366f1) border-box; border: 1px solid transparent; }
 .dac-ai-btn svg { color: #c06bd8; }
 .dac-ai-btn:hover { background: linear-gradient(var(--hover), var(--hover)) padding-box, linear-gradient(135deg, #d97757, #a855f7, #6366f1) border-box; }
+
+/* Step narration shown above the play bar */
+.dac-caption {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: max(100%, 360px); display: flex; align-items: baseline; gap: 10px;
+  padding: 10px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
+  border-left: 4px solid var(--c); box-shadow: var(--shadow); font-size: 13.5px; line-height: 1.45; color: var(--text);
+  animation: dac-pop .18s ease-out; pointer-events: none;
+}
+.dac-caption-step { flex-shrink: 0; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c); }

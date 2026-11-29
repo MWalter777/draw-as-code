@@ -1,6 +1,6 @@
 # draw-as-code
 
-Animated technical diagrams. Draw on a canvas or write code, and the two stay in sync. Play data flows through your architecture and export them as images, GIFs or video.
+Animated technical diagrams. Draw on a canvas or write code, and the two stay in sync. Play data flows through your architecture and export them as images, GIFs or video..
 
 ## Run
 
@@ -32,7 +32,7 @@ In production (`next build && next start`) the server's own `ANTHROPIC_API_KEY` 
 
 - **Canvas + code, synced.** Drag shapes, connect nodes and group them, or edit the DSL in the code panel (`Ctrl+/`). Invalid code shows inline errors and leaves the canvas on the last valid version.
 - **Shape library (41 elements):** clients, DNS/CDN/WAF, load balancers, API gateways, services, functions, containers, databases, tables, files, caches, queues, topics, storage, search, auth, monitoring, keys/certificates/secrets, external APIs, and code-level elements: class, interface, object (instance), enum, method, data object (DTO/struct), module, package, caller, event, state and API endpoint. Containers: region, VPC, AZ, subnet, cluster, namespace, autoscaling group.
-- **Every element explains itself:** select a node to see *what it is*, *what it's for*, *how to use it in a diagram* and real examples (also in the palette tooltips). The texts live in `src/library/shape-docs.ts`.
+- **Every element explains itself:** select a node to see _what it is_, _what it's for_, _how to use it in a diagram_ and real examples (also in the palette tooltips). The texts live in `src/library/shape-docs.ts`.
 - **Node comments:** give any node your own comment (Inspector, or `comment="..."` in code). A small badge marks commented nodes, and while a flow plays a speech bubble shows the comment when the data reaches that node (toggle in the play bar; also drawn in GIF/MP4 exports).
 - **34 templates** in 9 categories: architecture, scaling & HA, data, messaging, security, **cryptography** (TLS 1.3, envelope encryption, E2E chat, code signing, password hashing), **design patterns** (Observer, Strategy, Decorator, Adapter, Chain of responsibility, Circuit breaker, Transactional outbox), **code & classes** (an HTTP request inside the code, classes vs objects vs enums, an order state machine) and DevOps. Every node in every template takes part in at least one animated flow (a unit test enforces this).
 - **Ask AI** (`Ctrl+I`): describe a system, or change the current diagram, and Claude (default `claude-opus-5-5`) or any OpenAI-compatible model (OpenAI, OpenRouter, Ollama…) writes the DSL. The result is checked by the real parser and sent back for repair if needed, and shown as a preview before it touches your canvas. No key? "Copy prompt" lets you use Claude.ai and paste the reply.
@@ -70,26 +70,25 @@ flow "Place order" color=#22c55e {
 
 There is one canonical model (`src/model/types.ts`), and every feature is an adapter over it:
 
-| Path | Role |
-|---|---|
-| `src/dsl/` | Parser (with diagnostics) and canonical serializer |
-| `src/render/` | Pure SVG renderer, shared by the canvas, thumbnails and every exporter |
-| `src/animation/timeline.ts` | Pure flow timeline: packet positions and pulses at time *t* |
-| `src/canvas/` | React Flow integration (custom nodes, groups, floating edges, packet overlay) |
-| `src/io/` | Native JSON, draw.io, Mermaid, PNG/SVG, GIF/MP4 |
-| `src/store/` | Zustand store with undo/redo, editing actions, IndexedDB persistence |
-| `src/app/` | Next.js App Router shell (the studio is client-only) |
+| Path                        | Role                                                                          |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `src/dsl/`                  | Parser (with diagnostics) and canonical serializer                            |
+| `src/render/`               | Pure SVG renderer, shared by the canvas, thumbnails and every exporter        |
+| `src/animation/timeline.ts` | Pure flow timeline: packet positions and pulses at time _t_                   |
+| `src/canvas/`               | React Flow integration (custom nodes, groups, floating edges, packet overlay) |
+| `src/io/`                   | Native JSON, draw.io, Mermaid, PNG/SVG, GIF/MP4                               |
+| `src/store/`                | Zustand store with undo/redo, editing actions, IndexedDB persistence          |
+| `src/app/`                  | Next.js App Router shell (the studio is client-only)                          |
 
 ## Sharing code with a mobile app (React Native)
 
 The domain code is kept free of React, the DOM and browser-only APIs, so a React Native app can import it as-is (a unit test, `tests/nodes-docs.test.ts`, fails if that ever changes):
 
-- `src/model/` (types, geometry, ELK layout), `src/dsl/` (parser + serializer), `src/animation/timeline.ts` (packets, captions, comment bubbles at time *t*)
+- `src/model/` (types, geometry, ELK layout), `src/dsl/` (parser + serializer), `src/animation/timeline.ts` (packets, captions, comment bubbles at time _t_)
 - `src/library/` (shapes, element docs, templates), `src/render/` (pure SVG strings: render with `react-native-svg`'s `SvgXml`)
 - `src/io/native.ts`, `src/io/mermaid.ts`, `src/io/share.ts` (share links open in both apps), `src/ai/prompt.ts`
 
 Platform-specific parts to rewrite for mobile: the canvas (`src/canvas/`), the panels (`src/components/`), raster export (`src/io/image.ts`, `video.ts`), draw.io import (uses `DOMParser`) and persistence (IndexedDB → AsyncStorage/SQLite). The Zustand stores work in React Native unchanged.
-
 
 ## Languages, legal pages and security
 

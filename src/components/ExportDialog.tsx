@@ -10,6 +10,7 @@ import { serialize } from '../dsl/serializer';
 import type { ThemeName } from '../render/theme';
 import type { MessageKey } from '../i18n';
 import { useT } from '../store/locale';
+import { useSupport } from '../store/support';
 
 /** Format names and subtitles that need translating (the rest are proper names). */
 const FMT_KEYS: Record<string, MessageKey> = {
@@ -90,6 +91,7 @@ export function ExportDialog() {
         else { const r = await exportVideo(d, o); downloadBlob(r.blob, `${base}.${r.ext}`); }
       }
       toast(t('exp.done', { format: lx(fmt.title) }), 'success');
+      useSupport.getState().noteExport();
       setBusy(null);
     } catch (e) {
       setBusy(null);
@@ -114,7 +116,7 @@ export function ExportDialog() {
             <div className="text-[15px] font-semibold">{t('exp.title')}</div>
             <div className="text-[12px] text-[var(--muted)]">{t('exp.sub')}</div>
           </div>
-          <button className="dac-icon-btn" onClick={close}><X size={16} /></button>
+          <button className="dac-icon-btn" onClick={close} aria-label={t('common.close')} data-testid="export-close"><X size={16} /></button>
         </div>
         <div className="grid grid-cols-1 gap-0 md:grid-cols-[1fr_300px]">
           <div className="dac-checker m-4 grid min-h-[200px] md:min-h-[340px] place-items-center overflow-hidden rounded-xl border border-[var(--border)]">

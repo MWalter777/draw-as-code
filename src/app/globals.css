@@ -334,3 +334,21 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .lp-lang a { padding: 3px 7px; border-radius: 7px; font-size: 12px; font-weight: 600; color: #64748b; }
 .lp-lang a:hover { color: #0f172a; }
 .lp-lang a.on { background: #eef2ff; color: #4f46e5; }
+
+/* support the project */
+.dac-support-btn { color: #e11d48; }
+.dac-support-btn:hover:not(:disabled) { color: #be123c; background: color-mix(in srgb, #f43f5e 12%, transparent); }
+.dac-support-link {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; text-align: left;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.dac-support-link:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: var(--hover); }
+.dac-support-link:active { transform: translateY(1px); }
+.dac-support-link.is-placeholder { cursor: default; opacity: .62; border-style: dashed; }
+.dac-support-link.is-placeholder:hover { border-color: var(--border); background: var(--panel); }
+.dac-support-dot { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; color: #fff; }
+.dac-support-nudge {
+  position: fixed; right: 12px; top: 60px; z-index: 65; width: 300px; max-width: calc(100vw - 24px); padding: 12px 12px 12px 14px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); animation: dac-pop .18s ease-out;
+}

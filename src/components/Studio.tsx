@@ -30,6 +30,7 @@ const CommandPalette = dynamic(() => import('./CommandPalette').then((m) => m.Co
 const AiDialog = dynamic(() => import('./AiDialog').then((m) => m.AiDialog), { ssr: false });
 const RepoDialog = dynamic(() => import('./RepoDialog').then((m) => m.RepoDialog), { ssr: false });
 import { Toasts } from './Toasts';
+import { SupportDialog, SupportNudge } from './SupportDialog';
 import { Tour } from './Tour';
 import { usePlayback } from '../store/playback';
 import { useNarrow } from './useNarrow';
@@ -239,6 +240,8 @@ function StudioInner() {
       {repoOpen && <RepoDialog />}
       <Tour />
       <Toasts />
+      <SupportNudge />
+      <SupportDialog />
     </div>
   );
 }

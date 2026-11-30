@@ -394,6 +394,22 @@ export const en = {
   'app.emptyCanvas': 'Empty diagram. Tap + to add your first element, or write it in the Code tab.',
   'app.shareNote': 'The whole diagram travels inside the link: nothing is uploaded. Whoever opens it gets their own copy.',
   'app.line': 'line {n}',
+  'support.short': 'Support',
+  'support.button': 'Support draw-as-code',
+  'support.title': 'Support draw-as-code',
+  'support.sub': 'Free and ad-free. Kept alive by people like you.',
+  'support.body': 'If draw-as-code saves you time, a coffee helps keep it free and improving: new templates, better exports, the mobile app. Even $1 a month makes a difference.',
+  'support.monthlyOrOnce': 'Monthly or one-time',
+  'support.once': 'One-time',
+  'support.setEnv': 'Placeholder: set {env} in .env.local',
+  'support.soon': 'Coming soon',
+  'support.free': 'Everything stays free either way.',
+  'support.already': 'I already support it',
+  'support.nudgeTitle': 'Enjoying draw-as-code?',
+  'support.nudgeBody': 'It is free and has no ads. A coffee helps keep it that way.',
+  'support.cta': 'Buy me a coffee',
+  'support.later': 'Not now',
+  'cmd.support': 'Support draw-as-code (buy me a coffee)',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -11,6 +11,7 @@ import { startTour } from './Tour';
 import { emptyDiagram, uid } from '../model/types';
 import { LOCALES, shapeTitle, templateText } from '../i18n';
 import { useLocale, useT } from '../store/locale';
+import { useSupport } from '../store/support';
 
 interface Cmd { id: string; title: string; hint?: string; run: () => void }
 
@@ -43,6 +44,7 @@ export function CommandPalette() {
       { id: 'flow', title: t('cmd.flow'), run: () => addFlow() },
       { id: 'new', title: t('cmd.new'), run: () => s().load(emptyDiagram()) },
       { id: 'ambient', title: t('cmd.ambient'), run: () => s().set({ ambient: !s().ambient }) },
+      { id: 'support', title: t('cmd.support'), run: () => useSupport.getState().openDialog() },
       ...LOCALES.map((l) => ({ id: `lang-${l.id}`, title: t('cmd.language', { name: l.name }), hint: l.id, run: () => useLocale.getState().setLocale(l.id) })),
       ...TEMPLATES.map((tp) => ({
         id: `tpl-${tp.id}`, title: t('cmd.template', { name: templateText(tp).name }), hint: tp.name, run: async () => {

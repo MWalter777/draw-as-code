@@ -102,6 +102,23 @@ Platform-specific parts to rewrite for mobile: the canvas (`src/canvas/`), the p
 - **Security headers** (`next.config.ts`): Content-Security-Policy, X-Frame-Options DENY, nosniff,
   Referrer-Policy, Permissions-Policy, COOP, HSTS in production. AI routes reject oversized requests.
 
+## Support button (donations)
+
+A heart button in the studio top bar (⋮ menu on phones), a "Support" link in the landing
+footer, and a gentle reminder after the 3rd export open a dialog with your donation links.
+The reminder can be snoozed ("Not now", 30 days) or turned off for good ("I already support it").
+
+Set your links in `.env.local` (see `.env.example`) and restart the dev server:
+
+```
+NEXT_PUBLIC_SUPPORT_KOFI=https://ko-fi.com/your-name
+NEXT_PUBLIC_SUPPORT_BMC=https://buymeacoffee.com/your-name
+NEXT_PUBLIC_SUPPORT_PAYPAL=https://paypal.me/your-name
+```
+
+Unset links appear as disabled placeholders. On Vercel, add the same variables under
+Project → Settings → Environment Variables and redeploy.
+
 ## Mobile app
 
 The React Native (Expo SDK 58) app lives in the `mobile/` folder next to this one

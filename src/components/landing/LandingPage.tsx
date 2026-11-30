@@ -9,6 +9,7 @@ import { TEMPLATES, TEMPLATE_CATEGORIES } from '../../library/templates';
 import { SHAPES } from '../../library/shapes';
 import { contentBounds, renderToSvg, BUBBLE_ROOM } from '../../render/svg';
 import { LiveDiagram, ShareRedirect } from './LiveDiagram';
+import { SupportFooterLink } from '../SupportDialog';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
 
@@ -303,6 +304,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             <a href="#faq" className="hover:text-slate-800">{c.nav.faq}</a>
             <Link href={studioHref(locale)} className="hover:text-slate-800">{c.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />
+            <SupportFooterLink locale={locale} />
           </div>
           <span className="flex items-center gap-3">{c.footer.local} <LangLinks locale={locale} /></span>
         </div>

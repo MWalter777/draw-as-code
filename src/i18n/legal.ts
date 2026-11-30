@@ -8,7 +8,7 @@ import type { Locale } from './index';
 export interface LegalSection { h: string; p: string[] }
 export interface LegalDoc { title: string; updated: string; intro: string; sections: LegalSection[] }
 
-export const LEGAL_VERSION = '2026-11-27';
+export const LEGAL_VERSION = '2026-11-30';
 
 export const TERMS: Record<Locale, LegalDoc> = {
   en: {
@@ -69,7 +69,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     updated: 'Last updated: 27 November 2026',
     intro: 'draw-as-code is designed to work without collecting personal data. This policy explains what happens to your information when you use the website, the web studio or the mobile app.',
     sections: [
-      { h: 'Summary', p: ['No accounts. No advertising. No analytics or tracking cookies. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
+      { h: 'Summary', p: ['No accounts. No analytics. No ads unless you turn them on. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
       { h: 'Data stored on your device', p: [
         'Diagrams, your language and theme preferences, and (only if you tick "Remember the key") your AI API key are stored locally: in your browser (IndexedDB and local storage) or in the app\'s private storage on your phone.',
         'This data never leaves your device by itself. You can delete it at any time: in the browser by clearing site data, in the app from Settings › "Delete all my diagrams" or by uninstalling it. The app disables operating-system cloud backups of this data.',
@@ -80,7 +80,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
         'Share links: the diagram is compressed into the link itself (after the "#"), so it is not sent to our server when someone opens it. Anyone you give the link to can read the diagram.',
       ] },
       { h: 'Server logs', p: ['Like any website, the hosting provider that serves the Service may keep short-lived technical logs (such as IP address, time and requested page) to operate and secure the service. They are not used to identify or profile you.'] },
-      { h: 'Cookies', p: ['The Service does not use cookies for tracking or advertising. Local storage is used only for the preferences and data described above, which are strictly necessary for the features you use.'] },
+      { h: 'Cookies', p: ['The Service itself does not use tracking cookies. Local storage is used only for the preferences and data described above. Ads are off by default: if you choose "Show ads to support the project", the ad network serving them loads in your browser and may set its own cookies or receive your IP address and browser details under its own privacy policy. Turning ads off stops it from loading.'] },
       { h: 'Children', p: ['The Service is a general-purpose technical tool and is not directed at children under 13 (or the minimum age in your country). It does not knowingly collect personal data from anyone.'] },
       { h: 'Security', p: ['Connections to the Service use HTTPS, the website sends strict security headers (including a Content Security Policy), the app blocks unencrypted network traffic, and API keys are never written to the server. No system is perfectly secure, so avoid putting secrets or personal data in diagrams.'] },
       { h: 'Your rights', p: ['Because we do not hold personal data about you, most requests (access, correction, deletion) can be fulfilled directly on your device as described above. If you believe we process your personal data, contact the operator through the contact details published where you obtained the Service. You may also contact your local data-protection authority.'] },
@@ -92,7 +92,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     updated: 'Última actualización: 27 de noviembre de 2026',
     intro: 'draw-as-code está diseñado para funcionar sin recopilar datos personales. Esta política explica qué ocurre con tu información cuando usas el sitio web, el estudio web o la app móvil.',
     sections: [
-      { h: 'Resumen', p: ['Sin cuentas. Sin publicidad. Sin analítica ni cookies de seguimiento. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
+      { h: 'Resumen', p: ['Sin cuentas. Sin analítica. Sin anuncios salvo que los actives. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
       { h: 'Datos guardados en tu dispositivo', p: [
         'Los diagramas, tus preferencias de idioma y tema y (solo si marcas «Recordar la clave») tu clave de API de IA se guardan localmente: en tu navegador (IndexedDB y almacenamiento local) o en el almacenamiento privado de la app en tu teléfono.',
         'Estos datos nunca salen de tu dispositivo por sí solos. Puedes borrarlos cuando quieras: en el navegador, borrando los datos del sitio; en la app, desde Ajustes › «Eliminar todos mis diagramas» o desinstalándola. La app desactiva las copias de seguridad en la nube del sistema operativo para estos datos.',
@@ -103,7 +103,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
         'Enlaces para compartir: el diagrama se comprime dentro del propio enlace (después del «#»), así que no se envía a nuestro servidor cuando alguien lo abre. Cualquiera a quien des el enlace puede leer el diagrama.',
       ] },
       { h: 'Registros del servidor', p: ['Como cualquier sitio web, el proveedor de alojamiento que sirve el Servicio puede guardar registros técnicos de corta duración (como la dirección IP, la hora y la página solicitada) para operar y proteger el servicio. No se usan para identificarte ni crear perfiles.'] },
-      { h: 'Cookies', p: ['El Servicio no usa cookies de seguimiento ni de publicidad. El almacenamiento local se usa solo para las preferencias y datos descritos arriba, estrictamente necesarios para las funciones que usas.'] },
+      { h: 'Cookies', p: ['El Servicio en sí no usa cookies de seguimiento. El almacenamiento local se usa solo para las preferencias y datos descritos arriba. Los anuncios están desactivados por defecto: si eliges «Mostrar anuncios para apoyar el proyecto», la red publicitaria que los sirve se carga en tu navegador y puede guardar sus propias cookies o recibir tu dirección IP y datos del navegador según su propia política de privacidad. Al desactivarlos deja de cargarse.'] },
       { h: 'Menores', p: ['El Servicio es una herramienta técnica de uso general y no está dirigido a menores de 13 años (o de la edad mínima de tu país). No recopila datos personales de nadie de forma consciente.'] },
       { h: 'Seguridad', p: ['Las conexiones con el Servicio usan HTTPS, el sitio web envía cabeceras de seguridad estrictas (incluida una Content Security Policy), la app bloquea el tráfico de red sin cifrar y las claves de API nunca se guardan en el servidor. Ningún sistema es perfectamente seguro, así que evita incluir secretos o datos personales en los diagramas.'] },
       { h: 'Tus derechos', p: ['Como no guardamos datos personales sobre ti, la mayoría de las solicitudes (acceso, rectificación, supresión) pueden atenderse directamente en tu dispositivo como se explica arriba. Si crees que tratamos datos personales tuyos, contacta con el operador mediante los datos de contacto publicados donde obtuviste el Servicio. También puedes acudir a tu autoridad local de protección de datos.'] },

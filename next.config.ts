@@ -1,20 +1,28 @@
 import type { NextConfig } from 'next';
+import { ADS_CSP, cspProvider } from './src/ads/config';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
 /**
- * Content Security Policy. The browser only ever talks to this app's own origin:
+ * Content Security Policy. The browser only talks to this app's own origin (plus an ad network,
+ * only if one is configured and the visitor opts in):
  * AI providers and GitHub are called from the server routes, never from the page.
  * 'unsafe-inline' is needed by Next.js' inline bootstrap scripts and styled SVG;
  * 'unsafe-eval' only in development (React Refresh).
  */
+// Opt-in ads: only the configured network's domains are allowed (none when no network is set).
+// The scripts themselves load only after a visitor turns ads on.
+const ads = cspProvider();
+const adSrc = (k: 'script' | 'img' | 'connect' | 'frame') => (ads ? ' ' + ADS_CSP[ads][k].join(' ') : '');
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${adSrc('script')}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${adSrc('img')}`,
   "font-src 'self' data:",
-  `connect-src 'self' data: blob:${isDev ? ' ws: wss:' : ''}`,
+  `connect-src 'self' data: blob:${isDev ? ' ws: wss:' : ''}${adSrc('connect')}`,
+  ...(ads && ADS_CSP[ads].frame.length ? [`frame-src${adSrc('frame')}`] : []),
   "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "object-src 'none'",

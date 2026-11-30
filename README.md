@@ -119,6 +119,23 @@ NEXT_PUBLIC_SUPPORT_PAYPAL=https://paypal.me/your-name
 Unset links appear as disabled placeholders. On Vercel, add the same variables under
 Project → Settings → Environment Variables and redeploy.
 
+## Opt-in ads
+
+Ads are **off for everyone by default**. Visitors can turn on "Show ads to support the project"
+in the support dialog (or the ⋮ menu on phones, or the command palette); one small ad then appears
+at the bottom of the studio's left panel, with a "Hide ads" link. The choice is remembered per browser.
+Ad scripts load only while it is on.
+
+Pick one network in `.env.local` (see `.env.example`):
+
+```
+NEXT_PUBLIC_ADS_PROVIDER=ethicalads      # or carbon, or adsense
+NEXT_PUBLIC_ETHICALADS_PUBLISHER=your-publisher-id
+```
+
+Until a network is set, turning ads on shows a placeholder box. The Content Security Policy allows
+only the chosen network's domains, so restart the dev server (or redeploy) after changing it.
+
 ## Mobile app
 
 The React Native (Expo SDK 58) app lives in the `mobile/` folder next to this one

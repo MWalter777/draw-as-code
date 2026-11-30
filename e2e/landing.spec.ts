@@ -13,7 +13,7 @@ test('landing page explains the product and leads into the studio', async ({ pag
 
   // A template card opens that template in the studio.
   await page.getByTestId('lp-template-tls-handshake').click();
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app$/, { timeout: 60_000 }); // first visit may compile the route
   await expect(page.getByTestId('doc-title')).toHaveText(/TLS/, { timeout: 30_000 });
 });
 

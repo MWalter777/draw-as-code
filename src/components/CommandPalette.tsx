@@ -12,6 +12,7 @@ import { emptyDiagram, uid } from '../model/types';
 import { LOCALES, shapeTitle, templateText } from '../i18n';
 import { useLocale, useT } from '../store/locale';
 import { useSupport } from '../store/support';
+import { useAds } from '../store/ads';
 
 interface Cmd { id: string; title: string; hint?: string; run: () => void }
 
@@ -45,6 +46,9 @@ export function CommandPalette() {
       { id: 'new', title: t('cmd.new'), run: () => s().load(emptyDiagram()) },
       { id: 'ambient', title: t('cmd.ambient'), run: () => s().set({ ambient: !s().ambient }) },
       { id: 'support', title: t('cmd.support'), run: () => useSupport.getState().openDialog() },
+      useAds.getState().enabled
+        ? { id: 'ads', title: t('cmd.adsOff'), run: () => { useAds.getState().setEnabled(false); s().toast(t('ads.off'), 'info'); } }
+        : { id: 'ads', title: t('cmd.adsOn'), run: () => { useAds.getState().setEnabled(true); s().toast(t('ads.on'), 'success'); } },
       ...LOCALES.map((l) => ({ id: `lang-${l.id}`, title: t('cmd.language', { name: l.name }), hint: l.id, run: () => useLocale.getState().setLocale(l.id) })),
       ...TEMPLATES.map((tp) => ({
         id: `tpl-${tp.id}`, title: t('cmd.template', { name: templateText(tp).name }), hint: tp.name, run: async () => {

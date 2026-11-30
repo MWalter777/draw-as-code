@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('the heart button opens the support dialog with placeholder links', async ({ page }) => {
   await page.goto('/app');
-  await expect(page.getByTestId('playbar')).toBeVisible();
+  await expect(page.getByTestId('playbar')).toBeVisible({ timeout: 60_000 }); // first visit may compile the route
   await page.getByTestId('support-btn').click();
   const dialog = page.getByTestId('support-dialog');
   await expect(dialog).toContainText('Support draw-as-code');
@@ -18,7 +18,7 @@ test('the heart button opens the support dialog with placeholder links', async (
 
 test('a reminder appears after three exports, and "Not now" hides it', async ({ page }) => {
   await page.goto('/app');
-  await expect(page.getByTestId('playbar')).toBeVisible();
+  await expect(page.getByTestId('playbar')).toBeVisible({ timeout: 60_000 }); // first visit may compile the route
   for (let i = 0; i < 3; i++) {
     if (!(await page.getByTestId('export-dialog').isVisible())) await page.getByTestId('export-btn').click();
     await page.getByTestId('fmt-svg').click();

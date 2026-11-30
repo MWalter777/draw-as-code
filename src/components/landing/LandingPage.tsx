@@ -10,6 +10,7 @@ import { SHAPES } from '../../library/shapes';
 import { contentBounds, renderToSvg, BUBBLE_ROOM } from '../../render/svg';
 import { LiveDiagram, ShareRedirect } from './LiveDiagram';
 import { SupportFooterLink } from '../SupportDialog';
+import { AdSlot } from '../AdSlot';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
 import { SITE_NAME, absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
@@ -321,6 +322,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             </div>
           </div>
         </section>
+        <AdSlot variant="page" locale={locale} />
       </main>
 
       <footer className="border-t border-slate-200">

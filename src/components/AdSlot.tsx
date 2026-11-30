@@ -4,6 +4,7 @@ import { Megaphone } from 'lucide-react';
 import { adsConfig, type AdsConfig } from '../ads/config';
 import { useAds } from '../store/ads';
 import { useT } from '../store/locale';
+import { translate, type Locale, type MessageKey } from '../i18n';
 
 declare global {
   interface Window {
@@ -65,17 +66,23 @@ function NetworkAd({ cfg }: { cfg: AdsConfig }) {
   return <div ref={box} className="dac-ad-carbon" />;
 }
 
-/** The single ad space (bottom of the studio's left panel). Renders nothing unless ads are on. */
-export function AdSlot() {
+/**
+ * An ad space. Renders nothing unless the visitor turned ads on.
+ * - `panel`: bottom of the studio's left panel.
+ * - `page`: a centered box on the public pages (landing, templates), above the footer.
+ * Public pages pass their `locale`; the studio uses its own language setting.
+ */
+export function AdSlot({ variant = 'panel', locale }: { variant?: 'panel' | 'page'; locale?: Locale } = {}) {
   const enabled = useAds((s) => s.enabled);
   const setEnabled = useAds((s) => s.setEnabled);
-  const t = useT();
+  const studioT = useT();
+  const t = (k: MessageKey) => (locale ? translate(locale, k) : studioT(k));
   useEffect(() => useAds.getState().hydrate(), []);
   if (!enabled) return null;
   const cfg = adsConfig();
   const dev = process.env.NODE_ENV === 'development';
-  return (
-    <aside className="dac-ad" aria-label={t('ads.label')} data-testid="ad-slot">
+  const ad = (
+    <aside className={variant === 'page' ? 'dac-ad dac-ad-page' : 'dac-ad'} aria-label={t('ads.label')} data-testid={variant === 'page' ? 'ad-slot-page' : 'ad-slot'}>
       <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
         <span>{t('ads.label')}</span>
         <button className="normal-case tracking-normal hover:text-[var(--text)]" onClick={() => setEnabled(false)} data-testid="ad-hide">{t('ads.hide')}</button>
@@ -90,12 +97,14 @@ export function AdSlot() {
       )}
     </aside>
   );
+  return variant === 'page' ? <div className="px-4 pb-12 sm:px-6">{ad}</div> : ad;
 }
 
-/** On/off switch used in the support dialog. */
+/** On/off switch used in the support dialog. Shows the saved choice on every page. */
 export function AdsToggle({ label, hint }: { label: string; hint: string }) {
   const enabled = useAds((s) => s.enabled);
   const setEnabled = useAds((s) => s.setEnabled);
+  useEffect(() => useAds.getState().hydrate(), []);
   return (
     <label className="flex cursor-pointer items-start gap-3" data-testid="ads-toggle-row">
       <span className="min-w-0 flex-1">

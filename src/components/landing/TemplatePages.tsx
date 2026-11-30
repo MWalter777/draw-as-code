@@ -9,6 +9,7 @@ import { categoryAnchor, relatedTemplates, templatePath, templateSeoTitle } from
 import { renderToSvg } from '../../render/svg';
 import { LegalFooterLinks, Logo, studioHref } from './LandingPage';
 import { SupportFooterLink } from '../SupportDialog';
+import { AdSlot } from '../AdSlot';
 
 /**
  * Public, server-rendered template pages (English):
@@ -133,6 +134,7 @@ export function TemplatesIndex() {
           </section>
         ))}
       </main>
+      <AdSlot variant="page" locale="en" />
       <SiteFooter />
     </div>
   );
@@ -249,6 +251,7 @@ export async function TemplateDetail({ t }: { t: Template }) {
           <p className="mt-6 text-[14px]"><Link href="/templates" className="font-medium text-indigo-600 hover:text-indigo-800">All {TEMPLATES.length} templates →</Link></p>
         </section>
       </main>
+      <AdSlot variant="page" locale="en" />
       <SiteFooter />
     </div>
   );

@@ -11,6 +11,7 @@ import type { ThemeName } from '../render/theme';
 import type { MessageKey } from '../i18n';
 import { useT } from '../store/locale';
 import { useSupport } from '../store/support';
+import { track } from '../analytics/ga';
 
 /** Format names and subtitles that need translating (the rest are proper names). */
 const FMT_KEYS: Record<string, MessageKey> = {
@@ -92,6 +93,7 @@ export function ExportDialog() {
       }
       toast(t('exp.done', { format: lx(fmt.title) }), 'success');
       useSupport.getState().noteExport();
+      track('export', { format: fmt.id });
       setBusy(null);
     } catch (e) {
       setBusy(null);

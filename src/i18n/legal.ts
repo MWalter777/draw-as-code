@@ -69,7 +69,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     updated: 'Last updated: 27 November 2026',
     intro: 'draw-as-code is designed to work without collecting personal data. This policy explains what happens to your information when you use the website, the web studio or the mobile app.',
     sections: [
-      { h: 'Summary', p: ['No accounts. No analytics. No ads unless you turn them on. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
+      { h: 'Summary', p: ['No accounts. Anonymous visit counting (no cookies unless you allow them). No ads unless you turn them on. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
       { h: 'Data stored on your device', p: [
         'Diagrams, your language and theme preferences, and (only if you tick "Remember the key") your AI API key are stored locally: in your browser (IndexedDB and local storage) or in the app\'s private storage on your phone.',
         'This data never leaves your device by itself. You can delete it at any time: in the browser by clearing site data, in the app from Settings › "Delete all my diagrams" or by uninstalling it. The app disables operating-system cloud backups of this data.',
@@ -78,6 +78,11 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
         'Ask AI / AI repository analysis: your request text, your current diagram as text and, if you entered one, your API key are sent over an encrypted connection (HTTPS) to the Service\'s server route, which forwards them to the AI provider you chose and returns the answer. The server does not store them. The provider processes them under its own privacy policy.',
         'GitHub import: the repository address you enter is sent to the Service\'s server, which downloads public files from GitHub (api.github.com and raw.githubusercontent.com). GitHub may log those requests under its own policy.',
         'Share links: the diagram is compressed into the link itself (after the "#"), so it is not sent to our server when someone opens it. Anyone you give the link to can read the diagram.',
+      ] },
+      { h: 'Analytics', p: [
+        'Vercel Web Analytics (from the company that hosts the Service) counts page views without cookies: it stores nothing on your device and identifies a visit only by a hash that changes every day. It receives the page address, referrer, browser type, device type and country.',
+        'Google Analytics 4 counts visits and a few events (for example "diagram exported" or "support link clicked"), so we can see whether the project is useful. By default it runs in Google\'s consent mode without cookies: Google receives the page address, your browser type, an approximate location derived from your IP address and the event, but nothing is stored on your device. Only if you click "Allow cookies" does it set first-party cookies to recognise return visits. You can change your mind by clearing this site\'s data. Google processes this data under its own privacy policy (policies.google.com/privacy).',
+        'Diagram contents are never sent to either service.',
       ] },
       { h: 'Server logs', p: ['Like any website, the hosting provider that serves the Service may keep short-lived technical logs (such as IP address, time and requested page) to operate and secure the service. They are not used to identify or profile you.'] },
       { h: 'Cookies', p: ['The Service itself does not use tracking cookies. Local storage is used only for the preferences and data described above. Ads are off by default: if you choose "Show ads to support the project", the ad network serving them loads in your browser and may set its own cookies or receive your IP address and browser details under its own privacy policy. Turning ads off stops it from loading.'] },
@@ -92,7 +97,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     updated: 'Última actualización: 27 de noviembre de 2026',
     intro: 'draw-as-code está diseñado para funcionar sin recopilar datos personales. Esta política explica qué ocurre con tu información cuando usas el sitio web, el estudio web o la app móvil.',
     sections: [
-      { h: 'Resumen', p: ['Sin cuentas. Sin analítica. Sin anuncios salvo que los actives. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
+      { h: 'Resumen', p: ['Sin cuentas. Recuento anónimo de visitas (sin cookies salvo que las permitas). Sin anuncios salvo que los actives. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
       { h: 'Datos guardados en tu dispositivo', p: [
         'Los diagramas, tus preferencias de idioma y tema y (solo si marcas «Recordar la clave») tu clave de API de IA se guardan localmente: en tu navegador (IndexedDB y almacenamiento local) o en el almacenamiento privado de la app en tu teléfono.',
         'Estos datos nunca salen de tu dispositivo por sí solos. Puedes borrarlos cuando quieras: en el navegador, borrando los datos del sitio; en la app, desde Ajustes › «Eliminar todos mis diagramas» o desinstalándola. La app desactiva las copias de seguridad en la nube del sistema operativo para estos datos.',
@@ -101,6 +106,11 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
         'Pedir a la IA / análisis de repositorios con IA: el texto de tu petición, tu diagrama actual como texto y, si la introdujiste, tu clave de API se envían por una conexión cifrada (HTTPS) a la ruta del servidor del Servicio, que los reenvía al proveedor de IA que elegiste y devuelve la respuesta. El servidor no los guarda. El proveedor los trata según su propia política de privacidad.',
         'Importación desde GitHub: la dirección del repositorio que introduces se envía al servidor del Servicio, que descarga archivos públicos de GitHub (api.github.com y raw.githubusercontent.com). GitHub puede registrar esas peticiones según su propia política.',
         'Enlaces para compartir: el diagrama se comprime dentro del propio enlace (después del «#»), así que no se envía a nuestro servidor cuando alguien lo abre. Cualquiera a quien des el enlace puede leer el diagrama.',
+      ] },
+      { h: 'Analítica', p: [
+        'Vercel Web Analytics (de la empresa que aloja el Servicio) cuenta las páginas vistas sin cookies: no guarda nada en tu dispositivo e identifica una visita solo con un hash que cambia cada día. Recibe la dirección de la página, la página de origen, el tipo de navegador, el tipo de dispositivo y el país.',
+        'Google Analytics 4 cuenta visitas y algunos eventos (por ejemplo «diagrama exportado» o «enlace de apoyo pulsado»), para saber si el proyecto resulta útil. Por defecto funciona en el modo de consentimiento de Google sin cookies: Google recibe la dirección de la página, el tipo de navegador, una ubicación aproximada derivada de tu dirección IP y el evento, pero no se guarda nada en tu dispositivo. Solo si pulsas «Permitir cookies» se guardan cookies propias para reconocer visitas repetidas. Puedes cambiar de opinión borrando los datos de este sitio. Google trata estos datos según su propia política de privacidad (policies.google.com/privacy).',
+        'El contenido de los diagramas nunca se envía a ninguno de los dos servicios.',
       ] },
       { h: 'Registros del servidor', p: ['Como cualquier sitio web, el proveedor de alojamiento que sirve el Servicio puede guardar registros técnicos de corta duración (como la dirección IP, la hora y la página solicitada) para operar y proteger el servicio. No se usan para identificarte ni crear perfiles.'] },
       { h: 'Cookies', p: ['El Servicio en sí no usa cookies de seguimiento. El almacenamiento local se usa solo para las preferencias y datos descritos arriba. Los anuncios están desactivados por defecto: si eliges «Mostrar anuncios para apoyar el proyecto», la red publicitaria que los sirve se carga en tu navegador y puede guardar sus propias cookies o recibir tu dirección IP y datos del navegador según su propia política de privacidad. Al desactivarlos deja de cargarse.'] },

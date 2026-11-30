@@ -4,6 +4,7 @@
  *   NEXT_PUBLIC_SUPPORT_KOFI=https://ko-fi.com/your-name
  *   NEXT_PUBLIC_SUPPORT_BMC=https://buymeacoffee.com/your-name
  *   NEXT_PUBLIC_SUPPORT_PAYPAL=https://paypal.me/your-name
+ *   NEXT_PUBLIC_SUPPORT_STRIPE=https://buy.stripe.com/xxxx         (Stripe Payment Link: cards, Apple/Google Pay)
  *   NEXT_PUBLIC_SUPPORT_PATREON=https://patreon.com/your-name      (optional, hidden until set)
  *   NEXT_PUBLIC_SUPPORT_GITHUB=https://github.com/sponsors/you     (optional, hidden until set)
  *
@@ -11,7 +12,7 @@
  * be tried out before any account exists. Restart `npm run dev` after editing `.env.local`.
  */
 
-export type SupportProvider = 'kofi' | 'bmc' | 'paypal' | 'patreon' | 'github';
+export type SupportProvider = 'kofi' | 'bmc' | 'paypal' | 'stripe' | 'patreon' | 'github';
 
 export interface SupportLink {
   id: SupportProvider;
@@ -31,6 +32,7 @@ const RAW: Record<SupportProvider, string | undefined> = {
   kofi: process.env.NEXT_PUBLIC_SUPPORT_KOFI,
   bmc: process.env.NEXT_PUBLIC_SUPPORT_BMC,
   paypal: process.env.NEXT_PUBLIC_SUPPORT_PAYPAL,
+  stripe: process.env.NEXT_PUBLIC_SUPPORT_STRIPE,
   patreon: process.env.NEXT_PUBLIC_SUPPORT_PATREON,
   github: process.env.NEXT_PUBLIC_SUPPORT_GITHUB,
 };
@@ -50,6 +52,7 @@ const META: Omit<SupportLink, 'url'>[] = [
   { id: 'kofi', name: 'Ko-fi', env: 'NEXT_PUBLIC_SUPPORT_KOFI', monthly: true, optional: false },
   { id: 'bmc', name: 'Buy Me a Coffee', env: 'NEXT_PUBLIC_SUPPORT_BMC', monthly: true, optional: false },
   { id: 'paypal', name: 'PayPal', env: 'NEXT_PUBLIC_SUPPORT_PAYPAL', monthly: false, optional: false },
+  { id: 'stripe', name: 'Card · Apple Pay · Google Pay', env: 'NEXT_PUBLIC_SUPPORT_STRIPE', monthly: true, optional: false },
   { id: 'patreon', name: 'Patreon', env: 'NEXT_PUBLIC_SUPPORT_PATREON', monthly: true, optional: true },
   { id: 'github', name: 'GitHub Sponsors', env: 'NEXT_PUBLIC_SUPPORT_GITHUB', monthly: true, optional: true },
 ];

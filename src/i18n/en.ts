@@ -421,6 +421,16 @@ export const en = {
   'cmd.adsOn': 'Show ads to support the project',
   'cmd.adsOff': 'Hide ads',
   'support.or': 'Or, for free:',
+  'support.m.kofi': 'Card, PayPal, Apple Pay, Google Pay',
+  'support.m.bmc': 'Card, Apple Pay, Google Pay',
+  'support.m.paypal': 'PayPal balance or card',
+  'support.m.stripe': 'Credit/debit card, Apple Pay, Google Pay',
+  'support.m.patreon': 'Card or PayPal',
+  'support.m.github': 'Card, via GitHub',
+  'consent.text': 'We use Google Analytics to count visits. It runs without cookies unless you allow them.',
+  'consent.allow': 'Allow cookies',
+  'consent.deny': 'No thanks',
+  'consent.more': 'Privacy policy',
 } as const;
 
 export type MessageKey = keyof typeof en;

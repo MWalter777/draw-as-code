@@ -102,6 +102,13 @@ Platform-specific parts to rewrite for mobile: the canvas (`src/canvas/`), the p
 - **Security headers** (`next.config.ts`): Content-Security-Policy, X-Frame-Options DENY, nosniff,
   Referrer-Policy, Permissions-Policy, COOP, HSTS in production. AI routes reject oversized requests.
 
+## Analytics
+
+- **Vercel Web Analytics** (cookieless, no banner): turn it on in Vercel → project → Analytics →
+  Enable. The site loads `/_vercel/insights/script.js` on production Vercel deployments only.
+- **Google Analytics 4**: set `NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX`. It uses Google's Consent Mode v2:
+  cookieless by default, cookies only after the visitor clicks "Allow cookies" on the banner. Events sent: `export` (format), `support_click` (provider), `ads_on` / `ads_off`.
+
 ## Support button (donations)
 
 A heart button in the studio top bar (⋮ menu on phones), a "Support" link in the landing
@@ -114,6 +121,7 @@ Set your links in `.env.local` (see `.env.example`) and restart the dev server:
 NEXT_PUBLIC_SUPPORT_KOFI=https://ko-fi.com/your-name
 NEXT_PUBLIC_SUPPORT_BMC=https://buymeacoffee.com/your-name
 NEXT_PUBLIC_SUPPORT_PAYPAL=https://paypal.me/your-name
+NEXT_PUBLIC_SUPPORT_STRIPE=https://buy.stripe.com/xxxx   # cards, Apple Pay, Google Pay
 ```
 
 Unset links appear as disabled placeholders. On Vercel, add the same variables under
@@ -133,6 +141,7 @@ NEXT_PUBLIC_ADS_PROVIDER=ethicalads      # or carbon, or adsense
 NEXT_PUBLIC_ETHICALADS_PUBLISHER=your-publisher-id
 ```
 
+With AdSense, `/ads.txt` and the site-verification meta tag are generated automatically.
 Until a network is set, turning ads on shows a placeholder box. The Content Security Policy allows
 only the chosen network's domains, so restart the dev server (or redeploy) after changing it.
 

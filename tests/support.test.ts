@@ -42,11 +42,11 @@ describe('support links', () => {
 
   it('shows the three main platforms as placeholders until configured, and optional ones only when set', () => {
     const none = supportLinks({});
-    expect(none.map((l) => l.id)).toEqual(['kofi', 'bmc', 'paypal']);
+    expect(none.map((l) => l.id)).toEqual(['kofi', 'bmc', 'paypal', 'stripe']);
     expect(hasSupportLinks(none)).toBe(false);
 
     const some = supportLinks({ kofi: 'https://ko-fi.com/me', github: 'https://github.com/sponsors/me', paypal: 'nope' });
-    expect(some.map((l) => [l.id, Boolean(l.url)])).toEqual([['kofi', true], ['bmc', false], ['paypal', false], ['github', true]]);
+    expect(some.map((l) => [l.id, Boolean(l.url)])).toEqual([['kofi', true], ['bmc', false], ['paypal', false], ['stripe', false], ['github', true]]);
     expect(hasSupportLinks(some)).toBe(true);
   });
 });

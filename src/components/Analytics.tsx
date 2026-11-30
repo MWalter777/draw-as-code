@@ -2,17 +2,19 @@
 import Script from 'next/script';
 import { useEffect, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
-import { bootstrapScript, gaId, savedConsent, setConsent } from '../analytics/ga';
+import { bootstrapScript, googleTag, savedConsent, setConsent, tagScriptUrl } from '../analytics/ga';
 import { isLocale, translate, type Locale } from '../i18n';
 
 /**
  * Visit counting:
  * - Vercel Web Analytics: cookieless, no banner. Served from this site (/_vercel/insights), so it
  *   only exists on Vercel deployments; enable it in Vercel → project → Analytics.
- * - Google Analytics 4 (when NEXT_PUBLIC_GA_ID is set): cookieless until the visitor allows cookies.
+ * - Google Tag Manager / Analytics 4 (NEXT_PUBLIC_GTM_ID or NEXT_PUBLIC_GA_ID): cookieless until the
+ *   visitor allows cookies.
  */
 export function Analytics() {
-  const id = gaId();
+  const tag = googleTag();
+  const id = tag?.id;
   const onVercel = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
   const [ask, setAsk] = useState(false);
   const [locale, setLocale] = useState<Locale>('en');
@@ -39,10 +41,10 @@ export function Analytics() {
           <Script id="vercel-insights" strategy="afterInteractive" src="/_vercel/insights/script.js" />
         </>
       )}
-      {id && (
+      {tag && (
         <>
-          <Script id="ga-bootstrap" strategy="afterInteractive">{bootstrapScript(id)}</Script>
-          <Script id="ga-lib" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`} />
+          <Script id="ga-bootstrap" strategy="afterInteractive">{bootstrapScript(tag)}</Script>
+          <Script id="ga-lib" strategy="afterInteractive" src={tagScriptUrl(tag)} />
         </>
       )}
       {id && ask && (

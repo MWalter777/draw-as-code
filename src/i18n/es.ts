@@ -409,7 +409,6 @@ export const es: Record<MessageKey, string> = {
   'support.m.kofi': 'Tarjeta, PayPal, Apple Pay, Google Pay',
   'support.m.bmc': 'Tarjeta, Apple Pay, Google Pay',
   'support.m.paypal': 'Saldo de PayPal o tarjeta',
-  'support.m.stripe': 'Tarjeta de crédito/débito, Apple Pay, Google Pay',
   'support.m.patreon': 'Tarjeta o PayPal',
   'support.m.github': 'Tarjeta, a través de GitHub',
   'consent.text': 'Usamos Google Analytics para contar visitas. Funciona sin cookies salvo que las permitas.',

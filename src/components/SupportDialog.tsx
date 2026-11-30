@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { Coffee, CreditCard, ExternalLink, Heart, X } from 'lucide-react';
+import { Coffee, ExternalLink, Heart, X } from 'lucide-react';
 import { track } from '../analytics/ga';
 import { translate, type Locale, type MessageKey } from '../i18n';
 import { useLocale } from '../store/locale';
@@ -19,7 +19,7 @@ function useTr(locale?: Locale) {
 }
 
 const BRAND: Record<SupportLink['id'], string> = {
-  kofi: '#13C3FF', bmc: '#FFDD00', paypal: '#003087', stripe: '#635BFF', patreon: '#FF424D', github: '#DB61A2',
+  kofi: '#13C3FF', bmc: '#FFDD00', paypal: '#003087', patreon: '#FF424D', github: '#DB61A2',
 };
 
 /** "Support draw-as-code" dialog: one card per donation platform. Links open in a new tab. */
@@ -62,7 +62,7 @@ export function SupportDialog({ locale }: { locale?: Locale }) {
           {links.map((l) =>
             l.url ? (
               <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="dac-support-link" onClick={() => track('support_click', { provider: l.id })} data-testid={`support-${l.id}`}>
-                <span className="dac-support-dot" style={{ background: BRAND[l.id], color: l.id === 'bmc' ? '#0f172a' : '#fff' }}>{l.id === 'kofi' || l.id === 'bmc' ? <Coffee size={14} /> : l.id === 'stripe' ? <CreditCard size={14} /> : <Heart size={13} />}</span>
+                <span className="dac-support-dot" style={{ background: BRAND[l.id], color: l.id === 'bmc' ? '#0f172a' : '#fff' }}>{l.id === 'kofi' || l.id === 'bmc' ? <Coffee size={14} /> : <Heart size={13} />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{l.name}</span>
                   <span className="block text-[11.5px] text-[var(--muted)]">{l.monthly ? t('support.monthlyOrOnce') : t('support.once')} · {t(`support.m.${l.id}` as MessageKey)}</span>
@@ -71,7 +71,7 @@ export function SupportDialog({ locale }: { locale?: Locale }) {
               </a>
             ) : (
               <div key={l.id} className="dac-support-link is-placeholder" aria-disabled="true" data-testid={`support-${l.id}`}>
-                <span className="dac-support-dot" style={{ background: BRAND[l.id], color: l.id === 'bmc' ? '#0f172a' : '#fff' }}>{l.id === 'kofi' || l.id === 'bmc' ? <Coffee size={14} /> : l.id === 'stripe' ? <CreditCard size={14} /> : <Heart size={13} />}</span>
+                <span className="dac-support-dot" style={{ background: BRAND[l.id], color: l.id === 'bmc' ? '#0f172a' : '#fff' }}>{l.id === 'kofi' || l.id === 'bmc' ? <Coffee size={14} /> : <Heart size={13} />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{l.name}</span>
                   <span className="block text-[11.5px] text-[var(--muted)]">{dev ? t('support.setEnv', { env: l.env }) : t('support.soon')}</span>

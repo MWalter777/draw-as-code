@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 import { ADS_CSP, cspProvider } from './src/ads/config';
-import { GA_CSP, gaId } from './src/analytics/ga';
+import { GA_CSP, googleTag } from './src/analytics/ga';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -14,7 +14,7 @@ const isDev = process.env.NODE_ENV !== 'production';
 // Opt-in ads: only the configured network's domains are allowed (none when no network is set).
 // The scripts themselves load only after a visitor turns ads on.
 const ads = cspProvider();
-const ga = gaId();
+const ga = googleTag();
 const adSrc = (k: 'script' | 'img' | 'connect' | 'frame') =>
   (ads ? ' ' + ADS_CSP[ads][k].join(' ') : '') + (ga && k !== 'frame' ? ' ' + GA_CSP[k].join(' ') : '');
 

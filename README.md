@@ -106,8 +106,11 @@ Platform-specific parts to rewrite for mobile: the canvas (`src/canvas/`), the p
 
 - **Vercel Web Analytics** (cookieless, no banner): turn it on in Vercel → project → Analytics →
   Enable. The site loads `/_vercel/insights/script.js` on production Vercel deployments only.
-- **Google Analytics 4**: set `NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX`. It uses Google's Consent Mode v2:
-  cookieless by default, cookies only after the visitor clicks "Allow cookies" on the banner. Events sent: `export` (format), `support_click` (provider), `ads_on` / `ads_off`.
+- **Google Tag Manager** (`NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX`) or **Google Analytics 4** directly
+  (`NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX`). Both use Google's Consent Mode v2: cookieless by default,
+  cookies only after the visitor clicks "Allow cookies" on the banner. With Tag Manager, add a
+  "Google tag" (your G- ID, trigger: Initialization - All Pages) inside the container; events
+  arrive as dataLayer custom events. Events sent: `export` (format), `support_click` (provider), `ads_on` / `ads_off`.
 
 ## Support button (donations)
 
@@ -121,7 +124,7 @@ Set your links in `.env.local` (see `.env.example`) and restart the dev server:
 NEXT_PUBLIC_SUPPORT_KOFI=https://ko-fi.com/your-name
 NEXT_PUBLIC_SUPPORT_BMC=https://buymeacoffee.com/your-name
 NEXT_PUBLIC_SUPPORT_PAYPAL=https://paypal.me/your-name
-NEXT_PUBLIC_SUPPORT_STRIPE=https://buy.stripe.com/xxxx   # cards, Apple Pay, Google Pay
+NEXT_PUBLIC_SUPPORT_PATREON=https://patreon.com/your-name
 ```
 
 Unset links appear as disabled placeholders. On Vercel, add the same variables under

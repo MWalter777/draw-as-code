@@ -1,15 +1,8 @@
-/**
- * The draw-as-code mark: a code brace whose arrow carries a data packet into a diagram box
- * ("code → diagram, and it moves"). Drawn white on a 32×32 grid so it sits on the purple
- * gradient square used everywhere; `src/app/icon.svg` and `src/seo/og.tsx` carry the same paths.
- */
-export const LOGO_GLYPH = {
-  brace: 'M10 7c-2.4 0-3 1.2-3 3v3c0 1.6-.8 3-2.2 3 1.4 0 2.2 1.4 2.2 3v3c0 1.8.6 3 3 3',
-  shaft: 'M8.5 16h8',
-  head: 'M14.5 13l3 3-3 3',
-  box: { x: 19.5, y: 11, width: 8, height: 10, rx: 2.2 },
-  packet: { cx: 12, cy: 16, r: 2.3, fill: '#fde68a' },
-};
+import { LOGO_GLYPH } from '../brand/logo';
+
+export { LOGO_GLYPH };
+
+/** The draw-as-code mark (see src/brand/logo.ts), white, for the purple gradient square. */
 
 export function LogoMark({ size = 16 }: { size?: number }) {
   const g = LOGO_GLYPH;

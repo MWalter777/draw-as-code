@@ -360,6 +360,8 @@ export const en = {
   'app.about': 'About',
   'app.version': 'Version {v}',
   'app.aboutText': 'draw-as-code turns architecture diagrams into animated stories. Your diagrams are stored only on this device.',
+  'app.adsHint': 'One small ad at the bottom of My diagrams. Off by default; turn it off any time.',
+  'app.supportOpen': 'Opens in your browser.',
   'app.welcomeTitle': 'Welcome to draw-as-code',
   'app.welcomeText': 'Draw systems, press Play and watch the data flow step by step, with captions that explain every step.',
   'app.accept': 'I accept the Terms of use and the Privacy policy',

@@ -345,6 +345,8 @@ export const es: Record<MessageKey, string> = {
   'app.about': 'Acerca de',
   'app.version': 'Versión {v}',
   'app.aboutText': 'draw-as-code convierte los diagramas de arquitectura en historias animadas. Tus diagramas se guardan solo en este dispositivo.',
+  'app.adsHint': 'Un pequeño anuncio al final de Mis diagramas. Desactivado por defecto; puedes quitarlo cuando quieras.',
+  'app.supportOpen': 'Se abre en tu navegador.',
   'app.welcomeTitle': 'Te damos la bienvenida a draw-as-code',
   'app.welcomeText': 'Dibuja sistemas, pulsa Reproducir y mira cómo fluyen los datos paso a paso, con subtítulos que explican cada paso.',
   'app.accept': 'Acepto los Términos de uso y la Política de privacidad',

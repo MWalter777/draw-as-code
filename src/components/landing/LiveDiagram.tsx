@@ -6,7 +6,7 @@ import { buildTimeline, captionAt, commentsAt, sampleTimeline, type Caption } fr
 import { packetMarkup, pulseMarkup } from '../../render/primitives';
 import { commentBubbleMarkup } from '../../render/svg';
 import { PALETTES } from '../../render/theme';
-import { detectLocale, isLocale, translate, type Locale } from '../../i18n';
+import { isLocale, translate, type Locale } from '../../i18n';
 
 /**
  * Animated preview for the landing page: the static diagram is rendered on the server,
@@ -76,13 +76,14 @@ export function ShareRedirect({ lang = 'en' }: { lang?: Locale }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     // Language: an explicit ?lang= (from the language links) wins and is remembered; otherwise
-    // send the visitor to the landing page in their saved or browser language.
+    // a language the visitor picked before. The browser language is not used: English by default.
     let saved: string | null = null;
     try { saved = localStorage.getItem('dac:lang'); } catch { /* storage blocked */ }
     const asked = new URLSearchParams(location.search).get('lang');
-    const want = isLocale(asked) ? asked : isLocale(saved) ? saved : detectLocale(navigator.languages ?? [navigator.language]);
-    if (want !== lang && !isLocale(asked)) { location.replace(`${want === 'en' ? '/' : `/${want}`}${location.hash}`); return; }
-    try { localStorage.setItem('dac:lang', lang); } catch { /* storage blocked */ }
+    // The English home page (/) follows a language picked earlier; opening a translated page
+    // (/es) or a ?lang= link is itself a choice and is remembered.
+    if (lang === 'en' && !isLocale(asked) && isLocale(saved) && saved !== 'en') { location.replace(`/${saved}${location.hash}`); return; }
+    if (lang !== 'en' || isLocale(asked)) { try { localStorage.setItem('dac:lang', lang); } catch { /* storage blocked */ } }
     if (/[#&]share=/.test(location.hash)) { location.replace(`/app${location.hash}`); return; }
     // Warm up the studio while the visitor reads, so "Open the studio" is near-instant.
     const warm = () => { void import('../Studio'); };

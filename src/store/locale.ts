@@ -1,7 +1,7 @@
 'use client';
 import { create } from 'zustand';
 import { useCallback } from 'react';
-import { detectLocale, isLocale, setContentLocale, translate, type Locale, type MessageKey, type Vars } from '../i18n';
+import { isLocale, setContentLocale, translate, type Locale, type MessageKey, type Vars } from '../i18n';
 
 const KEY = 'dac:lang';
 
@@ -11,7 +11,8 @@ function initial(): Locale {
     const saved = localStorage.getItem(KEY);
     if (isLocale(saved)) return saved;
   } catch { /* storage blocked */ }
-  return detectLocale(navigator.languages ?? [navigator.language]);
+  // English unless the visitor picked another language (switcher, /es page or ?lang= link).
+  return 'en';
 }
 
 interface LocaleState { locale: Locale; setLocale: (l: Locale) => void }

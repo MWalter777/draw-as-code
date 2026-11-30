@@ -22,12 +22,19 @@ test('Spanish landing page, and its links open the studio in Spanish', async ({ 
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });
 
-test('a Spanish browser is sent to the Spanish landing page', async ({ browser }) => {
+test('English by default, even in a Spanish browser; a picked language is kept', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'es-ES' });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page).toHaveURL(/\/es$/);
+  await expect(page).not.toHaveURL(/\/es/);
+  await expect(page.locator('h1')).toContainText('Watch the data flow');
+  await page.goto('/app');
+  await expect(page.getByTestId('export-btn')).toHaveAttribute('aria-label', 'Export', { timeout: 60_000 });
+  // Opening the Spanish page is a choice, and it is remembered.
+  await page.goto('/es');
   await expect(page.locator('h1')).toContainText('Mira fluir los datos');
+  await page.goto('/', { waitUntil: 'commit' }).catch(() => {}); // redirects to /es while loading
+  await expect(page).toHaveURL(/\/es$/);
   // The language links switch back for good.
   await page.getByTestId('lp-lang-en').first().click();
   await expect(page.locator('h1')).toContainText('Watch the data flow');

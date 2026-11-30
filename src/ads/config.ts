@@ -59,13 +59,22 @@ export function adsConfig(env: AdsEnv = ADS_ENV): AdsConfig | undefined {
       return serve && placement ? { provider: 'carbon', serve, placement } : undefined;
     }
     case 'adsense': {
-      const client = ok(env.adsenseClient, /^ca-pub-\d{10,20}$/);
+      const client = adsenseClient(env);
       const slot = ok(env.adsenseSlot, /^\d{5,20}$/);
       return client && slot ? { provider: 'adsense', client, slot } : undefined;
     }
     default:
       return undefined;
   }
+}
+
+/**
+ * The AdSense publisher ID on its own (no slot needed). Site verification (meta tag + ads.txt)
+ * must work before approval, and the ad slot only exists after approval.
+ */
+export function adsenseClient(env: AdsEnv = ADS_ENV): string | undefined {
+  if (env.provider?.trim().toLowerCase() !== 'adsense') return undefined;
+  return ok(env.adsenseClient, /^ca-pub-\d{10,20}$/);
 }
 
 /** Extra Content-Security-Policy sources each network needs (used by next.config.ts). */

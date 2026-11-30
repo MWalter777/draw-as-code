@@ -22,3 +22,16 @@ describe('ads config', () => {
     expect(adsConfig({ provider: 'adsense', adsenseClient: 'pub-123', adsenseSlot: '123456' })).toBeUndefined();
   });
 });
+
+describe('adsenseClient (site verification before approval)', () => {
+  it('needs only the publisher ID, not the slot', async () => {
+    const { adsenseClient } = await import('../src/ads/config');
+    expect(adsenseClient({ provider: 'adsense', adsenseClient: 'ca-pub-1234567890123456' })).toBe('ca-pub-1234567890123456');
+    expect(adsConfig({ provider: 'adsense', adsenseClient: 'ca-pub-1234567890123456' })).toBeUndefined();
+  });
+  it('ignores other networks and malformed IDs', async () => {
+    const { adsenseClient } = await import('../src/ads/config');
+    expect(adsenseClient({ provider: 'carbon', adsenseClient: 'ca-pub-1234567890123456' })).toBeUndefined();
+    expect(adsenseClient({ provider: 'adsense', adsenseClient: 'pub-123' })).toBeUndefined();
+  });
+});

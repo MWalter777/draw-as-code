@@ -11,6 +11,7 @@ import { LOCALES } from '../i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useSupport } from '../store/support';
 import { useAds } from '../store/ads';
+import { LogoMark } from './LogoMark';
 
 export function useImportFile() {
   const load = useStore((s) => s.load);
@@ -68,7 +69,7 @@ export function TopBar() {
       </button>
       <a href={locale === 'en' ? '/?lang=en' : `/${locale}?lang=${locale}`} className="flex items-center gap-2 rounded-lg pr-1" title={t('common.home')} aria-label={t('common.home')} data-testid="home-link">
         <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 shadow-sm shadow-indigo-500/30">
-          <svg width="16" height="16" viewBox="0 0 32 32"><circle cx="9" cy="16" r="4" fill="white" /><circle cx="23" cy="9" r="4" fill="white" /><circle cx="23" cy="23" r="4" fill="white" /><path d="M12 15l8-5M12 17l8 5" stroke="white" strokeWidth="2.4" /></svg>
+          <LogoMark size={23} />
         </div>
         <span className="dac-hide-phone text-[14px] font-bold tracking-tight">draw<span className="text-[var(--accent)]">-as-</span>code</span>
       </a>

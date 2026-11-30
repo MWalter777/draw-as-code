@@ -14,6 +14,7 @@ import { AdSlot } from '../AdSlot';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
 import { SITE_NAME, absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
+import { LogoMark } from '../LogoMark';
 
 const FEATURED = ['microservices', 'request-in-code', 'tls-handshake', 'saga', 'kubernetes', 'observer', 'oauth', 'order-state-machine'];
 const FEATURE_ICONS = [Play, MessageSquareText, ScanEye, Code2, Sparkles, Github, BookOpen, Download, Link2];
@@ -92,7 +93,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2">
       <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-md shadow-indigo-500/30">
-        <svg width="17" height="17" viewBox="0 0 32 32" aria-hidden><circle cx="9" cy="16" r="4" fill="white" /><circle cx="23" cy="9" r="4" fill="white" /><circle cx="23" cy="23" r="4" fill="white" /><path d="M12 15l8-5M12 17l8 5" stroke="white" strokeWidth="2.4" /></svg>
+        <LogoMark size={26} />
       </span>
       <span className="text-[16px] font-bold tracking-tight text-slate-900">draw<span className="text-indigo-500">-as-</span>code</span>
     </span>

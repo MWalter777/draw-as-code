@@ -68,7 +68,7 @@ flow "Compra" color=#6366f1 {
 
 export const LANDING: Record<Locale, LandingCopy> = {
   en: {
-    metaTitle: 'draw-as-code: animated architecture diagrams you can read like a story',
+    metaTitle: 'Animated architecture diagrams as code · draw-as-code',
     metaDesc: 'Draw a system on a canvas or as code, then press Play to watch requests move through it, step by step, with plain-language captions. {n} templates, AI and GitHub import, GIF/MP4 export. Free, in your browser.',
     ogDesc: 'Architecture diagrams that move: watch the data flow, step by step.',
     nav: { features: 'Features', how: 'How it works', templates: 'Templates', faq: 'FAQ', open: 'Open the studio', home: 'draw-as-code home', main: 'Main' },
@@ -127,7 +127,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
     heroDsl: HERO_EN,
   },
   es: {
-    metaTitle: 'draw-as-code: diagramas de arquitectura animados que se leen como una historia',
+    metaTitle: 'Diagramas de arquitectura animados como código · draw-as-code',
     metaDesc: 'Dibuja un sistema en un lienzo o como código y pulsa Reproducir para ver cómo viajan las peticiones, paso a paso, con subtítulos claros. {n} plantillas, importación con IA y desde GitHub, exportación a GIF/MP4. Gratis, en tu navegador.',
     ogDesc: 'Diagramas de arquitectura que se mueven: mira fluir los datos, paso a paso.',
     nav: { features: 'Funciones', how: 'Cómo funciona', templates: 'Plantillas', faq: 'Preguntas', open: 'Abrir el estudio', home: 'Inicio de draw-as-code', main: 'Principal' },

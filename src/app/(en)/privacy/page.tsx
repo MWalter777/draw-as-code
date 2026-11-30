@@ -1,4 +1,4 @@
-import { LegalPage, legalMetadata } from '../../components/landing/LegalPage';
+import { LegalPage, legalMetadata } from '../../../components/landing/LegalPage';
 
 export const metadata = legalMetadata('privacy', 'en');
 export const dynamic = 'force-static';

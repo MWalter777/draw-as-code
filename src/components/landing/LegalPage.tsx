@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { PRIVACY, TERMS, type LegalDoc } from '../../i18n/legal';
 import type { Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
+import { localePath, localizedAlternates, ogBase } from '../../seo/site';
 import { LangLinks, LegalFooterLinks, localePrefix, studioHref } from './LandingPage';
 
 type Kind = 'terms' | 'privacy';
@@ -11,7 +12,13 @@ const DOCS: Record<Kind, Record<Locale, LegalDoc>> = { terms: TERMS, privacy: PR
 
 export function legalMetadata(kind: Kind, locale: Locale): Metadata {
   const d = DOCS[kind][locale];
-  return { title: `${d.title} · draw-as-code`, description: d.intro };
+  const path = `/${kind}`;
+  return {
+    title: d.title,
+    description: d.intro,
+    alternates: localizedAlternates(locale, path),
+    openGraph: { ...ogBase(locale, localePath(locale, path)), title: d.title, description: d.intro },
+  };
 }
 
 export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {

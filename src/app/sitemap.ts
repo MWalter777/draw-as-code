@@ -1,0 +1,25 @@
+import type { MetadataRoute } from 'next';
+import { TEMPLATES } from '../library/templates';
+import { LOCALES } from '../i18n';
+import { absoluteUrl, localePath } from '../seo/site';
+import { templatePath } from '../seo/templates';
+
+/**
+ * Every indexable page, with absolute canonical URLs. The studio (/app) is left out on purpose
+ * (noindex). No lastModified: there is no reliable per-page change date, and a build timestamp
+ * on every URL would be misleading.
+ */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const localized = (path: string): MetadataRoute.Sitemap =>
+    LOCALES.map((l) => ({
+      url: absoluteUrl(localePath(l.id, path)),
+      alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x.id, absoluteUrl(localePath(x.id, path))])) },
+    }));
+  return [
+    ...localized('/'),
+    { url: absoluteUrl('/templates') },
+    ...TEMPLATES.map((t) => ({ url: absoluteUrl(templatePath(t.id)) })),
+    ...localized('/privacy'),
+    ...localized('/terms'),
+  ];
+}

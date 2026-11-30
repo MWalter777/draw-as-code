@@ -12,6 +12,7 @@ import { LiveDiagram, ShareRedirect } from './LiveDiagram';
 import { SupportFooterLink } from '../SupportDialog';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
+import { SITE_NAME, absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
 
 const FEATURED = ['microservices', 'request-in-code', 'tls-handshake', 'saga', 'kubernetes', 'observer', 'oauth', 'order-state-machine'];
 const FEATURE_ICONS = [Play, MessageSquareText, ScanEye, Code2, Sparkles, Github, BookOpen, Download, Link2];
@@ -33,10 +34,36 @@ export const studioHref = (l: Locale, query = '') => {
 export function landingMetadata(l: Locale): Metadata {
   const c = LANDING[l];
   return {
-    title: c.metaTitle,
+    title: { absolute: c.metaTitle },
     description: fill(c.metaDesc),
-    openGraph: { title: 'draw-as-code', description: c.ogDesc, type: 'website', locale: l === 'es' ? 'es_ES' : 'en_US' },
-    alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x.id, localePrefix(x.id) || '/'])) },
+    openGraph: { ...ogBase(l, localePath(l)), title: c.metaTitle, description: c.ogDesc },
+    twitter: { card: 'summary_large_image', title: c.metaTitle, description: c.ogDesc },
+    alternates: localizedAlternates(l, '/'),
+  };
+}
+
+/** Structured data for the home page: the site itself and the free web app it offers. */
+function landingJsonLd(l: Locale) {
+  const c = LANDING[l];
+  const home = absoluteUrl(localePath(l));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${absoluteUrl('/')}#website`, name: SITE_NAME, url: absoluteUrl('/'), inLanguage: LOCALES.map((x) => x.id) },
+      {
+        '@type': 'WebApplication',
+        '@id': `${absoluteUrl('/')}#app`,
+        name: SITE_NAME,
+        url: home,
+        description: fill(c.metaDesc),
+        applicationCategory: 'DesignApplication',
+        operatingSystem: 'Any (runs in a web browser)',
+        browserRequirements: 'Requires JavaScript',
+        inLanguage: l,
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+    ],
   };
 }
 
@@ -60,7 +87,7 @@ async function thumbnails(l: Locale) {
   );
 }
 
-function Logo() {
+export function Logo() {
   return (
     <span className="flex items-center gap-2">
       <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-md shadow-indigo-500/30">
@@ -103,6 +130,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={locale}>
       <ShareRedirect lang={locale} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(landingJsonLd(locale)) }} />
 
       {/* Nav */}
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
@@ -241,7 +269,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
                 <h2 className="lp-h2">{fill(c.templates.h2)}</h2>
                 <p className="lp-lead !mx-0 text-left">{c.templates.lead}</p>
               </div>
-              <Link href={studioHref(locale)} className="lp-btn lp-btn-ghost shrink-0">{c.templates.all} <ArrowRight size={16} /></Link>
+              <Link href={locale === 'en' ? '/templates' : studioHref(locale)} className="lp-btn lp-btn-ghost shrink-0" data-testid="lp-all-templates">{c.templates.all} <ArrowRight size={16} /></Link>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               {TEMPLATE_CATEGORIES.map((cat) => (
@@ -300,7 +328,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
           <Logo />
           <div className="flex flex-wrap justify-center gap-5">
             <a href="#features" className="hover:text-slate-800">{c.nav.features}</a>
-            <a href="#templates" className="hover:text-slate-800">{c.nav.templates}</a>
+            {locale === 'en' ? <Link href="/templates" className="hover:text-slate-800">{c.nav.templates}</Link> : <a href="#templates" className="hover:text-slate-800">{c.nav.templates}</a>}
             <a href="#faq" className="hover:text-slate-800">{c.nav.faq}</a>
             <Link href={studioHref(locale)} className="hover:text-slate-800">{c.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />

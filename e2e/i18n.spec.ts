@@ -17,8 +17,9 @@ test('Spanish landing page, and its links open the studio in Spanish', async ({ 
   await expect(page.locator('h1')).toContainText('Dibuja tu sistema');
   await expect(page.getByTestId('lp-template-saga')).toContainText('Saga');
   await page.getByTestId('lp-hero-cta').click();
-  await expect(page).toHaveURL(/\/app/);
-  await expect(page.getByTestId('export-btn')).toHaveAttribute('aria-label', 'Exportar');
+  // A full page load: /es and /app have different root layouts (one per <html lang>).
+  await expect(page).toHaveURL(/\/app/, { timeout: 60_000 });
+  await expect(page.getByTestId('export-btn')).toHaveAttribute('aria-label', 'Exportar', { timeout: 30_000 });
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });
 

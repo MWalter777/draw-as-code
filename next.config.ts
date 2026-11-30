@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // The project's default vercel.app alias serves the same pages as drawascode.com; send it to the
+  // real domain so search engines see one site. (Preview deployments use other hostnames.)
+  async redirects() {
+    return [{ source: '/:path*', has: [{ type: 'host', value: 'draw-as-code.vercel.app' }], destination: 'https://drawascode.com/:path*', permanent: true }];
+  },
 };
 
 export default nextConfig;

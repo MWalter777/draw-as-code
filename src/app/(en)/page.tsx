@@ -1,4 +1,4 @@
-import { LandingPage, landingMetadata } from '../components/landing/LandingPage';
+import { LandingPage, landingMetadata } from '../../components/landing/LandingPage';
 
 export const metadata = landingMetadata('en');
 export const dynamic = 'force-static';

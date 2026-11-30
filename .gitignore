@@ -1,12 +1,42 @@
+# Dependencies
 node_modules
+
+# Next.js build output (.next, .next-e2e and any other NEXT_DIST_DIR)
 .next
-.next-e2e
-next-env.d.ts
+.next-*/
 out
 dist
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
 test-results
 playwright-report
-*.local
-*.tsbuildinfo
 e2e-shots
-.env*.local
+coverage
+
+# Environment and secrets (.env.example stays tracked)
+.env
+.env*
+!.env.example
+*.local
+
+# Deployment
+.vercel
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.idea
+.vscode
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI agent tooling and installed skills (local to each developer)
+.agents
+.claude
+skills-lock.json

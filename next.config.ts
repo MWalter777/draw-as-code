@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   poweredByHeader: false,
+  // A 404 page for addresses outside both root layouts (app/global-not-found.tsx).
+  experimental: { globalNotFound: true },
   // Lets the e2e server run alongside your own `npm run dev` without sharing .next/.
   distDir: process.env.NEXT_DIST_DIR || '.next',
   async headers() {

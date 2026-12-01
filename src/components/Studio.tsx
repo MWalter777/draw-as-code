@@ -32,6 +32,7 @@ const RepoDialog = dynamic(() => import('./RepoDialog').then((m) => m.RepoDialog
 import { Toasts } from './Toasts';
 import { SupportDialog, SupportNudge } from './SupportDialog';
 import { FeedbackDialog } from './FeedbackDialog';
+import { Boundary } from './errors/Boundary';
 import { Tour } from './Tour';
 import { usePlayback } from '../store/playback';
 import { useNarrow } from './useNarrow';
@@ -186,7 +187,7 @@ function StudioInner() {
         if (f) importFile(f);
       }}
     >
-      <TopBar />
+      <Boundary name="top bar"><TopBar /></Boundary>
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* On narrow screens the side panels are drawers over the canvas. */}
         {narrow && (leftOpen || rightOpen || codeOpen) && (
@@ -194,17 +195,17 @@ function StudioInner() {
         )}
         {(!narrow || leftOpen) && (
           <aside className={narrow ? 'dac-drawer dac-drawer-left' : 'w-[248px] shrink-0 border-r border-[var(--border)] bg-[var(--panel)]'} data-testid="library-panel">
-            <Library />
+            <Boundary name="library"><Library /></Boundary>
           </aside>
         )}
         <main className="relative min-w-0 flex-1">
-          <Canvas />
+          <Boundary name="canvas"><Canvas /></Boundary>
           {narrow && !rightOpen && <SelectionChip />}
-          <PlaybackBar />
+          <Boundary name="playback bar" fallback={null}><PlaybackBar /></Boundary>
         </main>
         {codeOpen && (
           <section className={narrow ? 'dac-drawer dac-drawer-code' : 'w-[380px] shrink-0 border-l border-[var(--border)] bg-[var(--panel)] max-[1180px]:w-[320px]'}>
-            <CodePanel />
+            <Boundary name="code panel"><CodePanel /></Boundary>
           </section>
         )}
         {(!narrow || rightOpen) && (
@@ -222,7 +223,7 @@ function StudioInner() {
             ))}
             {narrow && <button className="dac-icon-btn" onClick={() => set({ rightOpen: false })} aria-label={tt('studio.closeDetails')} data-testid="close-details"><X size={16} /></button>}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">{rightTab === 'inspect' ? <Inspector /> : <FlowPanel />}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto"><Boundary key={rightTab} name={rightTab === 'inspect' ? 'inspector' : 'flow panel'}>{rightTab === 'inspect' ? <Inspector /> : <FlowPanel />}</Boundary></div>
         </aside>
         )}
       </div>
@@ -235,15 +236,15 @@ function StudioInner() {
           </div>
         </div>
       )}
-      {exportOpen && <ExportDialog />}
-      {paletteOpen && <CommandPalette />}
-      {aiOpen && <AiDialog />}
-      {repoOpen && <RepoDialog />}
-      <Tour />
+      {exportOpen && <Boundary name="export dialog" variant="modal" onClose={() => set({ exportOpen: false })}><ExportDialog /></Boundary>}
+      {paletteOpen && <Boundary name="command palette" variant="modal" onClose={() => set({ paletteOpen: false })}><CommandPalette /></Boundary>}
+      {aiOpen && <Boundary name="AI dialog" variant="modal" onClose={() => set({ aiOpen: false })}><AiDialog /></Boundary>}
+      {repoOpen && <Boundary name="GitHub dialog" variant="modal" onClose={() => set({ repoOpen: false })}><RepoDialog /></Boundary>}
+      <Boundary name="tour" fallback={null}><Tour /></Boundary>
       <Toasts />
       <SupportNudge />
-      <SupportDialog />
-      <FeedbackDialog />
+      <Boundary name="support dialog" fallback={null}><SupportDialog /></Boundary>
+      <Boundary name="feedback dialog" fallback={null}><FeedbackDialog /></Boundary>
     </div>
   );
 }

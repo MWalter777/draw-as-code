@@ -369,6 +369,8 @@ export const es: Record<MessageKey, string> = {
   'fb.err.rate-limited': 'Gracias, hemos recibido varios mensajes tuyos. Inténtalo más tarde.',
   'fb.err.not-configured': 'Las opiniones aún no están configuradas. Inténtalo más tarde.',
   'fb.err.generic': 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.',
+  'err.panel': 'Esta parte del estudio tuvo un error. Tu diagrama está a salvo.',
+  'err.retry': 'Reintentar',
   'fb.shot': 'Hacer captura',
   'fb.shotHint': 'Tú eliges qué compartir',
   'fb.shotAlt': 'Captura adjunta a tu mensaje',

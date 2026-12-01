@@ -384,6 +384,8 @@ export const en = {
   'fb.err.rate-limited': 'Thanks, we got several messages from you. Please try again later.',
   'fb.err.not-configured': 'Feedback is not set up yet. Please try again later.',
   'fb.err.generic': 'Could not send. Check your connection and try again.',
+  'err.panel': 'This part of the studio hit an error. Your diagram is safe.',
+  'err.retry': 'Try again',
   'fb.shot': 'Take screenshot',
   'fb.shotHint': 'You choose what to share',
   'fb.shotAlt': 'Screenshot attached to your message',

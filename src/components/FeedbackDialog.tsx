@@ -8,10 +8,14 @@ import { useLocale } from '../store/locale';
 import { FEEDBACK_KINDS, FEEDBACK_LIMITS, validateFeedback, type FeedbackKind } from '../feedback/validate';
 import { canCaptureScreen, captureScreen } from '../feedback/capture';
 
-export const useFeedback = create<{ open: boolean; openDialog: () => void; close: () => void }>((set) => ({
+type Prefill = { kind: FeedbackKind; message: string };
+
+export const useFeedback = create<{ open: boolean; prefill: Prefill | null; openDialog: (prefill?: Prefill) => void; close: () => void }>((set) => ({
   open: false,
-  openDialog: () => set({ open: true }),
-  close: () => set({ open: false }),
+  prefill: null,
+  // Only a real prefill object counts (an onClick handler passes a click event).
+  openDialog: (prefill) => set({ open: true, prefill: prefill && typeof prefill.message === 'string' ? prefill : null }),
+  close: () => set({ open: false, prefill: null }),
 }));
 
 function useTr(locale?: Locale) {
@@ -43,6 +47,8 @@ export function FeedbackDialog({ locale }: { locale?: Locale }) {
     if (!open) return;
     openedAt.current = Date.now();
     setStatus({ s: 'idle' });
+    const prefill = useFeedback.getState().prefill;
+    if (prefill) { setKind(prefill.kind); setMessage(prefill.message); }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -166,7 +172,7 @@ export function FeedbackFooterLink({ locale }: { locale: Locale }) {
   const openDialog = useFeedback((s) => s.openDialog);
   return (
     <>
-      <button type="button" onClick={openDialog} className="inline-flex items-center gap-1 hover:text-slate-800" data-testid="lp-feedback">
+      <button type="button" onClick={() => openDialog()} className="inline-flex items-center gap-1 hover:text-slate-800" data-testid="lp-feedback">
         <MessageSquarePlus size={13} /> {translate(locale, 'fb.button')}
       </button>
       <FeedbackDialog locale={locale} />

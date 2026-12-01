@@ -1,4 +1,5 @@
 'use client';
+import { Boundary } from '../errors/Boundary';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Diagram, Rect } from '../../model/types';
@@ -12,7 +13,19 @@ import { isLocale, translate, type Locale } from '../../i18n';
  * Animated preview for the landing page: the static diagram is rendered on the server,
  * this component only draws packets, pulses and comment bubbles on top, plus the caption.
  */
-export function LiveDiagram({ diagram, base, frame, locale = 'en' }: { diagram: Diagram; base: string; frame: Rect; locale?: Locale }) {
+type LiveProps = { diagram: Diagram; base: string; frame: Rect; locale?: Locale };
+
+/** The animated hero diagram. If the animation ever fails, the still picture stays. */
+export function LiveDiagram(props: LiveProps) {
+  const still = (
+    <div className="lp-live" data-testid="live-diagram-still">
+      <div className="relative [&>svg]:h-full [&>svg]:w-full" style={{ aspectRatio: `${props.frame.w} / ${props.frame.h}` }} dangerouslySetInnerHTML={{ __html: props.base }} />
+    </div>
+  );
+  return <Boundary name="landing animation" fallback={still}><AnimatedDiagram {...props} /></Boundary>;
+}
+
+function AnimatedDiagram({ diagram, base, frame, locale = 'en' }: LiveProps) {
   const flow = diagram.flows[0];
   const tl = useMemo(() => (flow ? buildTimeline(diagram, flow) : undefined), [diagram, flow]);
   const overlay = useRef<SVGGElement>(null);

@@ -23,6 +23,15 @@ describe('feedback validation', () => {
     expect(validateFeedback([1])).toEqual({ ok: false, error: 'invalid' });
   });
 
+  it('accepts a small screenshot and rejects anything else', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    const v = validateFeedback({ ...good, image: png });
+    expect(v.ok && v.value.image).toBe(png);
+    expect(validateFeedback({ ...good, image: 'data:text/html;base64,PGI+' })).toEqual({ ok: false, error: 'image' });
+    expect(validateFeedback({ ...good, image: 'javascript:alert(1)' })).toEqual({ ok: false, error: 'image' });
+    expect(validateFeedback({ ...good, image: 'data:image/png;base64,' + 'A'.repeat(1_400_001) })).toEqual({ ok: false, error: 'image' });
+  });
+
   it('unknown kinds become "other"', () => {
     const v = validateFeedback({ ...good, kind: 'spam' });
     expect(v.ok && v.value.kind).toBe('other');
@@ -73,13 +82,24 @@ describe('feedback email', () => {
     const v = validateFeedback({ ...good, email: 'me@example.com' });
     if (!v.ok) throw new Error('invalid');
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
-    await sendFeedback(v.value, { RESEND_API_KEY: 're_test', FEEDBACK_TO: 'owner@example.com' } as NodeJS.ProcessEnv, fetchMock as unknown as typeof fetch);
+    await sendFeedback(v.value, { RESEND_API_KEY: 're_test', FEEDBACK_TO: 'owner@example.com' } as unknown as NodeJS.ProcessEnv, fetchMock as unknown as typeof fetch);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://api.resend.com/emails');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer re_test');
     const body = JSON.parse(init.body as string);
     expect(body.to).toEqual(['owner@example.com']);
     expect(body.reply_to).toBe('me@example.com');
+    expect(body.attachments).toBeUndefined();
+  });
+
+  it('attaches the screenshot', async () => {
+    const v = validateFeedback({ ...good, image: 'data:image/jpeg;base64,/9j/4AAQ' });
+    if (!v.ok) throw new Error('invalid');
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    await sendFeedback(v.value, { RESEND_API_KEY: 'k', FEEDBACK_TO: 'o@example.com' } as unknown as NodeJS.ProcessEnv, fetchMock as unknown as typeof fetch);
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.attachments).toEqual([{ filename: 'screenshot.jpg', content: '/9j/4AAQ' }]);
+    expect(body.text).toContain('Screenshot: attached');
   });
 });
 

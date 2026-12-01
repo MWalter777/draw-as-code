@@ -134,3 +134,31 @@ export function SupportFooterLink({ locale }: { locale: Locale }) {
     </>
   );
 }
+
+/**
+ * A visible "Support" button for the landing page (sticky nav and the support band).
+ * It only opens the dialog; the page renders <SupportDialog> once, via SupportFooterLink.
+ */
+export function SupportButton({ locale, variant }: { locale: Locale; variant: 'nav' | 'band' }) {
+  const openDialog = useSupport((s) => s.openDialog);
+  const onClick = () => { track('support_open', { from: `landing_${variant}` }); openDialog(); };
+  if (variant === 'nav') {
+    return (
+      <button type="button" onClick={onClick} className="lp-btn lp-btn-support" aria-label={translate(locale, 'support.button')} data-testid="lp-support-nav">
+        <Heart size={15} fill="currentColor" /> <span className="hidden sm:inline">{translate(locale, 'support.short')}</span>
+      </button>
+    );
+  }
+  return (
+    <div className="lp-support-band mx-auto flex max-w-5xl flex-col items-center gap-4 text-center sm:flex-row sm:text-left" data-testid="lp-support-band">
+      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-500/10 text-rose-500"><Heart size={22} fill="currentColor" /></div>
+      <div className="flex-1">
+        <h2 className="text-[18px] font-semibold text-slate-900">{translate(locale, 'support.bandTitle')}</h2>
+        <p className="mt-1 text-[14.5px] text-slate-600">{translate(locale, 'support.bandBody')}</p>
+      </div>
+      <button type="button" onClick={onClick} className="lp-btn lp-btn-support lp-btn-lg" data-testid="lp-support-band-btn">
+        <Coffee size={17} /> {translate(locale, 'support.cta')}
+      </button>
+    </div>
+  );
+}

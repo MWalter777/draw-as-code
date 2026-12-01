@@ -42,3 +42,14 @@ test('landing footer opens the feedback form', async ({ page }) => {
   await page.getByTestId('fb-message').fill('Love it');
   await page.screenshot({ path: 'e2e-shots/feedback-landing.png' });
 });
+
+test('landing shows Support in the sticky nav and in a band', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('lp-support-nav').click();
+  await expect(page.getByTestId('support-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('lp-support-band').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'e2e-shots/landing-support-band.png' });
+  await page.getByTestId('lp-support-band-btn').click();
+  await expect(page.getByTestId('support-dialog')).toBeVisible();
+});

@@ -9,7 +9,7 @@ import { TEMPLATES, TEMPLATE_CATEGORIES } from '../../library/templates';
 import { SHAPES } from '../../library/shapes';
 import { contentBounds, renderToSvg, BUBBLE_ROOM } from '../../render/svg';
 import { LiveDiagram, ShareRedirect } from './LiveDiagram';
-import { SupportFooterLink } from '../SupportDialog';
+import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
 import { AdSlot } from '../AdSlot';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
@@ -146,6 +146,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
             <a href="#faq" className="hover:text-slate-900">{c.nav.faq}</a>
           </div>
           <span className="ml-auto"><LangLinks locale={locale} /></span>
+          <SupportButton locale={locale} variant="nav" />
           <Link href={studioHref(locale)} className="lp-btn lp-btn-primary" data-testid="lp-nav-cta"><span className="hidden sm:inline">{c.nav.open}</span><span className="sm:hidden">{c.footer.studio}</span> <ArrowRight size={16} /></Link>
         </nav>
       </header>
@@ -311,6 +312,11 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
               </details>
             ))}
           </div>
+        </section>
+
+        {/* Support */}
+        <section className="px-4 pb-10 sm:px-6">
+          <SupportButton locale={locale} variant="band" />
         </section>
 
         {/* CTA */}

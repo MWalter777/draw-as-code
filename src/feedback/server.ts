@@ -67,6 +67,7 @@ export function feedbackEmail(f: FeedbackInput, now = new Date()) {
     ['From', f.email ?? '(no email given)'],
     ['Sent from', `${f.source === 'app' ? 'Mobile app' : 'Website'}${f.page ? ` · ${f.page}` : ''}`],
     ['Language', f.locale],
+    ['Screenshot', f.image ? 'attached' : undefined],
     ['Time', now.toISOString()],
   ];
   const text = `${f.message}\n\n---\n${meta.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')}\n`;
@@ -74,6 +75,12 @@ export function feedbackEmail(f: FeedbackInput, now = new Date()) {
     + `<p style="white-space:pre-wrap">${esc(f.message)}</p><hr style="border:0;border-top:1px solid #e2e8f0">`
     + `<table style="font-size:12.5px;color:#475569">${meta.filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding-right:12px">${k}</td><td>${esc(v!)}</td></tr>`).join('')}</table></div>`;
   return { subject, text, html };
+}
+
+/** Turns a data URL into a Resend attachment (base64 content plus a file name). */
+export function imageAttachment(dataUrl: string) {
+  const [, type, content] = /^data:image\/(png|jpeg|webp);base64,(.*)$/.exec(dataUrl)!;
+  return { filename: `screenshot.${type === 'jpeg' ? 'jpg' : type}`, content };
 }
 
 export async function sendFeedback(f: FeedbackInput, env: NodeJS.ProcessEnv = process.env, fetchImpl: typeof fetch = fetch): Promise<void> {
@@ -88,6 +95,7 @@ export async function sendFeedback(f: FeedbackInput, env: NodeJS.ProcessEnv = pr
       text,
       html,
       ...(f.email ? { reply_to: f.email } : {}),
+      ...(f.image ? { attachments: [imageAttachment(f.image)] } : {}),
     }),
     signal: AbortSignal.timeout(10_000),
   });

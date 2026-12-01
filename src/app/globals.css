@@ -267,6 +267,9 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .lp-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -10px rgba(99,102,241,.9); }
 .lp-btn-ghost { color: #1e293b; background: #fff; border: 1px solid #e2e8f0; }
 .lp-btn-ghost:hover { border-color: #c7d2fe; background: #f8faff; }
+.lp-btn-support { color: #e11d48; background: #fff1f2; border: 1px solid #fecdd3; }
+.lp-btn-support:hover { transform: translateY(-1px); background: #ffe4e6; border-color: #fda4af; }
+.lp-support-band { padding: 22px 26px; border-radius: 20px; background: linear-gradient(135deg, #fff1f2, #fdf2f8 55%, #f5f3ff); border: 1px solid #fce7f3; }
 .lp-btn-white { color: #4338ca; background: #fff; box-shadow: 0 10px 30px -10px rgba(0,0,0,.35); }
 .lp-btn-white:hover { transform: translateY(-1px); }
 .lp-btn-outline-white { color: #fff; border: 1px solid rgba(255,255,255,.45); }
@@ -337,6 +340,8 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 
 /* support the project */
 .dac-support-btn { color: #e11d48; }
+.dac-support-pill { color: #e11d48; border-color: color-mix(in srgb, #f43f5e 35%, var(--border)); background: color-mix(in srgb, #f43f5e 7%, var(--panel)); }
+.dac-support-pill:hover:not(:disabled) { color: #be123c; background: color-mix(in srgb, #f43f5e 14%, var(--panel)); }
 .dac-support-btn:hover:not(:disabled) { color: #be123c; background: color-mix(in srgb, #f43f5e 12%, transparent); }
 .dac-support-link {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; text-align: left;

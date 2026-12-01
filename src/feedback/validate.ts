@@ -20,13 +20,22 @@ export interface FeedbackInput {
   website?: string;
   /** Milliseconds the form was open before sending; very fast submissions are bots. */
   elapsed?: number;
+  /** Optional screenshot, as a PNG/JPEG/WebP data URL (already shrunk by the client). */
+  image?: string;
 }
 
-export const FEEDBACK_LIMITS = { minMessage: 5, maxMessage: 2000, maxEmail: 200, maxPage: 200 } as const;
+export const FEEDBACK_LIMITS = { minMessage: 5, maxMessage: 2000, maxEmail: 200, maxPage: 200, maxImageChars: 1_400_000 } as const;
 /** Anything sent faster than this after opening the form is treated as a bot. */
 export const MIN_FILL_MS = 2500;
 
-export type FeedbackError = 'message-short' | 'message-long' | 'email' | 'invalid';
+export type FeedbackError = 'message-short' | 'message-long' | 'email' | 'image' | 'invalid';
+
+const IMAGE_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/** True for an acceptable screenshot: a base64 PNG/JPEG/WebP data URL of about 1 MB at most. */
+export function isImageDataUrl(s: string): boolean {
+  return s.length <= FEEDBACK_LIMITS.maxImageChars && IMAGE_RE.test(s);
+}
 
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 
@@ -48,6 +57,8 @@ export function validateFeedback(raw: unknown): { ok: true; value: FeedbackInput
   if (message.length > FEEDBACK_LIMITS.maxMessage) return { ok: false, error: 'message-long' };
   const email = str(r.email).trim();
   if (email && !isEmail(email)) return { ok: false, error: 'email' };
+  const image = str(r.image);
+  if (image && !isImageDataUrl(image)) return { ok: false, error: 'image' };
   const oneLine = (s: string, max: number) => s.replace(/[\r\n\t]+/g, ' ').trim().slice(0, max) || undefined;
   return {
     ok: true,
@@ -60,6 +71,7 @@ export function validateFeedback(raw: unknown): { ok: true; value: FeedbackInput
       source,
       website: str(r.website) || undefined,
       elapsed: typeof r.elapsed === 'number' && Number.isFinite(r.elapsed) ? r.elapsed : undefined,
+      image: image || undefined,
     },
   };
 }

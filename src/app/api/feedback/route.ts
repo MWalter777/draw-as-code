@@ -5,7 +5,8 @@ import { SITE_URL } from '@/seo/site';
 export const runtime = 'nodejs';
 
 const limiter = new FeedbackLimiter();
-const MAX_BYTES = 10_000;
+/** Room for a ~1 MB screenshot; Vercel's own limit is 4.5 MB. */
+const MAX_BYTES = 1_500_000;
 
 /** Browsers send an Origin header; only our own site may post. The mobile app sends none. */
 function originAllowed(req: Request): boolean {

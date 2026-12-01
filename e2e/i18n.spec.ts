@@ -47,15 +47,14 @@ test('English by default, even in a Spanish browser; a picked language is kept',
 test('the studio switches language live and keeps it', async ({ page }) => {
   await page.goto('/app');
   await expect(page.getByTestId('playbar')).toBeVisible();
-  await page.getByTestId('lang-select').click();
-  await page.locator('[data-testid="lang-select-opt"][data-value="es"]').click();
-  await expect(page.getByTestId('lang-select')).toContainText('ES');
-  await expect(page.getByTestId('share-btn')).toHaveAttribute('aria-label', 'Compartir');
+  await page.getByTestId('more-btn').click();
+  await page.getByTestId('more-lang-es').click();
+  await expect(page.getByTestId('new-btn')).toHaveAttribute('aria-label', 'Nuevo');
   await expect(page.getByRole('button', { name: 'Plantillas' })).toBeVisible();
   // Node subtitles on the canvas follow the language too.
   await expect(page.locator('.react-flow__node').filter({ hasText: 'Microservicio' }).first()).toBeVisible();
   await page.reload();
-  await expect(page.getByTestId('share-btn')).toHaveAttribute('aria-label', 'Compartir');
+  await expect(page.getByTestId('new-btn')).toHaveAttribute('aria-label', 'Nuevo');
   await expect(page.getByTestId('studio-legal')).toContainText('Términos de uso');
   // The logo goes back to the landing page in the same language.
   await page.getByTestId('home-link').click();

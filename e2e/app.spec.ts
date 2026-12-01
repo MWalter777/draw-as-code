@@ -9,6 +9,12 @@ async function fresh(page: Page) {
   await expect(page.getByTestId('node-gw')).toBeVisible({ timeout: 30_000 });
 }
 
+/** Opens the top bar's ⋮ menu and clicks an item in it. */
+async function menu(page: Page, id: string) {
+  await page.getByTestId('more-btn').click();
+  await page.getByTestId(id).click();
+}
+
 const codeText = (page: Page) => page.locator('.cm-content').innerText();
 
 /** Decode an image/video file in the page and return the number of distinct colours in a sampled frame. */
@@ -160,7 +166,7 @@ test('imports Mermaid and toggles dark mode', async ({ page }) => {
   });
   await expect(page.getByTestId('doc-title')).toHaveText('shop');
   await expect(page.locator('.react-flow__node-tech')).toHaveCount(5);
-  await page.getByTestId('theme-toggle').click();
+  await menu(page, 'theme-toggle');
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.screenshot({ path: 'e2e-shots/05-mermaid-dark.png' });
 });
@@ -204,7 +210,7 @@ test('first visit shows an optional tour invite that can be dismissed for good',
 
 test('guided tour builds a minimal animated diagram end to end', async ({ page }) => {
   await fresh(page);
-  await page.getByTestId('tour-btn').click();
+  await menu(page, 'tour-btn');
   const title = page.getByTestId('tour-title');
   await expect(title).toHaveText('Build your first animated diagram');
   await page.getByTestId('tour-primary').click();
@@ -243,7 +249,7 @@ test('guided tour builds a minimal animated diagram end to end', async ({ page }
 
 test('tour spotlight mid-way', async ({ page }) => {
   await fresh(page);
-  await page.getByTestId('tour-btn').click();
+  await menu(page, 'tour-btn');
   await page.getByTestId('tour-primary').click();
   for (let i = 0; i < 3; i++) { await page.getByTestId('tour-auto').click(); await page.waitForTimeout(1000); }
   await expect(page.getByTestId('tour-title')).toContainText('Connect client');
@@ -347,7 +353,7 @@ flow "f" {
   u -> web
 }`, source: 'heuristic', files: ['docker-compose.yml'], branch: 'main', rounds: 0, warnings: [] } });
   });
-  await page.getByTestId('repo-btn').click();
+  await menu(page, 'repo-btn');
   await expect(page.getByTestId('repo-dialog')).toBeVisible();
   await page.getByTestId('repo-url').fill('https://github.com/acme/shop');
   await page.getByTestId('repo-run').click();
@@ -386,7 +392,7 @@ test('share link opens the same diagram in a fresh browser', async ({ page, cont
   await page.getByTestId('template-oauth').click();
   await expect(page.getByTestId('doc-title')).not.toHaveText('Microservices platform');
   const title = await page.getByTestId('doc-title').innerText();
-  await page.getByTestId('share-btn').click();
+  await menu(page, 'share-btn');
   const url = await page.evaluate(() => navigator.clipboard.readText());
   expect(url).toMatch(/#share=[A-Za-z0-9_-]+$/);
 
@@ -473,9 +479,24 @@ test('feedback dialog sends a message', async ({ page }) => {
   await expect(page.getByTestId('fb-error')).toBeVisible(); // empty message
   await page.getByTestId('fb-message').fill('The export button is hard to find on mobile');
   await page.getByTestId('fb-email').fill('me@example.com');
+  // A tiny red PNG stands in for a screenshot.
+  await page.getByTestId('fb-image-input').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4o2GDFTEMLQkAaplQARifz48AAAAASUVORK5CYII=', 'base64') });
+  await expect(page.getByTestId('fb-preview')).toBeVisible();
+  await page.screenshot({ path: 'e2e-shots/feedback-image.png' });
   await page.waitForTimeout(2600); // the form rejects instant (bot-like) submissions
   await page.getByTestId('fb-send').click();
   await expect(page.getByTestId('feedback-sent')).toBeVisible();
   expect(sent).toMatchObject({ kind: 'bug', email: 'me@example.com', source: 'web', page: '/app' });
+  expect(String(sent?.image)).toMatch(/^data:image\/jpeg;base64,/);
   await page.screenshot({ path: 'e2e-shots/feedback-sent.png' });
+});
+
+test('the top bar keeps only the essentials; the rest is in the ⋮ menu', async ({ page }) => {
+  await fresh(page);
+  for (const id of ['new-btn', 'toggle-code', 'ai-btn', 'export-btn', 'feedback-btn', 'support-btn', 'more-btn']) await expect(page.getByTestId(id)).toBeVisible();
+  for (const id of ['tour-btn', 'repo-btn', 'share-btn', 'import-btn', 'theme-toggle']) await expect(page.getByTestId(id)).toHaveCount(0);
+  await page.getByTestId('more-btn').click();
+  for (const id of ['tour-btn', 'repo-btn', 'share-btn', 'import-btn', 'theme-toggle', 'more-lang-es']) await expect(page.getByTestId(id)).toBeVisible();
+  await expect(page.getByTestId('more-support')).toBeHidden(); // already in the bar on wide screens
+  await page.screenshot({ path: 'e2e-shots/topbar-menu.png' });
 });

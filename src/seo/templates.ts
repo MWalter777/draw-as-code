@@ -40,6 +40,18 @@ export const TEMPLATE_SEO_TITLES: Record<string, string> = {
   'request-in-code': 'How an HTTP request flows through code: diagram',
   'classes-objects': 'Classes vs objects vs enums diagram',
   'order-state-machine': 'Order state machine diagram',
+  'bubble-sort': 'Bubble sort algorithm, animated step by step',
+  'insertion-sort': 'Insertion sort algorithm, animated step by step',
+  quicksort: 'Quicksort algorithm diagram: partition and recursion',
+  'merge-sort': 'Merge sort algorithm diagram: split and merge',
+  'binary-search': 'Binary search algorithm flowchart',
+  'binary-search-tree': 'Binary search tree: search, insert and minimum',
+  'tree-traversal': 'Tree traversal: pre-order, in-order and post-order',
+  bfs: 'Breadth-first search (BFS) graph traversal, animated',
+  dfs: 'Depth-first search (DFS) graph traversal, animated',
+  dijkstra: "Dijkstra's shortest path algorithm, step by step",
+  'fibonacci-memo': 'Recursion and memoization: Fibonacci call tree',
+  'two-sum': 'Two Sum with a hash map: algorithm walkthrough',
 };
 
 export const templateSeoTitle = (t: Pick<Template, 'id' | 'name'>) => TEMPLATE_SEO_TITLES[t.id] ?? `${t.name} diagram`;

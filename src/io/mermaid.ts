@@ -8,7 +8,7 @@ import { uniqueId } from '../model/geometry';
 interface ShapeSpec { open: string; close: string; kind?: NodeKind }
 // Order matters: longer openers first.
 const SHAPES: ShapeSpec[] = [
-  { open: '([', close: '])' },
+  { open: '([', close: '])', kind: 'start' },
   { open: '[(', close: ')]', kind: 'database' },
   { open: '[[', close: ']]' },
   { open: '((', close: '))', kind: 'user' },
@@ -18,7 +18,7 @@ const SHAPES: ShapeSpec[] = [
   { open: '>', close: ']', kind: 'queue' },
   { open: '[', close: ']' },
   { open: '(', close: ')' },
-  { open: '{', close: '}' },
+  { open: '{', close: '}', kind: 'decision' },
 ];
 
 const EDGE_RE = /^(<?)(-->|---|-\.->|-\.-|==>|===|--[ox]|~~~)(\|([^|]*)\|)?/;
@@ -162,6 +162,7 @@ export function importMermaid(text: string): MermaidResult {
 const MERMAID_SHAPE: Partial<Record<NodeKind, [string, string]>> = {
   database: ['[(', ')]'], nosql: ['[(', ')]'], user: ['((', '))'], gateway: ['{{', '}}'], loadbalancer: ['{{', '}}'],
   queue: ['>', ']'], topic: ['>', ']'], browser: ['([', '])'], mobile: ['([', '])'], external: ['[/', '/]'],
+  start: ['([', '])'], end: ['([', '])'], decision: ['{', '}'], io: ['[/', '/]'], call: ['[[', ']]'], vertex: ['((', '))'], treenode: ['((', '))'],
 };
 
 export function exportMermaid(d: Diagram): { text: string; warnings: string[] } {

@@ -43,6 +43,10 @@ function stripHtml(s: string): string {
 }
 
 const SHAPE_HINTS: [RegExp, NodeKind][] = [
+  [/\brhombus\b|\bdecision\b/, 'decision'],
+  [/\bterminator\b/, 'start'],
+  [/\bdata\b|parallelogram|manual_input/, 'io'],
+  [/predefined_process/, 'call'],
   [/cylinder|datastore|database|rds|aurora|sql/, 'database'],
   [/dynamo|cosmos|mongo|documentdb|firestore|bigtable/, 'nosql'],
   [/elasticache|redis|memcache|cache/, 'cache'],

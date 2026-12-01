@@ -254,7 +254,10 @@ test('tour spotlight mid-way', async ({ page }) => {
 test('template gallery filters by category and loads the read-replica template', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(34);
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(46);
+  await page.getByTestId('tcat-Algorithms').click();
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(12);
+  await expect(page.getByTestId('template-bubble-sort')).toBeVisible();
   await page.getByTestId('tcat-Data').click();
   await expect(page.locator('[data-testid^="template-"]')).toHaveCount(4);
   await page.screenshot({ path: 'e2e-shots/09-templates.png' });
@@ -433,4 +436,16 @@ test('follow the flow zooms in and moves with the data', async ({ page }) => {
   await expect(page.getByTestId('follow-btn')).toHaveAttribute('aria-pressed', 'false');
   // Remembered off after reload.
   expect(await page.evaluate(() => localStorage.getItem('dac:follow'))).toBe('0');
+});
+
+test('algorithm templates open and play in the studio', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('tcat-Algorithms').click();
+  await page.getByTestId('template-bubble-sort').click();
+  await expect(page.getByTestId('doc-title')).toHaveText('Bubble sort');
+  await expect(page.getByTestId('node-cmp')).toBeVisible();
+  await page.getByTestId('play').click();
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: 'e2e-shots/algo-bubble-sort.png' });
 });

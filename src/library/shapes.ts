@@ -1,6 +1,6 @@
 import type { GroupKind, NodeKind } from '../model/types';
 
-export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'security' | 'code' | 'external';
+export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'security' | 'code' | 'algorithm' | 'external';
 
 export interface ShapeDef {
   kind: NodeKind;
@@ -21,6 +21,7 @@ export const CATEGORY_META: Record<Category, { title: string; color: string; col
   ops: { title: 'Ops & Security', color: '#f43f5e', color2: '#fb7185' },
   security: { title: 'Crypto & Secrets', color: '#d946ef', color2: '#e879f9' },
   code: { title: 'Code / Design patterns', color: '#0d9488', color2: '#2dd4bf' },
+  algorithm: { title: 'Algorithms & flowcharts', color: '#ea580c', color2: '#fb923c' },
   external: { title: 'External', color: '#64748b', color2: '#94a3b8' },
 };
 
@@ -70,6 +71,19 @@ export const SHAPES: ShapeDef[] = [
   { kind: 'event', title: 'Event / message', category: 'code', icon: 'Bell', aliases: ['message', 'msg', 'command'], keywords: ['domain event'] },
   { kind: 'state', title: 'State', category: 'code', icon: 'CircleDot', aliases: ['status', 'step'], keywords: ['state machine'] },
   { kind: 'endpoint', title: 'API endpoint / route', category: 'code', icon: 'Webhook', aliases: ['route', 'url', 'webhook'], keywords: ['endpoint', 'webhook', 'route handler'] },
+  { kind: 'start', title: 'Start', category: 'algorithm', icon: 'Play', aliases: ['begin', 'terminal'], keywords: [] },
+  { kind: 'end', title: 'End / return', category: 'algorithm', icon: 'Flag', aliases: ['stop', 'finish', 'return'], keywords: [] },
+  { kind: 'process', title: 'Step / process', category: 'algorithm', icon: 'RectangleHorizontal', aliases: ['action', 'assign', 'compute', 'do'], keywords: [] },
+  { kind: 'decision', title: 'Decision (if / else)', category: 'algorithm', icon: 'GitBranch', aliases: ['if', 'condition', 'branch', 'else'], keywords: ['decision'] },
+  { kind: 'loop', title: 'Loop (for / while)', category: 'algorithm', icon: 'Repeat', aliases: ['while', 'for', 'foreach', 'repeat'], keywords: ['while loop', 'for loop'] },
+  { kind: 'io', title: 'Input / output', category: 'algorithm', icon: 'ArrowLeftRight', aliases: ['input', 'output', 'print', 'read'], keywords: [] },
+  { kind: 'call', title: 'Function call / recursion', category: 'algorithm', icon: 'CornerDownRight', aliases: ['recursion', 'recurse', 'subroutine', 'invoke'], keywords: ['recursive call'] },
+  { kind: 'variable', title: 'Variable', category: 'algorithm', icon: 'Variable', aliases: ['var', 'let', 'const'], keywords: [] },
+  { kind: 'array', title: 'Array / list', category: 'algorithm', icon: 'Columns3', aliases: ['list', 'vector', 'arr'], keywords: ['array'] },
+  { kind: 'stack', title: 'Stack (LIFO)', category: 'algorithm', icon: 'SquareStack', aliases: ['lifo', 'callstack'], keywords: ['call stack'] },
+  { kind: 'hashmap', title: 'Hash map / set', category: 'algorithm', icon: 'Hash', aliases: ['map', 'dict', 'hashtable', 'set'], keywords: ['hash map', 'hashmap', 'hash table', 'dictionary'] },
+  { kind: 'treenode', title: 'Tree node', category: 'algorithm', icon: 'GitFork', aliases: ['tree', 'leaf', 'root'], keywords: ['tree node', 'binary tree'] },
+  { kind: 'vertex', title: 'Graph vertex', category: 'algorithm', icon: 'Circle', aliases: ['vert', 'graphnode'], keywords: ['vertex'] },
   { kind: 'external', title: 'External API', category: 'external', icon: 'Cloud', aliases: ['ext', 'thirdparty', 'saas'], keywords: ['external', 'third party', '3rd party', 'stripe', 'twilio', 'saas', 'partner'] },
   { kind: 'box', title: 'Generic box', category: 'external', icon: 'Square', aliases: ['node', 'generic'], keywords: [] },
 ];

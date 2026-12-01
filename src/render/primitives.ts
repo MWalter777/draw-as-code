@@ -26,14 +26,25 @@ export function nodeMarkup(n: DNode, p: Palette, opts: { idPrefix?: string; sele
   const tx = 12;
   const textX = tx + tile + 12;
   const maxChars = Math.floor((w - textX - 10) / 7.2);
+  // Slightly long labels (code such as "swap a[j], a[j+1]") shrink a little before being cut.
+  const fs = n.label.length > maxChars ? Math.max(10.5, (13.5 * maxChars) / n.label.length) : 13.5;
+  const labelChars = Math.floor((maxChars * 13.5) / fs);
   const stroke = opts.selected ? p.accent : p.nodeStroke;
+  // Flowchart cues: start/end are rounded "terminals", a decision gets a diamond badge.
+  const rx = n.kind === 'start' || n.kind === 'end' ? Math.min(h / 2, 32) : 14;
+  const c = tx + tile / 2, m = ty + tile / 2, r = tile / 2 + 3;
+  const badge = n.kind === 'decision'
+    ? `<path d="M${c} ${m - r}L${c + r} ${m}L${c} ${m + r}L${c - r} ${m}Z" fill="url(#${gid})" stroke-linejoin="round"/>`
+    : `<rect x="${tx}" y="${ty}" width="${tile}" height="${tile}" rx="${n.kind === 'start' || n.kind === 'end' || n.kind === 'vertex' || n.kind === 'treenode' ? tile / 2 : 10}" fill="url(#${gid})"/>`;
   return [
     `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>`,
-    opts.shadow ? `<rect x="0" y="3" width="${w}" height="${h}" rx="14" fill="${p.shadow}" filter="url(#${opts.idPrefix ?? 'n'}-blur)"/>` : '',
-    `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="14" fill="${p.nodeFill}" stroke="${stroke}" stroke-width="${opts.selected ? 2 : 1}"/>`,
-    `<rect x="${tx}" y="${ty}" width="${tile}" height="${tile}" rx="10" fill="url(#${gid})"/>`,
-    iconSvg(shape.icon, tx + (tile - 22) / 2, ty + (tile - 22) / 2, 22, '#ffffff', 2),
-    `<text x="${textX}" y="${h / 2 - 3}" font-family="${FONT}" font-size="13.5" font-weight="600" fill="${p.text}">${escXml(truncate(n.label, maxChars))}</text>`,
+    opts.shadow ? `<rect x="0" y="3" width="${w}" height="${h}" rx="${rx}" fill="${p.shadow}" filter="url(#${opts.idPrefix ?? 'n'}-blur)"/>` : '',
+    `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="${rx}" fill="${p.nodeFill}" stroke="${stroke}" stroke-width="${opts.selected ? 2 : 1}"/>`,
+    badge,
+    n.kind === 'decision'
+      ? iconSvg(shape.icon, c - 9, m - 9, 18, '#ffffff', 2.2)
+      : iconSvg(shape.icon, tx + (tile - 22) / 2, ty + (tile - 22) / 2, 22, '#ffffff', 2),
+    `<text x="${textX}" y="${h / 2 - 3}" font-family="${FONT}" font-size="${+fs.toFixed(2)}" font-weight="600" fill="${p.text}">${escXml(truncate(n.label, labelChars))}</text>`,
     `<text x="${textX}" y="${h / 2 + 14}" font-family="${FONT}" font-size="11" fill="${p.subtext}">${escXml(truncate(shapeTitle(n.kind), maxChars + 2))}</text>`,
   ].join('');
 }

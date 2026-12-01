@@ -1,8 +1,11 @@
 import ELK, { type ElkNode, type ElkExtendedEdge } from 'elkjs/lib/elk.bundled.js';
 import type { Diagram, DNode } from './types';
 import { GROUP_HEADER, GROUP_PAD, computeGroupRects, contains } from './geometry';
+import { shapeOf } from '../library/shapes';
 
 const elk = new ELK();
+
+const isAlgorithm = (d: Diagram) => d.nodes.some((n) => shapeOf(n.kind).category === 'algorithm');
 
 /** Full automatic layout using ELK's layered algorithm with nested groups. */
 export async function autoLayout(d: Diagram): Promise<Diagram> {
@@ -21,6 +24,14 @@ export async function autoLayout(d: Diagram): Promise<Diagram> {
       'elk.edgeRouting': 'SPLINES',
       'elk.edgeLabels.inline': 'true',
       'elk.layered.spacing.edgeNodeBetweenLayers': '30',
+      // Algorithms read in the order they are written: loops point back up instead of turning
+      // the flowchart upside down, and a tree's first child stays on the left.
+      ...(isAlgorithm(d) ? {
+        'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
+        'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+        'elk.layered.crossingMinimization.forceNodeModelOrder': 'true',
+        'elk.layered.crossingMinimization.semiInteractive': 'false',
+      } : {}),
     },
     children: [],
     edges: [],

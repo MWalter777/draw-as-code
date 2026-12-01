@@ -9,6 +9,8 @@ export type NodeKind =
   | 'table' | 'file'
   | 'class' | 'interface' | 'object' | 'enum' | 'method' | 'record' | 'module' | 'package' | 'caller'
   | 'event' | 'state' | 'endpoint'
+  | 'start' | 'end' | 'process' | 'decision' | 'loop' | 'io' | 'call'
+  | 'variable' | 'array' | 'stack' | 'hashmap' | 'treenode' | 'vertex'
   | 'external' | 'box';
 
 export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'group';

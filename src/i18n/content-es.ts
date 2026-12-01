@@ -16,12 +16,15 @@ export const SHAPE_TITLES_ES: Record<NodeKind, string> = {
   class: 'Clase', interface: 'Interfaz / abstracta', object: 'Objeto / instancia', enum: 'Enum', method: 'Método / función',
   record: 'Objeto de datos (DTO / struct)', module: 'Módulo / componente', package: 'Paquete / librería', caller: 'Código cliente / llamador',
   event: 'Evento / mensaje', state: 'Estado', endpoint: 'Endpoint de API / ruta',
+  start: 'Inicio', end: 'Fin / retorno', process: 'Paso / proceso', decision: 'Decisión (if / else)', loop: 'Bucle (for / while)', io: 'Entrada / salida',
+  call: 'Llamada a función / recursión', variable: 'Variable', array: 'Array / lista', stack: 'Pila (LIFO)', hashmap: 'Mapa hash / conjunto',
+  treenode: 'Nodo de árbol', vertex: 'Vértice de grafo',
   external: 'API externa', box: 'Caja genérica',
 };
 
 export const CATEGORY_TITLES_ES: Record<Category, string> = {
   client: 'Clientes', edge: 'Borde y red', compute: 'Cómputo', data: 'Datos', messaging: 'Mensajería',
-  ops: 'Operaciones y seguridad', security: 'Criptografía y secretos', code: 'Código / patrones de diseño', external: 'Externos',
+  ops: 'Operaciones y seguridad', security: 'Criptografía y secretos', code: 'Código / patrones de diseño', algorithm: 'Algoritmos y diagramas de flujo', external: 'Externos',
 };
 
 export const GROUP_TITLES_ES: Record<GroupKind, string> = {
@@ -80,13 +83,26 @@ export const SHAPE_DOCS_ES: Record<NodeKind, ShapeDoc> = {
   event: { what: 'Un mensaje que dice que algo ocurrió (evento) o pide algo (comando).', use: 'Hace visibles como pieza propia los datos que viajan entre productores y consumidores.', how: 'Productor -> evento -> manejadores, o úsalo como etiqueta de un paso en una cola o tópico.', examples: ['PedidoRealizado', 'UsuarioRegistrado', 'Comando EnviarCorreo'] },
   state: { what: 'Un estado de una máquina de estados, como «Pagado» o «Enviado».', use: 'Explica ciclos de vida: qué puede pasar después desde cada estado.', how: 'Conecta los estados con conexiones etiquetadas con el evento que los hace cambiar.', examples: ['Borrador', 'Pagado', 'Enviado', 'Cancelado'] },
   endpoint: { what: 'Una ruta de API que expone un servicio, como «POST /orders», o una URL de webhook.', use: 'Muestra exactamente qué operación llama un cliente, no solo qué servicio.', how: 'Pon los endpoints dentro del grupo del servicio y conecta el llamador a ellos.', examples: ['GET /items', 'POST /orders', 'Webhook de Stripe'] },
+  start: { what: 'Donde empieza un algoritmo, con su entrada (el «terminal» redondeado de un diagrama de flujo).', use: 'Muestra el punto de entrada y qué recibe el algoritmo, p. ej. «un array de números».', how: 'Pon uno arriba y conéctalo al primer paso. Indica la entrada en el comentario.', examples: ['Inicio: array [5, 1, 4]', 'main()', 'Inicio: grafo y vértice origen'] },
+  end: { what: 'Donde un algoritmo termina y lo que devuelve.', use: 'Hace visibles todas las salidas: puede haber varias, como «encontrado» y «no encontrado».', how: 'Conecta cada rama que termina a un fin. Escribe el valor devuelto en la etiqueta.', examples: ['Devolver índice', 'No encontrado (-1)', 'Array ordenado'] },
+  process: { what: 'Un paso de trabajo: una asignación, un cálculo o un intercambio.', use: 'La pieza básica de todo algoritmo: «haz esto y luego aquello».', how: 'Escribe la operación como código corto en la etiqueta, p. ej. «swap a[i], a[j]», y conecta los pasos en orden.', examples: ['i = i + 1', 'swap a[j], a[j+1]', 'mid = (lo + hi) / 2'] },
+  decision: { what: 'Una pregunta de sí/no que divide el camino en dos: un if / else.', use: 'Muestra dónde el algoritmo elige qué hacer según los datos.', how: 'Escribe la condición como pregunta y etiqueta las dos salidas «sí» y «no».', examples: ['¿a[j] > a[j+1]?', '¿lo <= hi?', '¿need en el mapa?'] },
+  loop: { what: 'Un bloque que se repite: un bucle for o while con su condición.', use: 'Muestra qué se repite y cuándo para, lo que decide lo rápido que es el algoritmo.', how: 'Conéctalo al cuerpo del bucle («sí») y a lo que viene después («no»); conecta el final del cuerpo de vuelta a él.', examples: ['for i in 0..n-1', 'while lo <= hi', 'para cada vecino'] },
+  io: { what: 'Leer una entrada o producir una salida: datos del usuario, un archivo, imprimir un resultado.', use: 'Separa la comunicación con el exterior de la lógica pura del algoritmo.', how: 'Ponlo donde entran o salen datos y di qué se lee o se escribe.', examples: ['leer n', 'imprimir resultado', 'leer líneas del archivo'] },
+  call: { what: 'Una llamada a una función, a menudo a la misma función (recursión).', use: 'Muestra cómo un problema se divide en llamadas más pequeñas y cómo vuelven sus respuestas.', how: 'Dibuja cada llamada como un nodo con sus argumentos, del llamador al llamado; devuelve el resultado con un paso inverso.', examples: ['fib(n - 1)', 'quicksort(izquierda)', 'dfs(vecino)'] },
+  variable: { what: 'Un valor con nombre que el algoritmo guarda y actualiza, como un contador o un total.', use: 'Hace visible el estado importante: índice, puntero, mejor respuesta hasta ahora.', how: 'Úsala para inicializar («i = 0») o para mostrar cómo cambia un valor en un flujo.', examples: ['i = 0', 'lo, hi', 'mejor = infinito'] },
+  array: { what: 'Una lista ordenada de valores a los que se accede por posición (índice).', use: 'La entrada de casi todos los algoritmos de ordenación y búsqueda; muestra su contenido para explicar cada paso.', how: 'Pon los valores en la etiqueta, p. ej. «[5, 1, 4]». En algoritmos recursivos, un nodo por sub-array.', examples: ['[5, 1, 4, 2]', 'nums', 'mitad izquierda'] },
+  stack: { what: 'Una colección LIFO (último en entrar, primero en salir): se apila y desapila por arriba.', use: 'Mueve la búsqueda en profundidad, deshacer, el emparejado de paréntesis y la pila de llamadas de la recursión.', how: 'Conecta a ella los pasos que apilan y desapilan, y muestra su contenido en las notas.', examples: ['Pila de llamadas', 'Pila de DFS', 'Historial de deshacer'] },
+  hashmap: { what: 'Una tabla clave → valor con búsqueda casi instantánea (un set solo guarda claves).', use: 'Cambia memoria por velocidad: recordar valores o resultados convierte trabajo O(n^2) u O(2^n) en O(n).', how: 'Conecta los pasos que guardan y consultan valores; etiquétalos «put» y «get».', examples: ['seen = {}', 'memo', 'conjunto de visitados'] },
+  treenode: { what: 'Un nodo de un árbol, como un árbol binario de búsqueda: un valor con hijos izquierdo y derecho.', use: 'Explica algoritmos de árboles: búsqueda, inserción, recorridos, montículos.', how: 'Usa direction TB, pon la raíz arriba y etiqueta las conexiones «izquierda» y «derecha».', examples: ['Raíz 8', 'Hoja 1', 'Nodo de un heap'] },
+  vertex: { what: 'Un punto de un grafo, unido a otros por aristas (que pueden tener pesos).', use: 'Para algoritmos de grafos: BFS, DFS, caminos más cortos, mapas y redes.', how: 'Une los vértices con aristas; pon pesos o distancias en las etiquetas.', examples: ['Ciudad A', 'Router', 'Página en un rastreo'] },
   external: { what: 'Un sistema gestionado por otros al que llamas por internet.', use: 'Señala dependencias que no controlas: sus caídas y límites te afectan.', how: 'Ponlo en el borde del diagrama y conecta el servicio que lo llama.', examples: ['Stripe', 'Twilio', 'SendGrid', 'Google Maps API'] },
   box: { what: 'Un elemento genérico para cualquier cosa que no tenga una forma específica.', use: 'Permite avanzar con el diagrama cuando nada encaja; puedes cambiar su tipo después.', how: 'Dale una etiqueta clara y un comentario que explique qué es.', examples: ['Sistema heredado', 'Proceso de un socio', 'Cualquier otra cosa'] },
 };
 
 export const TEMPLATE_CATEGORIES_ES: Record<TemplateCategory, string> = {
   Architecture: 'Arquitectura', 'Scaling & HA': 'Escalado y alta disponibilidad', Data: 'Datos', Messaging: 'Mensajería',
-  Security: 'Seguridad', Cryptography: 'Criptografía', 'Design patterns': 'Patrones de diseño', 'Code & classes': 'Código y clases', DevOps: 'DevOps',
+  Security: 'Seguridad', Cryptography: 'Criptografía', 'Design patterns': 'Patrones de diseño', 'Code & classes': 'Código y clases', Algorithms: 'Algoritmos', DevOps: 'DevOps',
 };
 
 export const TEMPLATES_ES: Record<string, { name: string; description: string }> = {
@@ -123,5 +139,17 @@ export const TEMPLATES_ES: Record<string, { name: string; description: string }>
   outbox: { name: 'Outbox transaccional', description: 'Escribe el cambio y el evento en una sola transacción; un relay publica los eventos de forma fiable.' },
   'request-in-code': { name: 'Una petición HTTP dentro del código', description: 'Sigue «POST /orders» desde la ruta por el controlador, el servicio y el repositorio hasta la tabla.' },
   'classes-objects': { name: 'Clases, objetos y enums', description: 'La diferencia entre una clase (plano), sus objetos (instancias), una interfaz y un enum.' },
+  'bubble-sort': { name: 'Ordenamiento burbuja', description: 'Compara vecinos y los intercambia hasta que los valores grandes «suben» al final. Ejecutado sobre [5, 1, 4, 2].' },
+  'insertion-sort': { name: 'Ordenamiento por inserción', description: 'Toma el siguiente valor y deslízalo a la izquierda hasta su sitio, como ordenar cartas en la mano.' },
+  quicksort: { name: 'Quicksort', description: 'Elige un pivote, pon los menores a la izquierda y los mayores a la derecha, y ordena cada lado igual.' },
+  'merge-sort': { name: 'Ordenamiento por mezcla (merge sort)', description: 'Divide el array por la mitad hasta tener valores sueltos y luego mezcla las mitades ordenadas.' },
+  'binary-search': { name: 'Búsqueda binaria', description: 'Busca un valor en un array ordenado reduciendo el rango a la mitad en cada paso.' },
+  'binary-search-tree': { name: 'Árbol binario de búsqueda', description: 'Menores a la izquierda, mayores a la derecha: buscar, insertar y encontrar el mínimo bajando por un camino.' },
+  'tree-traversal': { name: 'Recorridos de árboles (pre, in, post-orden)', description: 'Las tres formas en profundidad de visitar todos los nodos de un árbol binario y para qué sirve cada una.' },
+  bfs: { name: 'Búsqueda en anchura (BFS)', description: 'Explora un grafo nivel a nivel con una cola; encuentra el camino con menos aristas.' },
+  dfs: { name: 'Búsqueda en profundidad (DFS)', description: 'Avanza lo más hondo posible y luego retrocede, con una pila (o recursión). Encuentra la salida de un laberinto.' },
+  dijkstra: { name: 'Camino más corto de Dijkstra', description: 'Distancias mínimas en un grafo con pesos: fija siempre el vértice más cercano y relaja sus aristas.' },
+  'fibonacci-memo': { name: 'Recursión con memoización (Fibonacci)', description: 'fib(n) se llama dos veces a sí misma; una tabla memo recuerda las respuestas para no calcularlas dos veces.' },
+  'two-sum': { name: 'Two Sum con un mapa hash', description: 'Encuentra dos números que sumen el objetivo en una sola pasada recordando lo que ya has visto.' },
   'order-state-machine': { name: 'Máquina de estados de un pedido', description: 'El ciclo de vida de un pedido: qué eventos lo mueven de un estado al siguiente.' },
 };

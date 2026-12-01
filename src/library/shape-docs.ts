@@ -258,6 +258,85 @@ export const SHAPE_DOCS: Record<NodeKind, ShapeDoc> = {
     examples: ['GET /items', 'POST /orders', 'Stripe webhook'],
   },
   // External
+  // Algorithms & flowcharts
+  start: {
+    what: 'Where an algorithm begins, with its input (the rounded "terminal" of a flowchart).',
+    use: 'Shows the entry point and what the algorithm receives, e.g. "an array of numbers".',
+    how: 'Put one at the top and connect it to the first step. Say the input in the comment.',
+    examples: ['Start: array [5, 1, 4]', 'main()', 'Start: graph and source vertex'],
+  },
+  end: {
+    what: 'Where an algorithm stops and what it returns.',
+    use: 'Makes every exit visible: a flowchart can have several, such as "found" and "not found".',
+    how: 'Connect each branch that finishes to an end. Write the returned value in the label.',
+    examples: ['Return index', 'Not found (-1)', 'Sorted array'],
+  },
+  process: {
+    what: 'One step of work: an assignment, a calculation or a swap.',
+    use: 'The building block of every algorithm: "do this, then that".',
+    how: 'Write the operation as short code in the label, e.g. "swap a[i], a[j]", and connect steps in order.',
+    examples: ['i = i + 1', 'swap a[j], a[j+1]', 'mid = (lo + hi) / 2'],
+  },
+  decision: {
+    what: 'A yes/no question that splits the path in two: an if / else.',
+    use: 'Shows where the algorithm chooses what to do next, depending on the data.',
+    how: 'Write the condition as a question and label the two outgoing connections "yes" and "no".',
+    examples: ['a[j] > a[j+1]?', 'lo <= hi?', 'need in map?'],
+  },
+  loop: {
+    what: 'A repeated block: a for or while loop with its condition.',
+    use: 'Shows what repeats and when it stops, which decides how fast the algorithm is.',
+    how: 'Connect it to the loop body ("yes") and to what comes after ("no"); connect the end of the body back to it.',
+    examples: ['for i in 0..n-1', 'while lo <= hi', 'for each neighbour'],
+  },
+  io: {
+    what: 'Reading input or producing output: user input, a file, printing a result.',
+    use: 'Separates talking to the outside world from the pure logic of the algorithm.',
+    how: 'Put it where data comes in or goes out, and say what is read or written.',
+    examples: ['read n', 'print result', 'read file lines'],
+  },
+  call: {
+    what: 'A call to a function, often the same function again (recursion).',
+    use: 'Shows how a problem is split into smaller calls and how their answers come back.',
+    how: 'Draw each call as its own node with its arguments, from the caller to the callee; send the result back with a reverse step.',
+    examples: ['fib(n - 1)', 'quicksort(left)', 'dfs(neighbour)'],
+  },
+  variable: {
+    what: 'A named value the algorithm keeps and updates, like a counter or a running total.',
+    use: 'Makes the important state visible: index, pointer, best answer so far.',
+    how: 'Use it for initialisation ("i = 0") or to show a value changing along a flow.',
+    examples: ['i = 0', 'lo, hi', 'best = infinity'],
+  },
+  array: {
+    what: 'An ordered list of values reached by position (index).',
+    use: 'The input of most sorting and searching algorithms; show its contents to explain each step.',
+    how: 'Put the values in the label, e.g. "[5, 1, 4]". In recursive algorithms, one node per sub-array.',
+    examples: ['[5, 1, 4, 2]', 'nums', 'left half'],
+  },
+  stack: {
+    what: 'A last-in, first-out (LIFO) collection: you push on top and pop from the top.',
+    use: 'Drives depth-first search, undo, bracket matching, and the call stack of recursion.',
+    how: 'Connect the steps that push and pop to it, and show the contents in the step notes.',
+    examples: ['Call stack', 'DFS stack', 'Undo history'],
+  },
+  hashmap: {
+    what: 'A key to value table with near-instant lookup (a set keeps keys only).',
+    use: 'Trades memory for speed: remembering seen values or results turns O(n^2) or O(2^n) work into O(n).',
+    how: 'Connect the steps that store and look up values; label them "put" and "get".',
+    examples: ['seen = {}', 'memo', 'visited set'],
+  },
+  treenode: {
+    what: 'One node of a tree, such as a binary search tree: a value with left and right children.',
+    use: 'Explains tree algorithms: search, insert, traversals, heaps.',
+    how: 'Use direction TB, put the root on top and label the connections "left" and "right".',
+    examples: ['Root 8', 'Leaf 1', 'Heap node'],
+  },
+  vertex: {
+    what: 'A point in a graph, connected to others by edges (which can have weights).',
+    use: 'For graph algorithms: BFS, DFS, shortest paths, maps and networks.',
+    how: 'Connect vertices with edges; put weights or distances in the connection labels.',
+    examples: ['City A', 'Router', 'Page in a crawl'],
+  },
   external: {
     what: 'A system run by someone else that you call over the internet.',
     use: 'Marks dependencies you do not control: their outages and limits affect you.',

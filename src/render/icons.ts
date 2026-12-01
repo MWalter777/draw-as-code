@@ -3,6 +3,7 @@ import {
   Router, Search, Server, ShieldCheck, Signpost, Smartphone, Split, Square, SquareFunction, User, Zap,
   Layers, Network, MapPin, Boxes, FolderTree, Scaling, Grid2x2, Vault, FileBadge, FileKey, Braces, Component, Puzzle, SquareCode,
   Table2, FileText, Shapes, ListOrdered, Parentheses, Brackets, Package, Bell, CircleDot, Webhook,
+  Play, Flag, RectangleHorizontal, GitBranch, Repeat, ArrowLeftRight, CornerDownRight, Variable, Columns3, SquareStack, Hash, GitFork, Circle,
 } from 'lucide';
 
 type IconNode = [string, Record<string, string | number>][];
@@ -12,6 +13,7 @@ const ICONS: Record<string, IconNode> = {
   Router, Search, Server, ShieldCheck, Signpost, Smartphone, Split, Square, SquareFunction, User, Zap,
   Layers, Network, MapPin, Boxes, FolderTree, Scaling, Grid2x2, Vault, FileBadge, FileKey, Braces, Component, Puzzle, SquareCode,
   Table2, FileText, Shapes, ListOrdered, Parentheses, Brackets, Package, Bell, CircleDot, Webhook,
+  Play, Flag, RectangleHorizontal, GitBranch, Repeat, ArrowLeftRight, CornerDownRight, Variable, Columns3, SquareStack, Hash, GitFork, Circle,
 } as unknown as Record<string, IconNode>;
 
 const esc = (v: string | number) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');

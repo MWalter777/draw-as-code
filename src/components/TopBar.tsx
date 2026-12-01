@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Code2, Command, Download, FileText, Heart, Languages, Megaphone, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
+import { Check, Code2, Command, Download, FilePlus2, FileText, Heart, MessageSquarePlus, Languages, Megaphone, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
 import { startTour } from './Tour';
 import { shareUrl } from '../io/share';
 import { useStore } from '../store/diagram';
@@ -12,6 +12,19 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { useSupport } from '../store/support';
 import { useAds } from '../store/ads';
 import { LogoMark } from './LogoMark';
+import { useFeedback } from './FeedbackDialog';
+import { emptyDiagram } from '../model/types';
+import { saveDoc } from '../store/persist';
+import { track } from '../analytics/ga';
+
+/** Saves the current diagram (it stays in "Mine") and opens an empty one. */
+export async function newDiagram() {
+  const { diagram, load, toast } = useStore.getState();
+  if (diagram.nodes.length || diagram.edges.length) await saveDoc(diagram).catch(() => {});
+  load(emptyDiagram(tr('app.untitled')));
+  toast(tr('toast.newDiagram'), 'success');
+  track('new_diagram');
+}
 
 export function useImportFile() {
   const load = useStore((s) => s.load);
@@ -80,6 +93,7 @@ export function TopBar() {
         <button className="dac-icon-btn" disabled={!canUndo} onClick={undo} title={t('top.undo')} aria-label={t('top.undo')}><Undo2 size={16} /></button>
         <button className="dac-icon-btn" disabled={!canRedo} onClick={redo} title={t('top.redo')} aria-label={t('top.redo')}><Redo2 size={16} /></button>
         <div className="mx-1 h-5 w-px bg-[var(--border)]" />
+        <button className="dac-btn" onClick={() => { void newDiagram(); }} title={t('top.newTitle')} aria-label={t('top.new')} data-testid="new-btn"><FilePlus2 size={14} /> <L>{t('top.new')}</L></button>
         <button className="dac-btn dac-hide-narrow" onClick={startTour} title={t('top.tourTitle')} aria-label={t('top.tour')} data-testid="tour-btn"><GraduationCap size={14} /> <L>{t('top.tour')}</L></button>
         <button className="dac-btn dac-hide-narrow" onClick={() => runAutoLayout()} title={t('top.layoutTitle')} aria-label={t('top.layout')}><Wand2 size={14} /> <L>{t('top.layout')}</L></button>
         <button className={`dac-btn ${codeOpen ? '!border-[var(--accent)] !text-[var(--accent)]' : ''}`} onClick={() => set({ codeOpen: !codeOpen, leftOpen: false, rightOpen: false })} title={t('top.codeTitle')} aria-label={t('top.code')} data-testid="toggle-code">
@@ -99,6 +113,7 @@ export function TopBar() {
         <button className="dac-btn dac-hide-narrow" onClick={copyShareLink} title={t('top.shareTitle')} aria-label={t('top.share')} data-testid="share-btn"><Link2 size={14} /> <L>{t('top.share')}</L></button>
         <button className="dac-btn dac-btn-primary" onClick={() => set({ exportOpen: true })} title={t('top.exportTitle')} aria-label={t('top.export')} data-testid="export-btn"><Download size={14} /> <L>{t('top.export')}</L></button>
         <div className="dac-hide-narrow mx-1 h-5 w-px bg-[var(--border)]" />
+        <button className="dac-icon-btn dac-hide-narrow" onClick={() => useFeedback.getState().openDialog()} title={t('fb.title')} aria-label={t('fb.title')} data-testid="feedback-btn"><MessageSquarePlus size={16} /></button>
         <button className="dac-icon-btn dac-hide-narrow dac-support-btn" onClick={() => useSupport.getState().openDialog()} title={t('support.button')} aria-label={t('support.button')} data-testid="support-btn"><Heart size={16} /></button>
         <button className="dac-icon-btn dac-hide-narrow" onClick={() => set({ paletteOpen: true })} title={t('top.palette')} aria-label={t('top.palette')}><Command size={16} /></button>
         <button className="dac-icon-btn dac-hide-narrow" onClick={toggleTheme} title={t('top.theme')} aria-label={t('top.theme')} data-testid="theme-toggle">
@@ -118,6 +133,7 @@ export function TopBar() {
                 <button role="menuitem" onClick={run(startTour)}><GraduationCap size={15} /> {t('top.menu.tour')}</button>
                 <button role="menuitem" onClick={run(() => set({ paletteOpen: true }))}><Command size={15} /> {t('top.menu.commands')}</button>
                 <button role="menuitem" onClick={run(toggleTheme)}>{theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? t('top.menu.light') : t('top.menu.dark')}</button>
+                <button role="menuitem" onClick={run(() => useFeedback.getState().openDialog())} data-testid="more-feedback"><MessageSquarePlus size={15} /> {t('fb.title')}</button>
                 <button role="menuitem" onClick={run(() => useSupport.getState().openDialog())} data-testid="more-support"><Heart size={15} className="text-rose-500" /> {t('support.button')}</button>
                 <button role="menuitemcheckbox" aria-checked={adsOn} onClick={run(() => useAds.getState().setEnabled(!adsOn))} data-testid="more-ads">
                   <Megaphone size={15} /> <span className="flex-1">{t('ads.toggle')}</span>{adsOn && <Check size={14} className="text-[var(--accent)]" />}

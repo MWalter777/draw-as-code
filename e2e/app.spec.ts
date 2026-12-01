@@ -449,3 +449,33 @@ test('algorithm templates open and play in the studio', async ({ page }) => {
   await page.waitForTimeout(5000);
   await page.screenshot({ path: 'e2e-shots/algo-bubble-sort.png' });
 });
+
+test('New starts a blank diagram and keeps the previous one in Mine', async ({ page }) => {
+  await fresh(page);
+  await page.getByTestId('new-btn').click();
+  await expect(page.getByTestId('doc-title')).toHaveText('Untitled diagram');
+  await expect(page.getByTestId('node-gw')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mine' }).click();
+  await expect(page.getByText('Microservices platform').first()).toBeVisible();
+});
+
+test('feedback dialog sends a message', async ({ page }) => {
+  let sent: Record<string, unknown> | undefined;
+  await page.route('**/api/feedback', async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ json: { ok: true } });
+  });
+  await fresh(page);
+  await page.getByTestId('feedback-btn').click();
+  await expect(page.getByTestId('feedback-dialog')).toBeVisible();
+  await page.getByTestId('fb-kind-bug').click();
+  await page.getByTestId('fb-send').click();
+  await expect(page.getByTestId('fb-error')).toBeVisible(); // empty message
+  await page.getByTestId('fb-message').fill('The export button is hard to find on mobile');
+  await page.getByTestId('fb-email').fill('me@example.com');
+  await page.waitForTimeout(2600); // the form rejects instant (bot-like) submissions
+  await page.getByTestId('fb-send').click();
+  await expect(page.getByTestId('feedback-sent')).toBeVisible();
+  expect(sent).toMatchObject({ kind: 'bug', email: 'me@example.com', source: 'web', page: '/app' });
+  await page.screenshot({ path: 'e2e-shots/feedback-sent.png' });
+});

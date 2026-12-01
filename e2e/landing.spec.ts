@@ -34,3 +34,11 @@ test('old share links on / still open in the studio', async ({ page }) => {
   // The studio reads the link (this one is deliberately broken) and explains the problem.
   await expect(page.getByText(/damaged|incomplete/)).toBeVisible({ timeout: 30_000 });
 });
+
+test('landing footer opens the feedback form', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('lp-feedback').click();
+  await expect(page.getByTestId('feedback-dialog')).toBeVisible();
+  await page.getByTestId('fb-message').fill('Love it');
+  await page.screenshot({ path: 'e2e-shots/feedback-landing.png' });
+});

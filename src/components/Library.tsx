@@ -12,10 +12,11 @@ import { loadTemplate } from '../library/load';
 import { renderToSvg } from '../render/svg';
 import { PALETTES } from '../render/theme';
 import { iconSvg, GROUP_ICONS } from '../render/icons';
+import { newDiagram } from './TopBar';
 import { useStore } from '../store/diagram';
 import { deleteDoc, listDocs, loadDoc, saveDoc, type DocMeta } from '../store/persist';
 import { DND_MIME } from '../canvas/Canvas';
-import { emptyDiagram, uid, type Diagram } from '../model/types';
+import { uid, type Diagram } from '../model/types';
 import { useReactFlow } from '@xyflow/react';
 import { addGroup, addNode } from '../store/actions';
 import { AdSlot } from './AdSlot';
@@ -233,7 +234,7 @@ function MyDiagrams() {
     const d = await loadDoc(id);
     if (d) { load(d); }
   };
-  const fresh = () => { load(emptyDiagram()); };
+  const fresh = () => { void newDiagram(); };
   const dup = async (id: string) => {
     const d = await loadDoc(id);
     if (!d) return;

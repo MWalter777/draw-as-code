@@ -8,7 +8,7 @@ import type { Locale } from './index';
 export interface LegalSection { h: string; p: string[] }
 export interface LegalDoc { title: string; updated: string; intro: string; sections: LegalSection[] }
 
-export const LEGAL_VERSION = '2026-11-30';
+export const LEGAL_VERSION = '2026-11-30.2';
 
 export const TERMS: Record<Locale, LegalDoc> = {
   en: {
@@ -66,7 +66,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
 export const PRIVACY: Record<Locale, LegalDoc> = {
   en: {
     title: 'Privacy policy',
-    updated: 'Last updated: 27 November 2026',
+    updated: 'Last updated: 30 November 2026',
     intro: 'draw-as-code is designed to work without collecting personal data. This policy explains what happens to your information when you use the website, the web studio or the mobile app.',
     sections: [
       { h: 'Summary', p: ['No accounts. Anonymous visit counting (no cookies unless you allow them). No ads unless you turn them on. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
@@ -77,6 +77,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       { h: 'Data sent when you use optional features', p: [
         'Ask AI / AI repository analysis: your request text, your current diagram as text and, if you entered one, your API key are sent over an encrypted connection (HTTPS) to the Service\'s server route, which forwards them to the AI provider you chose and returns the answer. The server does not store them. The provider processes them under its own privacy policy.',
         'GitHub import: the repository address you enter is sent to the Service\'s server, which downloads public files from GitHub (api.github.com and raw.githubusercontent.com). GitHub may log those requests under its own policy.',
+        'Feedback: when you press Send in the feedback form, the type (idea, bug, other), your message, the email address if you give one, the page or screen you were on and your language are sent over HTTPS to the Service\'s server, which emails them to the operator through the email provider Resend. They are not stored in a database; the email stays in the operator\'s inbox until deleted. Your IP address is used only briefly, in memory, to limit how many messages can be sent. Do not include secrets or other people\'s personal data.',
         'Share links: the diagram is compressed into the link itself (after the "#"), so it is not sent to our server when someone opens it. Anyone you give the link to can read the diagram.',
       ] },
       { h: 'Analytics', p: [
@@ -94,7 +95,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
   },
   es: {
     title: 'Política de privacidad',
-    updated: 'Última actualización: 27 de noviembre de 2026',
+    updated: 'Última actualización: 30 de noviembre de 2026',
     intro: 'draw-as-code está diseñado para funcionar sin recopilar datos personales. Esta política explica qué ocurre con tu información cuando usas el sitio web, el estudio web o la app móvil.',
     sections: [
       { h: 'Resumen', p: ['Sin cuentas. Recuento anónimo de visitas (sin cookies salvo que las permitas). Sin anuncios salvo que los actives. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
@@ -105,6 +106,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       { h: 'Datos que se envían al usar funciones opcionales', p: [
         'Pedir a la IA / análisis de repositorios con IA: el texto de tu petición, tu diagrama actual como texto y, si la introdujiste, tu clave de API se envían por una conexión cifrada (HTTPS) a la ruta del servidor del Servicio, que los reenvía al proveedor de IA que elegiste y devuelve la respuesta. El servidor no los guarda. El proveedor los trata según su propia política de privacidad.',
         'Importación desde GitHub: la dirección del repositorio que introduces se envía al servidor del Servicio, que descarga archivos públicos de GitHub (api.github.com y raw.githubusercontent.com). GitHub puede registrar esas peticiones según su propia política.',
+        'Opiniones: al pulsar Enviar en el formulario de opinión, el tipo (idea, error, otro), tu mensaje, el email si lo indicas, la página o pantalla en la que estabas y tu idioma se envían por HTTPS al servidor del Servicio, que los manda por email al responsable mediante el proveedor de email Resend. No se guardan en ninguna base de datos; el email permanece en el buzón del responsable hasta que se borra. Tu dirección IP se usa solo un momento, en memoria, para limitar cuántos mensajes se pueden enviar. No incluyas secretos ni datos personales de otras personas.',
         'Enlaces para compartir: el diagrama se comprime dentro del propio enlace (después del «#»), así que no se envía a nuestro servidor cuando alguien lo abre. Cualquiera a quien des el enlace puede leer el diagrama.',
       ] },
       { h: 'Analítica', p: [

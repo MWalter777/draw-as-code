@@ -9,6 +9,7 @@ import { categoryAnchor, relatedTemplates, templatePath, templateSeoTitle } from
 import { renderToSvg } from '../../render/svg';
 import { LegalFooterLinks, Logo, studioHref } from './LandingPage';
 import { SupportFooterLink } from '../SupportDialog';
+import { FeedbackFooterLink } from '../FeedbackDialog';
 import { AdSlot } from '../AdSlot';
 
 /**
@@ -77,6 +78,7 @@ function SiteFooter() {
           <Link href={studioHref('en')} className="hover:text-slate-800">Studio</Link>
           <LegalFooterLinks locale="en" />
           <SupportFooterLink locale="en" />
+          <FeedbackFooterLink locale="en" />
         </div>
         <span>Your diagrams stay in your browser.</span>
       </div>

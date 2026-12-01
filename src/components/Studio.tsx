@@ -31,6 +31,7 @@ const AiDialog = dynamic(() => import('./AiDialog').then((m) => m.AiDialog), { s
 const RepoDialog = dynamic(() => import('./RepoDialog').then((m) => m.RepoDialog), { ssr: false });
 import { Toasts } from './Toasts';
 import { SupportDialog, SupportNudge } from './SupportDialog';
+import { FeedbackDialog } from './FeedbackDialog';
 import { Tour } from './Tour';
 import { usePlayback } from '../store/playback';
 import { useNarrow } from './useNarrow';
@@ -242,6 +243,7 @@ function StudioInner() {
       <Toasts />
       <SupportNudge />
       <SupportDialog />
+      <FeedbackDialog />
     </div>
   );
 }

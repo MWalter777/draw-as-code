@@ -8,7 +8,8 @@ import { TEMPLATES } from '../library/templates';
 import { loadTemplate } from '../library/load';
 import { toggleFollow, togglePlay } from './PlaybackBar';
 import { startTour } from './Tour';
-import { emptyDiagram, uid } from '../model/types';
+import { uid } from '../model/types';
+import { newDiagram } from './TopBar';
 import { LOCALES, shapeTitle, templateText } from '../i18n';
 import { useLocale, useT } from '../store/locale';
 import { useSupport } from '../store/support';
@@ -43,7 +44,7 @@ export function CommandPalette() {
       { id: 'code', title: t('cmd.code'), hint: 'Ctrl+/', run: () => s().set({ codeOpen: !s().codeOpen }) },
       { id: 'theme', title: t('cmd.theme'), run: () => s().set({ theme: s().theme === 'dark' ? 'light' : 'dark' }) },
       { id: 'flow', title: t('cmd.flow'), run: () => addFlow() },
-      { id: 'new', title: t('cmd.new'), run: () => s().load(emptyDiagram()) },
+      { id: 'new', title: t('cmd.new'), run: () => { void newDiagram(); } },
       { id: 'ambient', title: t('cmd.ambient'), run: () => s().set({ ambient: !s().ambient }) },
       { id: 'support', title: t('cmd.support'), run: () => useSupport.getState().openDialog() },
       useAds.getState().enabled

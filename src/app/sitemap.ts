@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
   return [
     ...localized('/'),
+    ...localized('/diagram-as-code'),
     { url: absoluteUrl('/templates') },
     ...TEMPLATES.map((t) => ({ url: absoluteUrl(templatePath(t.id)) })),
     ...localized('/privacy'),

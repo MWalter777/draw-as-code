@@ -5,8 +5,22 @@ import { isLocale, setContentLocale, translate, type Locale, type MessageKey, ty
 
 const KEY = 'dac:lang';
 
+/**
+ * Language fixed by the address on public pages (/es/... is Spanish, the rest English), whose
+ * <html lang> comes from the server. Null in the studio (/app), which follows the saved choice.
+ */
+function pageLocale(): Locale | null {
+  if (typeof location === 'undefined' || location.pathname.startsWith('/app')) return null;
+  return /^\/es(\/|$)/.test(location.pathname) ? 'es' : 'en';
+}
+
+/** Only the studio sets <html lang> itself; public pages keep the server's value. */
+const setDocLang = (l: Locale) => { if (typeof document !== 'undefined' && pageLocale() === null) document.documentElement.lang = l; };
+
 function initial(): Locale {
   if (typeof window === 'undefined') return 'en';
+  const fixed = pageLocale();
+  if (fixed) return fixed;
   try {
     const saved = localStorage.getItem(KEY);
     if (isLocale(saved)) return saved;
@@ -20,13 +34,13 @@ interface LocaleState { locale: Locale; setLocale: (l: Locale) => void }
 export const useLocale = create<LocaleState>((set) => {
   const locale = initial();
   setContentLocale(locale);
-  if (typeof document !== 'undefined') document.documentElement.lang = locale;
+  setDocLang(locale);
   return {
     locale,
     setLocale: (l) => {
       setContentLocale(l);
       try { localStorage.setItem(KEY, l); } catch { /* ignore */ }
-      if (typeof document !== 'undefined') document.documentElement.lang = l;
+      setDocLang(l);
       set({ locale: l });
     },
   };

@@ -37,7 +37,7 @@ function Flaky() {
 describe('Boundary', () => {
   it('shows a small fallback instead of crashing, and Try again re-renders the part', () => {
     broken = true;
-    render(createElement('div', null, createElement('span', { 'data-testid': 'sibling' }, 'still here'), createElement(Boundary, { name: 'test panel' }, createElement(Flaky))));
+    render(createElement('div', null, createElement('span', { 'data-testid': 'sibling' }, 'still here'), createElement(Boundary, { name: 'test panel', children: createElement(Flaky) })));
     expect(q('boundary-fallback')).not.toBeNull();
     expect(q('sibling')?.textContent).toBe('still here'); // the rest of the page survives
     broken = false;
@@ -47,10 +47,10 @@ describe('Boundary', () => {
 
   it('uses a custom fallback, and a modal fallback can close the dialog', () => {
     broken = true;
-    render(createElement(Boundary, { name: 'x', fallback: createElement('i', { 'data-testid': 'custom' }) }, createElement(Flaky)));
+    render(createElement(Boundary, { name: 'x', fallback: createElement('i', { 'data-testid': 'custom' }), children: createElement(Flaky) }));
     expect(q('custom')).not.toBeNull();
     const onClose = vi.fn();
-    render(createElement(Boundary, { key: 'm', name: 'dialog', variant: 'modal', onClose }, createElement(Flaky)));
+    render(createElement(Boundary, { key: 'm', name: 'dialog', variant: 'modal', onClose, children: createElement(Flaky) }));
     expect(host.querySelector('[role="dialog"]')).not.toBeNull();
     act(() => (Array.from(host.querySelectorAll('button')).find((b) => b.textContent?.includes('Close')) as HTMLElement).click());
     expect(onClose).toHaveBeenCalled();

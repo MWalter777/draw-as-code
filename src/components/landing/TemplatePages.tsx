@@ -61,6 +61,7 @@ function SiteHeader() {
       <nav className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6" aria-label="Main">
         <Link href="/" aria-label="draw-as-code home"><Logo /></Link>
         <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 sm:inline">Templates</Link>
+        <Link href="/diagram-as-code" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Diagram as code</Link>
         <Link href={studioHref('en')} className="lp-btn lp-btn-primary ml-auto"><span className="hidden sm:inline">Open the studio</span><span className="sm:hidden">Studio</span> <ArrowRight size={16} /></Link>
       </nav>
     </header>
@@ -75,6 +76,7 @@ function SiteFooter() {
         <div className="flex flex-wrap justify-center gap-5">
           <Link href="/" className="hover:text-slate-800">Home</Link>
           <Link href="/templates" className="hover:text-slate-800">Templates</Link>
+          <Link href="/diagram-as-code" className="hover:text-slate-800">Diagram as code</Link>
           <Link href={studioHref('en')} className="hover:text-slate-800">Studio</Link>
           <LegalFooterLinks locale="en" />
           <SupportFooterLink locale="en" />
@@ -239,7 +241,8 @@ export async function TemplateDetail({ t }: { t: Template }) {
             <h2 className="text-[22px] font-bold tracking-tight">The diagram as code</h2>
             <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
               This is the whole diagram, flows included, in the draw-as-code language. Paste it into the studio&apos;s code panel,
-              or open the template and edit either the code or the canvas: the other one follows.
+              or open the template and edit either the code or the canvas: the other one follows.{' '}
+              <Link href="/diagram-as-code#syntax" className="font-medium text-indigo-600 hover:text-indigo-800">Learn the syntax</Link>.
             </p>
             <pre className="lp-pre mt-4 text-[13px]"><code>{t.dsl}</code></pre>
           </section>

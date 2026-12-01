@@ -16,6 +16,7 @@ import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type L
 import { LANDING } from '../../i18n/landing';
 import { SITE_NAME, absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
 import { LogoMark } from '../LogoMark';
+import { DAC } from '../../i18n/diagramAsCode';
 
 const FEATURED = ['microservices', 'request-in-code', 'tls-handshake', 'saga', 'kubernetes', 'observer', 'oauth', 'order-state-machine'];
 const FEATURE_ICONS = [Play, MessageSquareText, ScanEye, Code2, Sparkles, Github, BookOpen, Download, Link2];
@@ -144,6 +145,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
             <a href="#how" className="hover:text-slate-900">{c.nav.how}</a>
             <a href="#templates" className="hover:text-slate-900">{c.nav.templates}</a>
             <a href="#faq" className="hover:text-slate-900">{c.nav.faq}</a>
+            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-900" data-testid="lp-nav-dac">{DAC[locale].footerLink}</Link>
           </div>
           <span className="ml-auto"><LangLinks locale={locale} /></span>
           <SupportButton locale={locale} variant="nav" />
@@ -340,6 +342,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             <a href="#features" className="hover:text-slate-800">{c.nav.features}</a>
             {locale === 'en' ? <Link href="/templates" className="hover:text-slate-800">{c.nav.templates}</Link> : <a href="#templates" className="hover:text-slate-800">{c.nav.templates}</a>}
             <a href="#faq" className="hover:text-slate-800">{c.nav.faq}</a>
+            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-800" data-testid="lp-footer-dac">{DAC[locale].footerLink}</Link>
             <Link href={studioHref(locale)} className="hover:text-slate-800">{c.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />
             <SupportFooterLink locale={locale} />

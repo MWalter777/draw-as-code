@@ -66,6 +66,8 @@ describe('sitemap and robots', () => {
     expect(urls).toContain('https://drawascode.com/');
     expect(urls).toContain('https://drawascode.com/es');
     expect(urls).toContain('https://drawascode.com/templates');
+    expect(urls).toContain('https://drawascode.com/diagram-as-code');
+    expect(urls).toContain('https://drawascode.com/es/diagram-as-code');
     expect(urls).toContain('https://drawascode.com/es/privacy');
     for (const t of TEMPLATES) expect(urls).toContain(`https://drawascode.com/templates/${t.id}`);
     expect(new Set(urls).size).toBe(urls.length);

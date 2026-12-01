@@ -29,3 +29,25 @@ test('each language is served with its own <html lang>, canonical and hreflang',
   const studio = await (await request.get('/app', { timeout: 60_000 })).text();
   expect(studio).toContain('<meta name="robots" content="noindex, follow"/>');
 });
+
+test('diagram-as-code guide: live example, syntax table, opens in the studio', async ({ page }) => {
+  await page.goto('/diagram-as-code', { timeout: 60_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Diagram as code that you can watch run');
+  await expect(page.getByTestId('dac-code')).toContainText('flow "Create account"');
+  await expect(page.getByTestId('dac-syntax').locator('tbody tr')).toHaveCount(14);
+  await expect(page.locator('.lp-live svg').first()).toBeVisible();
+  // Reachable from the home page.
+  expect(await page.request.get('/').then((r) => r.text())).toContain('href="/diagram-as-code"');
+
+  await page.getByTestId('dac-example-open').click();
+  await expect(page).toHaveURL(/\/app/, { timeout: 60_000 });
+  await expect(page.getByTestId('doc-title')).toHaveText('Sign-up', { timeout: 30_000 });
+});
+
+test('diagram-as-code guide in Spanish fits a phone without sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/es/diagram-as-code', { timeout: 60_000 });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Diagramas como código que puedes ver en acción');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

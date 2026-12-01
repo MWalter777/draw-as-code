@@ -79,8 +79,7 @@ export function feedbackEmail(f: FeedbackInput, now = new Date()) {
 
 /** Turns a data URL into a Resend attachment (base64 content plus a file name). */
 export function imageAttachment(dataUrl: string) {
-  const [, type, content] = /^data:image\/(png|jpeg|webp);base64,(.*)$/.exec(dataUrl)!;
-  return { filename: `screenshot.${type === 'jpeg' ? 'jpg' : type}`, content };
+  return { filename: 'screenshot.jpg', content: dataUrl.slice(dataUrl.indexOf(',') + 1) };
 }
 
 export async function sendFeedback(f: FeedbackInput, env: NodeJS.ProcessEnv = process.env, fetchImpl: typeof fetch = fetch): Promise<void> {

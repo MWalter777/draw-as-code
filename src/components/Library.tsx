@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, FilePlus2, LayoutTemplate, Search, Shapes, Trash2, FolderOpen } from 'lucide-react';
+import { Copy, FilePlus2, LayoutTemplate, ListChecks, Search, Shapes, Trash2, FolderOpen, X } from 'lucide-react';
 import { CATEGORY_META, GROUPS, SHAPES, type Category } from '../library/shapes';
 import { categoryTitle, groupTitle, shapeDoc, shapeTitle, templateCategoryTitle, templateText, tr } from '../i18n';
 import { useLocale, useT } from '../store/locale';
@@ -14,9 +14,9 @@ import { PALETTES } from '../render/theme';
 import { iconSvg, GROUP_ICONS } from '../render/icons';
 import { newDiagram } from './TopBar';
 import { useStore } from '../store/diagram';
-import { deleteDoc, listDocs, loadDoc, saveDoc, type DocMeta } from '../store/persist';
+import { deleteDocs, listDocs, loadDoc, saveDoc, type DocMeta } from '../store/persist';
 import { DND_MIME } from '../canvas/Canvas';
-import { uid, type Diagram } from '../model/types';
+import { emptyDiagram, uid, type Diagram } from '../model/types';
 import { useReactFlow } from '@xyflow/react';
 import { addGroup, addNode } from '../store/actions';
 import { AdSlot } from './AdSlot';
@@ -34,7 +34,7 @@ export function Library() {
         <TabBtn active={tab === 'templates'} onClick={() => setTab('templates')} icon={<LayoutTemplate size={14} />} label={t('lib.templates')} />
         <TabBtn active={tab === 'docs'} onClick={() => setTab('docs')} icon={<FolderOpen size={14} />} label={t('lib.mine')} />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {tab === 'shapes' && <ShapePalette />}
         {tab === 'templates' && <TemplateGallery />}
         {tab === 'docs' && <MyDiagrams />}
@@ -225,10 +225,17 @@ function MyDiagrams() {
   const revision = useStore((s) => s.revision);
   const load = useStore((s) => s.load);
   const t = useT();
+  const locale = useLocale((s) => s.locale);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  /** Ids waiting for the "this cannot be undone" confirmation. */
+  const [confirm, setConfirm] = useState<string[] | null>(null);
   const refresh = () => listDocs().then(setDocs);
   // Refresh after autosave has had a chance to run.
   useEffect(() => { const t = setTimeout(refresh, 900); return () => clearTimeout(t); }, [revision]);
   useEffect(() => { refresh(); }, []);
+  // Forget picks for diagrams that no longer exist.
+  useEffect(() => { setPicked((p) => new Set([...p].filter((id) => docs.some((d) => d.id === id)))); }, [docs]);
 
   const open = async (id: string) => {
     const d = await loadDoc(id);
@@ -241,28 +248,82 @@ function MyDiagrams() {
     await saveDoc({ ...d, id: uid(), name: `${d.name} ${tr('lib.copySuffix')}` });
     refresh();
   };
-  const remove = async (id: string) => {
-    await deleteDoc(id);
-    if (id === currentId) fresh();
+  const remove = async (ids: string[]) => {
+    await deleteDocs(ids);
+    // The open diagram was deleted: start a blank one without saving the deleted one again.
+    if (ids.includes(currentId)) load(emptyDiagram(tr('app.untitled')));
+    useStore.getState().toast(tr('lib.deleted', { n: ids.length }), 'success');
+    setConfirm(null);
+    setPicked(new Set());
+    setSelecting(false);
     refresh();
   };
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const allPicked = docs.length > 0 && picked.size === docs.length;
+  const fmt = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }), [locale]);
 
-  const sorted = useMemo(() => docs, [docs]);
   return (
     <div className="p-3">
       <button onClick={fresh} className="dac-btn mb-3 w-full justify-center"><FilePlus2 size={14} /> {t('lib.newBlank')}</button>
-      {sorted.length === 0 && <p className="text-[12px] text-[var(--muted)]">{t('lib.nothingSaved')}</p>}
-      <ul className="grid gap-1.5">
-        {sorted.map((m) => (
-          <li key={m.id} className={`dac-card flex items-center gap-2 px-2.5 py-2 ${m.id === currentId ? 'ring-2 ring-[var(--accent)]' : ''}`}>
-            <button className="min-w-0 flex-1 text-left" onClick={() => { open(m.id); closeOnPhone(); }}>
-              <div className="truncate text-[12.5px] font-medium">{m.name}</div>
-              <div className="text-[10.5px] text-[var(--muted)]">{t('lib.nodesCount', { n: m.nodes })} · {new Date(m.updatedAt).toLocaleString(useLocale.getState().locale)}</div>
-            </button>
-            <button className="dac-icon-btn" title={t('common.duplicate')} onClick={() => dup(m.id)}><Copy size={13} /></button>
-            <button className="dac-icon-btn hover:!text-rose-500" title={t('common.delete')} onClick={() => remove(m.id)}><Trash2 size={13} /></button>
-          </li>
-        ))}
+      {docs.length === 0 && <p className="text-[12px] text-[var(--muted)]">{t('lib.nothingSaved')}</p>}
+
+      {docs.length > 0 && (
+        <div className="mb-2 flex min-h-[30px] items-center gap-2 text-[12px]">
+          {selecting ? (
+            <>
+              <label className="flex cursor-pointer items-center gap-1.5 font-medium">
+                <input type="checkbox" className="h-3.5 w-3.5 accent-[var(--accent)]" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(docs.map((d) => d.id)))} data-testid="mine-select-all" />
+                {t('lib.selectAll')}
+              </label>
+              <span className="ml-auto text-[var(--muted)]" data-testid="mine-picked">{t('lib.selected', { n: picked.size })}</span>
+              <button className="dac-icon-btn" onClick={() => { setSelecting(false); setPicked(new Set()); setConfirm(null); }} title={t('common.cancel')} aria-label={t('common.cancel')} data-testid="mine-cancel"><X size={14} /></button>
+            </>
+          ) : (
+            <>
+              <span className="text-[var(--muted)]">{t('lib.savedCount', { n: docs.length })}</span>
+              <button className="dac-btn ml-auto !h-7 !px-2 text-[12px]" onClick={() => { setSelecting(true); setConfirm(null); }} data-testid="mine-select"><ListChecks size={13} /> {t('lib.select')}</button>
+            </>
+          )}
+        </div>
+      )}
+
+      {selecting && picked.size > 0 && !confirm && (
+        <button className="dac-btn mb-2 w-full justify-center !border-rose-300 !text-rose-600 hover:!bg-rose-500/10" onClick={() => setConfirm([...picked])} data-testid="mine-delete-selected">
+          <Trash2 size={14} /> {t('lib.deleteSelected', { n: picked.size })}
+        </button>
+      )}
+
+      {confirm && (
+        <div className="mb-2 grid gap-2 rounded-xl border border-rose-300 bg-rose-500/10 p-2.5 text-[12px]" role="alertdialog" aria-live="assertive" data-testid="mine-confirm">
+          <p className="font-medium text-rose-700 dark:text-rose-300">{t('lib.confirmDelete', { n: confirm.length })}</p>
+          <div className="flex gap-2">
+            <button className="dac-btn flex-1 justify-center !border-rose-500 !bg-rose-600 !text-white hover:!bg-rose-700" onClick={() => { void remove(confirm); }} data-testid="mine-confirm-yes"><Trash2 size={13} /> {t('common.delete')}</button>
+            <button className="dac-btn flex-1 justify-center" onClick={() => setConfirm(null)} data-testid="mine-confirm-no">{t('common.cancel')}</button>
+          </div>
+        </div>
+      )}
+
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5" data-testid="mine-list">
+        {docs.map((m) => {
+          const on = picked.has(m.id);
+          return (
+            <li key={m.id} className={`dac-card flex min-w-0 items-center gap-1.5 py-2 pl-2.5 pr-1 ${m.id === currentId ? 'ring-2 ring-[var(--accent)]' : ''} ${on ? '!border-[var(--accent)]' : ''}`} data-testid="mine-item">
+              {selecting && (
+                <input type="checkbox" className="h-3.5 w-3.5 shrink-0 accent-[var(--accent)]" checked={on} onChange={() => toggle(m.id)} aria-label={m.name} data-testid="mine-check" />
+              )}
+              <button className="min-w-0 flex-1 text-left" onClick={() => { if (selecting) toggle(m.id); else { void open(m.id); closeOnPhone(); } }}>
+                <div className="truncate text-[12.5px] font-medium">{m.name}</div>
+                <div className="truncate text-[10.5px] text-[var(--muted)]">{t('lib.nodesCount', { n: m.nodes })} · {fmt.format(m.updatedAt)}</div>
+              </button>
+              {!selecting && (
+                <div className="flex shrink-0 items-center">
+                  <button className="dac-icon-btn !h-7 !w-7" title={t('common.duplicate')} aria-label={t('common.duplicate')} onClick={() => { void dup(m.id); }} data-testid="mine-dup"><Copy size={14} /></button>
+                  <button className="dac-icon-btn !h-7 !w-7 hover:!text-rose-500" title={t('common.delete')} aria-label={t('common.delete')} onClick={() => setConfirm([m.id])} data-testid="mine-delete"><Trash2 size={14} /></button>
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

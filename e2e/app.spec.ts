@@ -479,15 +479,25 @@ test('feedback dialog sends a message', async ({ page }) => {
   await expect(page.getByTestId('fb-error')).toBeVisible(); // empty message
   await page.getByTestId('fb-message').fill('The export button is hard to find on mobile');
   await page.getByTestId('fb-email').fill('me@example.com');
-  // A tiny red PNG stands in for a screenshot.
-  await page.getByTestId('fb-image-input').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4o2GDFTEMLQkAaplQARifz48AAAAASUVORK5CYII=', 'base64') });
+  // Playwright has no screen-share picker: a canvas stream stands in for the shared tab.
+  await page.evaluate(() => {
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const c = document.createElement('canvas'); c.width = 640; c.height = 360;
+      const g = c.getContext('2d')!; g.fillStyle = '#6366f1'; g.fillRect(0, 0, 640, 360);
+      const stream = c.captureStream(10);
+      setInterval(() => { g.fillRect(0, 0, 640, 360); }, 50);
+      return stream;
+    };
+  });
+  await expect(page.getByTestId('fb-attach')).toHaveCount(0); // no file uploads
+  await page.getByTestId('fb-shot').click();
   await expect(page.getByTestId('fb-preview')).toBeVisible();
   await page.screenshot({ path: 'e2e-shots/feedback-image.png' });
   await page.waitForTimeout(2600); // the form rejects instant (bot-like) submissions
   await page.getByTestId('fb-send').click();
   await expect(page.getByTestId('feedback-sent')).toBeVisible();
   expect(sent).toMatchObject({ kind: 'bug', email: 'me@example.com', source: 'web', page: '/app' });
-  expect(String(sent?.image)).toMatch(/^data:image\/jpeg;base64,/);
+  expect(String(sent?.image)).toMatch(/^data:image\/jpeg;base64,\/9j\//);
   await page.screenshot({ path: 'e2e-shots/feedback-sent.png' });
 });
 
@@ -499,4 +509,48 @@ test('the top bar keeps only the essentials; the rest is in the ⋮ menu', async
   for (const id of ['tour-btn', 'repo-btn', 'share-btn', 'import-btn', 'theme-toggle', 'more-lang-es']) await expect(page.getByTestId(id)).toBeVisible();
   await expect(page.getByTestId('more-support')).toBeHidden(); // already in the bar on wide screens
   await page.screenshot({ path: 'e2e-shots/topbar-menu.png' });
+});
+
+test('Mine: select several diagrams (or all) and delete them after confirming', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  for (const id of ['three-tier', 'oauth', 'bubble-sort']) { await page.getByTestId(`template-${id}`).click(); await page.waitForTimeout(1300); }
+  await page.getByRole('button', { name: 'Mine' }).click();
+  const items = page.getByTestId('mine-item');
+  await expect(items).toHaveCount(4);
+  // No sideways scrolling: every card fits in the panel and its buttons are reachable.
+  const fits = await page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="library-panel"]')!.getBoundingClientRect();
+    return [...document.querySelectorAll('[data-testid="mine-item"]')].every((el) => el.getBoundingClientRect().right <= panel.right + 0.5);
+  });
+  expect(fits).toBe(true);
+  await expect(page.getByTestId('mine-delete').first()).toBeInViewport();
+
+  // Single delete asks first; Cancel keeps it.
+  await page.getByTestId('mine-delete').last().click();
+  await expect(page.getByTestId('mine-confirm')).toContainText('1 diagram');
+  await page.getByTestId('mine-confirm-no').click();
+  await expect(items).toHaveCount(4);
+
+  // Pick two, delete them.
+  await page.getByTestId('mine-select').click();
+  await page.getByTestId('mine-check').nth(1).check();
+  await page.getByTestId('mine-check').nth(2).check();
+  await expect(page.getByTestId('mine-picked')).toHaveText('2 selected');
+  await page.screenshot({ path: 'e2e-shots/mine-select.png' });
+  await page.getByTestId('mine-delete-selected').click();
+  await page.getByTestId('mine-confirm-yes').click();
+  await expect(items).toHaveCount(2);
+
+  // Select all deletes everything, including the open diagram, which becomes a blank one.
+  await page.getByTestId('mine-select').click();
+  await page.getByTestId('mine-select-all').check();
+  await page.getByTestId('mine-delete-selected').click();
+  await page.getByTestId('mine-confirm-yes').click();
+  await expect(page.getByTestId('doc-title')).toHaveText('Untitled diagram');
+  await page.reload();
+  await page.getByRole('button', { name: 'Mine' }).click();
+  // Only the new blank diagram may remain (autosave), never the deleted ones.
+  await expect(page.getByTestId('mine-list')).not.toContainText('3-tier');
+  await expect(page.getByTestId('mine-list')).not.toContainText('Bubble sort');
 });

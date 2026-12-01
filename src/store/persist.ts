@@ -29,9 +29,15 @@ export async function loadDoc(id: string): Promise<Diagram | undefined> {
 }
 
 export async function deleteDoc(id: string): Promise<void> {
-  await del(docKey(id));
+  await deleteDocs([id]);
+}
+
+/** Deletes several saved diagrams for good (they live only in this browser). */
+export async function deleteDocs(ids: string[]): Promise<void> {
+  const gone = new Set(ids);
+  await Promise.all(ids.map((id) => del(docKey(id))));
   const idx = ((await get(INDEX)) as DocMeta[] | undefined) ?? [];
-  await set(INDEX, idx.filter((m) => m.id !== id));
+  await set(INDEX, idx.filter((m) => !gone.has(m.id)));
 }
 
 export async function lastDocId(): Promise<string | undefined> {

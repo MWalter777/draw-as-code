@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { Camera, Check, ImagePlus, MessageSquarePlus, X } from 'lucide-react';
+import { Camera, Check, MessageSquarePlus, X } from 'lucide-react';
 import { track } from '../analytics/ga';
 import { translate, type Locale, type MessageKey } from '../i18n';
 import { useLocale } from '../store/locale';
 import { FEEDBACK_KINDS, FEEDBACK_LIMITS, validateFeedback, type FeedbackKind } from '../feedback/validate';
-import { canCaptureScreen, captureScreen, imageFileToDataUrl } from '../feedback/capture';
+import { canCaptureScreen, captureScreen } from '../feedback/capture';
 
 export const useFeedback = create<{ open: boolean; openDialog: () => void; close: () => void }>((set) => ({
   open: false,
@@ -36,7 +36,6 @@ export function FeedbackDialog({ locale }: { locale?: Locale }) {
   const [hidden, setHidden] = useState(false);
   const [canShot, setCanShot] = useState(false);
   const openedAt = useRef(0);
-  const imgRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setCanShot(canCaptureScreen()), []);
 
@@ -66,10 +65,6 @@ export function FeedbackDialog({ locale }: { locale?: Locale }) {
     setHidden(true);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   }));
-  const onPaste = (e: React.ClipboardEvent) => {
-    const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith('image/'));
-    if (file) { e.preventDefault(); void applyImage(() => imageFileToDataUrl(file)); }
-  };
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,15 +124,12 @@ export function FeedbackDialog({ locale }: { locale?: Locale }) {
             <label className="grid gap-1 text-[12.5px] font-medium">
               {t('fb.message')}
               <textarea className="dac-input min-h-[120px] resize-y py-2 text-[13.5px] font-normal" value={message} maxLength={FEEDBACK_LIMITS.maxMessage}
-                onChange={(e) => setMessage(e.target.value)} onPaste={onPaste} placeholder={t('fb.placeholder')} data-testid="fb-message" autoFocus />
+                onChange={(e) => setMessage(e.target.value)} placeholder={t('fb.placeholder')} data-testid="fb-message" autoFocus />
             </label>
             <div className="grid gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 {canShot && <button type="button" className="dac-btn" onClick={() => { void takeShot(); }} data-testid="fb-shot"><Camera size={14} /> {t('fb.shot')}</button>}
-                <button type="button" className="dac-btn" onClick={() => imgRef.current?.click()} data-testid="fb-attach"><ImagePlus size={14} /> {t('fb.attach')}</button>
-                <span className="text-[11.5px] text-[var(--muted)]">{t('fb.pasteHint')}</span>
-                <input ref={imgRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-testid="fb-image-input"
-                  onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void applyImage(() => imageFileToDataUrl(f)); }} />
+                {canShot && <span className="text-[11.5px] text-[var(--muted)]">{t('fb.shotHint')}</span>}
               </div>
               {image && (
                 <div className="relative w-fit" data-testid="fb-preview">

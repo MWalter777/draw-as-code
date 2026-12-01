@@ -24,12 +24,16 @@ describe('feedback validation', () => {
   });
 
   it('accepts a small screenshot and rejects anything else', () => {
-    const png = 'data:image/png;base64,iVBORw0KGgo=';
-    const v = validateFeedback({ ...good, image: png });
-    expect(v.ok && v.value.image).toBe(png);
+    const jpg = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+    const v = validateFeedback({ ...good, image: jpg });
+    expect(v.ok && v.value.image).toBe(jpg);
+    // Only the browser's own JPEG capture is accepted: no PNG/SVG/HTML, and the bytes must start like a JPEG.
+    expect(validateFeedback({ ...good, image: 'data:image/png;base64,iVBORw0KGgo=' })).toEqual({ ok: false, error: 'image' });
+    expect(validateFeedback({ ...good, image: 'data:image/svg+xml;base64,PHN2Zz4=' })).toEqual({ ok: false, error: 'image' });
+    expect(validateFeedback({ ...good, image: 'data:image/jpeg;base64,PGh0bWw+' })).toEqual({ ok: false, error: 'image' });
     expect(validateFeedback({ ...good, image: 'data:text/html;base64,PGI+' })).toEqual({ ok: false, error: 'image' });
     expect(validateFeedback({ ...good, image: 'javascript:alert(1)' })).toEqual({ ok: false, error: 'image' });
-    expect(validateFeedback({ ...good, image: 'data:image/png;base64,' + 'A'.repeat(1_400_001) })).toEqual({ ok: false, error: 'image' });
+    expect(validateFeedback({ ...good, image: 'data:image/jpeg;base64,/9j/' + 'A'.repeat(1_400_001) })).toEqual({ ok: false, error: 'image' });
   });
 
   it('unknown kinds become "other"', () => {

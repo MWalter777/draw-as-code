@@ -20,7 +20,7 @@ export interface FeedbackInput {
   website?: string;
   /** Milliseconds the form was open before sending; very fast submissions are bots. */
   elapsed?: number;
-  /** Optional screenshot, as a PNG/JPEG/WebP data URL (already shrunk by the client). */
+  /** Optional screenshot, as a JPEG data URL captured and shrunk by the browser. */
   image?: string;
 }
 
@@ -30,9 +30,9 @@ export const MIN_FILL_MS = 2500;
 
 export type FeedbackError = 'message-short' | 'message-long' | 'email' | 'image' | 'invalid';
 
-const IMAGE_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const IMAGE_RE = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 
-/** True for an acceptable screenshot: a base64 PNG/JPEG/WebP data URL of about 1 MB at most. */
+/** True for an acceptable screenshot: a base64 JPEG data URL (starting with the JPEG magic bytes), about 1 MB at most. */
 export function isImageDataUrl(s: string): boolean {
   return s.length <= FEEDBACK_LIMITS.maxImageChars && IMAGE_RE.test(s);
 }

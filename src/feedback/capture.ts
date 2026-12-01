@@ -1,6 +1,7 @@
 /**
- * Browser-only helpers for attaching a screenshot to feedback. Images are shrunk on the
- * device (max 1600 px, JPEG) so they stay well under the server's ~1 MB limit.
+ * Browser-only helper for attaching a screenshot to feedback. There is deliberately no file
+ * upload: the only image that can be sent is a frame the browser captures, re-encoded as a
+ * JPEG on the device (max 1600 px) so it stays under the server's ~1 MB limit.
  */
 import { FEEDBACK_LIMITS } from './validate';
 
@@ -22,13 +23,6 @@ function shrink(src: CanvasImageSource, w: number, h: number): string {
     scale *= 0.7;
   }
   throw new Error('image-too-big');
-}
-
-/** Reads an image file (from the file picker or a paste) into a shrunk data URL. */
-export async function imageFileToDataUrl(file: Blob): Promise<string> {
-  if (!/^image\//.test(file.type)) throw new Error('not-image');
-  const bitmap = await createImageBitmap(file);
-  try { return shrink(bitmap, bitmap.width, bitmap.height); } finally { bitmap.close(); }
 }
 
 /** Screen capture needs getDisplayMedia, which desktop browsers have and phones mostly don't. */

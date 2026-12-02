@@ -3,9 +3,12 @@ import { CRYPTO_TEMPLATES, PATTERN_TEMPLATES } from './templates-patterns';
 import { CODE_TEMPLATES } from './templates-code';
 import { ALGORITHM_TEMPLATES } from './templates-algorithms';
 import { USECASE_TEMPLATES } from './templates-usecases';
+import { BUSINESS_TEMPLATES } from './templates-business';
+import { DATA_MODEL_TEMPLATES } from './templates-data';
+import { INFRA_TEMPLATES } from './templates-infra';
 
-export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'Cryptography' | 'Design patterns' | 'Code & classes' | 'Algorithms' | 'Use cases' | 'DevOps';
-export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'Cryptography', 'Design patterns', 'Code & classes', 'Algorithms', 'Use cases', 'DevOps'];
+export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Networks & cloud' | 'Data' | 'Databases & ERD' | 'Messaging' | 'Security' | 'Cryptography' | 'Design patterns' | 'Code & classes' | 'UML' | 'Flowcharts' | 'Algorithms' | 'Business' | 'DevOps';
+export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Networks & cloud', 'Data', 'Databases & ERD', 'Messaging', 'Security', 'Cryptography', 'Design patterns', 'Code & classes', 'UML', 'Flowcharts', 'Algorithms', 'Business', 'DevOps'];
 
 export interface Template { id: string; name: string; category: TemplateCategory; description: string; dsl: string }
 
@@ -340,4 +343,4 @@ flow "Release" color=#10b981 {
   },
 ];
 
-export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES, ...CRYPTO_TEMPLATES, ...PATTERN_TEMPLATES, ...CODE_TEMPLATES, ...ALGORITHM_TEMPLATES, ...USECASE_TEMPLATES];
+export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES, ...CRYPTO_TEMPLATES, ...PATTERN_TEMPLATES, ...CODE_TEMPLATES, ...ALGORITHM_TEMPLATES, ...USECASE_TEMPLATES, ...BUSINESS_TEMPLATES, ...DATA_MODEL_TEMPLATES, ...INFRA_TEMPLATES];

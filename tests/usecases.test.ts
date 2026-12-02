@@ -56,7 +56,7 @@ checkout ~> pay : «include»`;
   });
 
   it('ships three use case templates with SEO titles and Spanish names', () => {
-    const ids = TEMPLATES.filter((t) => t.category === 'Use cases').map((t) => t.id);
+    const ids = TEMPLATES.filter((t) => t.category === 'UML' && t.id.startsWith('usecase-')).map((t) => t.id);
     expect(ids).toEqual(['usecase-shop', 'usecase-atm', 'usecase-booking']);
     for (const id of ids) {
       const t = TEMPLATES.find((x) => x.id === id)!;

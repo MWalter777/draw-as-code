@@ -274,7 +274,7 @@ test('template gallery: collapsible categories, search, and the read-replica tem
   await expect(cards).toHaveCount(3);
   await page.getByPlaceholder(/Search \d+ templates/).fill('');
   await page.getByTestId('tcat-Data').click();
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(6);
   await page.screenshot({ path: 'e2e-shots/09-templates.png' });
   await page.getByTestId('template-read-replica').click();
   await expect(page.getByTestId('doc-title')).toHaveText('Primary + read replica database');
@@ -570,7 +570,7 @@ test('Mine: select several diagrams (or all) and delete them after confirming', 
 test('use case templates: actors, use cases and a system boundary that play', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
-  await page.getByTestId('tcat-Use cases').click();
+  await page.getByTestId('tcat-UML').click();
   await expect(page.locator('[data-testid^="template-usecase-"]')).toHaveCount(3);
   await page.getByTestId('template-usecase-atm').click();
   await expect(page.getByTestId('doc-title')).toHaveText('ATM: use cases');
@@ -580,6 +580,33 @@ test('use case templates: actors, use cases and a system boundary that play', as
   await page.getByTestId('play').click();
   await expect(page.getByTestId('caption')).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: 'e2e-shots/usecase-atm.png' });
+});
+
+test('business and database templates: lanes, BPMN symbols and entity fields', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('tcat-Business').click();
+  await page.getByTestId('template-bpmn-order').click();
+  await expect(page.getByTestId('doc-title')).toHaveText('Order fulfilment (BPMN)');
+  await expect(page.getByTestId('group-sales')).toBeVisible();
+  await expect(page.getByTestId('group-shop')).toBeVisible();
+  await expect(page.getByTestId('node-paid').locator('path').first()).toBeVisible();
+  // lanes are stacked bands: Sales is above Warehouse, with the same left edge
+  await page.waitForTimeout(800); // let fit-view finish zooming before measuring
+  const a = (await page.getByTestId('group-sales').boundingBox())!;
+  const b = (await page.getByTestId('group-warehouse').boundingBox())!;
+  expect(a.y + a.height).toBeLessThanOrEqual(b.y + 2);
+  expect(Math.abs(a.x - b.x)).toBeLessThan(2);
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('caption')).toBeVisible({ timeout: 10_000 });
+  await page.screenshot({ path: 'e2e-shots/bpmn-order.png' });
+
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('tcat-Databases & ERD').click();
+  await page.getByTestId('template-schema-blog').click();
+  await expect(page.getByTestId('node-posts')).toContainText('author_id');
+  await expect(page.getByTestId('node-posts')).toContainText('FK');
+  await page.screenshot({ path: 'e2e-shots/schema-blog.png' });
 });
 
 test('shape palette: categories collapse, open ones are remembered, search opens matches', async ({ page }) => {

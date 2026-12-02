@@ -20,17 +20,18 @@ export const SHAPE_TITLES_ES: Record<NodeKind, string> = {
   call: 'Llamada a función / recursión', variable: 'Variable', array: 'Array / lista', stack: 'Pila (LIFO)', hashmap: 'Mapa hash / conjunto',
   treenode: 'Nodo de árbol', vertex: 'Vértice de grafo',
   actor: 'Actor', usecase: 'Caso de uso',
+  startevent: 'Evento de inicio', endevent: 'Evento de fin', timer: 'Evento temporizador', msgevent: 'Evento de mensaje', task: 'Tarea', subprocess: 'Subproceso', xor: 'Compuerta exclusiva (XOR)', parallel: 'Compuerta paralela (AND)', dataobject: 'Objeto de datos', entity: 'Entidad (ERD)', datastore: 'Almacén de datos (DFD)', extentity: 'Entidad externa (DFD)', image: 'Imagen de contenedor', registry: 'Registro de imágenes', volume: 'Volumen', router: 'Router', switch: 'Switch de red', workstation: 'Equipo / portátil', internet: 'Internet', wifi: 'Punto de acceso Wi-Fi', vpn: 'Gateway VPN',
   external: 'API externa', box: 'Caja genérica',
 };
 
 export const CATEGORY_TITLES_ES: Record<Category, string> = {
   client: 'Clientes', edge: 'Borde y red', compute: 'Cómputo', data: 'Datos', messaging: 'Mensajería',
-  ops: 'Operaciones y seguridad', security: 'Criptografía y secretos', code: 'Código / patrones de diseño', algorithm: 'Algoritmos y diagramas de flujo', usecase: 'Casos de uso (UML)', external: 'Externos',
+  ops: 'Operaciones y seguridad', security: 'Criptografía y secretos', code: 'Código / patrones de diseño', algorithm: 'Algoritmos y diagramas de flujo', usecase: 'Casos de uso (UML)', business: 'Procesos de negocio (BPMN)', external: 'Externos',
 };
 
 export const GROUP_TITLES_ES: Record<GroupKind, string> = {
   region: 'Región', vpc: 'VPC / red', zone: 'Zona de disponibilidad', subnet: 'Subred', cluster: 'Clúster',
-  namespace: 'Namespace', asg: 'Grupo de autoescalado', system: 'Límite del sistema', group: 'Grupo',
+  namespace: 'Namespace', asg: 'Grupo de autoescalado', system: 'Límite del sistema', pool: 'Pool', lane: 'Carril (swimlane)', host: 'Host de Docker', group: 'Grupo',
 };
 
 export const GROUP_DOCS_ES: Record<GroupKind, { what: string; use: string }> = {
@@ -41,6 +42,9 @@ export const GROUP_DOCS_ES: Record<GroupKind, { what: string; use: string }> = {
   cluster: { what: 'Un grupo de máquinas gestionadas juntas, p. ej. un clúster de Kubernetes.', use: 'Muestra qué se ejecuta en infraestructura compartida y orquestada.' },
   namespace: { what: 'Una partición lógica dentro de un clúster o de un código.', use: 'Agrupa lo que pertenece al mismo equipo o funcionalidad.' },
   asg: { what: 'Un grupo de autoescalado: servidores idénticos que se añaden o quitan según la carga.', use: 'Muestra la parte del sistema que crece y se reduce sola.' },
+  pool: { what: 'Una organización o participante entero de un proceso de negocio; contiene carriles.', use: 'Separa empresas o departamentos que intercambian mensajes.' },
+  lane: { what: 'Un rol o equipo: cada paso dentro lo hacen ellos.', use: 'Muestra quién hace qué; los carriles se apilan como franjas.' },
+  host: { what: 'Una máquina con Docker, o un proyecto de Compose, con sus contenedores dentro.', use: 'Agrupa los contenedores que corren juntos en un host.' },
   system: { what: 'El borde del sistema en un diagrama de casos de uso: lo de dentro lo construyes tú.', use: 'Separa los casos de uso (dentro) de los actores (fuera).' },
   group: { what: 'Un límite genérico alrededor de elementos relacionados.', use: 'Úsalo para cualquier agrupación lógica, como un contexto delimitado o un paquete.' },
 };
@@ -98,6 +102,132 @@ export const SHAPE_DOCS_ES: Record<NodeKind, ShapeDoc> = {
   hashmap: { what: 'Una tabla clave → valor con búsqueda casi instantánea (un set solo guarda claves).', use: 'Cambia memoria por velocidad: recordar valores o resultados convierte trabajo O(n^2) u O(2^n) en O(n).', how: 'Conecta los pasos que guardan y consultan valores; etiquétalos «put» y «get».', examples: ['seen = {}', 'memo', 'conjunto de visitados'] },
   treenode: { what: 'Un nodo de un árbol, como un árbol binario de búsqueda: un valor con hijos izquierdo y derecho.', use: 'Explica algoritmos de árboles: búsqueda, inserción, recorridos, montículos.', how: 'Usa direction TB, pon la raíz arriba y etiqueta las conexiones «izquierda» y «derecha».', examples: ['Raíz 8', 'Hoja 1', 'Nodo de un heap'] },
   vertex: { what: 'Un punto de un grafo, unido a otros por aristas (que pueden tener pesos).', use: 'Para algoritmos de grafos: BFS, DFS, caminos más cortos, mapas y redes.', how: 'Une los vértices con aristas; pon pesos o distancias en las etiquetas.', examples: ['Ciudad A', 'Router', 'Página en un rastreo'] },
+  startevent: {
+    what: 'Lo que inicia el proceso: llega un pedido, se envía un formulario, llega una fecha.',
+    use: 'Todo proceso BPMN empieza con uno; responde a «¿cuándo ocurre esto?».',
+    how: 'Ponlo primero, en el carril de quien dispara el proceso.',
+    examples: ['Pedido recibido', 'Formulario enviado', 'Día 1 del mes'],
+  },
+  endevent: {
+    what: 'Donde termina el proceso, con un resultado.',
+    use: 'Muestra cada forma en que puede terminar: hecho, rechazado, cancelado.',
+    how: 'Da a cada resultado su propio evento de fin y nómbralo con el resultado.',
+    examples: ['Pedido enviado', 'Préstamo rechazado', 'Ticket cerrado'],
+  },
+  timer: {
+    what: 'Espera a una hora o un plazo: «tras 3 días», «cada lunes».',
+    use: 'Modela plazos, recordatorios y pasos programados.',
+    how: 'Ponlo en el camino que espera; nómbralo con el tiempo.',
+    examples: ['Esperar 3 días', 'Cada lunes 9:00', 'SLA 24 h'],
+  },
+  msgevent: {
+    what: 'Un mensaje enviado o recibido: un correo, una notificación, una llamada de un socio.',
+    use: 'Muestra dónde el proceso habla con el exterior o espera una respuesta.',
+    how: 'Únelo con la tarea que envía o espera el mensaje.',
+    examples: ['Enviar factura', 'El cliente responde', 'Pago confirmado'],
+  },
+  task: {
+    what: 'Un trabajo hecho por una persona o un sistema.',
+    use: 'La pieza básica de un proceso: nómbrala empezando por el verbo.',
+    how: 'Ponla en el carril de quien la hace; une las tareas en orden.',
+    examples: ['Revisar stock', 'Aprobar solicitud', 'Enviar presupuesto'],
+  },
+  subprocess: {
+    what: 'Un grupo de tareas mostrado como un solo paso, detallado aparte.',
+    use: 'Mantiene legible un proceso grande.',
+    how: 'Úsalo para una parte que tiene su propio diagrama.',
+    examples: ['Enviar pedido', 'Dar de alta al cliente', 'Calcular nóminas'],
+  },
+  xor: {
+    what: 'Una decisión: se sigue exactamente uno de los caminos de salida.',
+    use: 'Muestra las preguntas que cambian la ruta: ¿aprobado? ¿hay stock?',
+    how: 'Nómbrala como pregunta y etiqueta cada flecha de salida con una respuesta.',
+    examples: ['¿Aprobado?', '¿Hay stock?', '¿Importe > 1000 $?'],
+  },
+  parallel: {
+    what: 'Divide el trabajo en caminos que van a la vez, o espera a que terminen todos.',
+    use: 'Muestra trabajo hecho en paralelo por distintas personas o sistemas.',
+    how: 'Usa una para dividir y otra para volver a unir los caminos.',
+    examples: ['Dividir', 'Unir', 'Todo listo'],
+  },
+  dataobject: {
+    what: 'Un documento o registro que el proceso lee o escribe.',
+    use: 'Muestra qué papeles y registros pasan por el proceso.',
+    how: 'Únelo a las tareas que lo crean o lo usan.',
+    examples: ['Orden de compra', 'Factura', 'Contrato'],
+  },
+  entity: {
+    what: 'Algo que guarda la base de datos, con sus campos: cliente, pedido, producto.',
+    use: 'La caja de un diagrama entidad-relación o de un esquema de base de datos.',
+    how: 'Escribe un campo por línea entre llaves (id uuid PK). Etiqueta las conexiones con la cardinalidad, como 1:N.',
+    examples: ['Cliente', 'Pedido', 'Producto'],
+  },
+  datastore: {
+    what: 'Donde reposan los datos entre procesos en un diagrama de flujo de datos.',
+    use: 'Muestra qué se guarda: pedidos, clientes, registros.',
+    how: 'Numéralo (D1, D2) y únelo con los procesos que lo leen o escriben.',
+    examples: ['D1 Pedidos', 'D2 Clientes', 'D3 Pagos'],
+  },
+  extentity: {
+    what: 'Una persona, organización o sistema fuera del alcance que envía o recibe datos.',
+    use: 'Los bordes de un diagrama de flujo de datos: de dónde vienen y a dónde van los datos.',
+    how: 'Ponlas a los lados y etiqueta cada flecha con los datos que se mueven.',
+    examples: ['Cliente', 'Banco', 'Hacienda'],
+  },
+  image: {
+    what: 'Una plantilla empaquetada, de solo lectura, desde la que arranca un contenedor.',
+    use: 'Muestra qué se construye y se distribuye.',
+    how: 'Únela con el build que la crea, el registro que la guarda y los contenedores que la ejecutan.',
+    examples: ['api:1.4.2', 'nginx:alpine', 'worker:latest'],
+  },
+  registry: {
+    what: 'Un almacén de imágenes de contenedor del que descargan los servidores.',
+    use: 'Está entre el build y los servidores que ejecutan las imágenes.',
+    how: 'Únelo con el build que publica y los hosts que descargan.',
+    examples: ['Docker Hub', 'Amazon ECR', 'GitHub Packages'],
+  },
+  volume: {
+    what: 'Almacenamiento que sobrevive al contenedor: los datos siguen al reiniciar.',
+    use: 'Muestra dónde guardan sus archivos las bases de datos y las subidas.',
+    how: 'Únelo con el contenedor que lo monta.',
+    examples: ['pgdata', 'uploads', 'PVC 20 GiB'],
+  },
+  router: {
+    what: 'Conecta redes y reenvía paquetes entre ellas.',
+    use: 'El enlace entre una red local e internet, o entre sedes.',
+    how: 'Ponlo entre internet y los switches.',
+    examples: ['Router de borde', 'Router central', 'Router de sucursal'],
+  },
+  switch: {
+    what: 'Conecta con cables los dispositivos de una red local.',
+    use: 'Muestra cómo se cablean ordenadores, impresoras y servidores.',
+    how: 'Conecta los dispositivos a él, y él al router.',
+    examples: ['Switch planta 1', 'Switch central', 'Switch del rack'],
+  },
+  workstation: {
+    what: 'Un ordenador en el que alguien trabaja.',
+    use: 'Muestra los dispositivos de las personas en una red.',
+    how: 'Únelo al switch o punto de acceso que usa.',
+    examples: ['PC de oficina', 'Portátil de desarrollo', 'Quiosco'],
+  },
+  internet: {
+    what: 'La red pública fuera de tu control.',
+    use: 'El punto de entrada de visitantes, socios y teletrabajadores.',
+    how: 'Ponlo en el borde y únelo al router, firewall o balanceador.',
+    examples: ['Internet', 'Proveedor (ISP)', 'Red pública'],
+  },
+  wifi: {
+    what: 'Permite que portátiles y móviles se unan a la red sin cables.',
+    use: 'Muestra la parte inalámbrica de una red.',
+    how: 'Únelo a un switch, y los dispositivos inalámbricos a él.',
+    examples: ['Wi-Fi oficina', 'Wi-Fi invitados', 'AP almacén'],
+  },
+  vpn: {
+    what: 'Un túnel cifrado que une dos redes, o a un teletrabajador con la oficina.',
+    use: 'Muestra enlaces seguros entre sedes, nubes y personas en remoto.',
+    how: 'Pon uno en cada extremo del túnel y etiqueta el enlace.',
+    examples: ['VPN entre sedes', 'VPN de cliente', 'WireGuard'],
+  },
   actor: {
     what: 'Alguien o algo fuera del sistema que lo usa: una persona con un rol u otro sistema.',
     use: 'El punto de partida de un diagrama de casos de uso: quién quiere algo del sistema.',
@@ -116,7 +246,7 @@ export const SHAPE_DOCS_ES: Record<NodeKind, ShapeDoc> = {
 
 export const TEMPLATE_CATEGORIES_ES: Record<TemplateCategory, string> = {
   Architecture: 'Arquitectura', 'Scaling & HA': 'Escalado y alta disponibilidad', Data: 'Datos', Messaging: 'Mensajería',
-  Security: 'Seguridad', Cryptography: 'Criptografía', 'Design patterns': 'Patrones de diseño', 'Code & classes': 'Código y clases', Algorithms: 'Algoritmos', 'Use cases': 'Casos de uso', DevOps: 'DevOps',
+  Security: 'Seguridad', Cryptography: 'Criptografía', 'Design patterns': 'Patrones de diseño', 'Code & classes': 'Código y clases', Algorithms: 'Algoritmos', UML: 'UML', Flowcharts: 'Diagramas de flujo', Business: 'Negocio', 'Networks & cloud': 'Redes y nube', 'Databases & ERD': 'Bases de datos y ERD', DevOps: 'DevOps',
 };
 
 export const TEMPLATES_ES: Record<string, { name: string; description: string }> = {
@@ -153,6 +283,37 @@ export const TEMPLATES_ES: Record<string, { name: string; description: string }>
   outbox: { name: 'Outbox transaccional', description: 'Escribe el cambio y el evento en una sola transacción; un relay publica los eventos de forma fiable.' },
   'request-in-code': { name: 'Una petición HTTP dentro del código', description: 'Sigue «POST /orders» desde la ruta por el controlador, el servicio y el repositorio hasta la tabla.' },
   'classes-objects': { name: 'Clases, objetos y enums', description: 'La diferencia entre una clase (plano), sus objetos (instancias), una interfaz y un enum.' },
+  'bpmn-order': { name: 'Preparación de pedidos (BPMN)', description: 'Un proceso BPMN entre ventas, almacén y finanzas: revisar el pedido, preparar y facturar en paralelo, enviar.' },
+  'bpmn-loan': { name: 'Aprobación de préstamos (BPMN)', description: 'Dos pools que intercambian mensajes: un cliente solicita, el banco revisa, evalúa el riesgo y envía una oferta o un rechazo.' },
+  'swimlane-onboarding': { name: 'Incorporación de empleados (swimlane)', description: 'Quién hace qué antes del primer día: RR. HH., IT, el responsable y la persona nueva, cada uno en su carril.' },
+  'swimlane-support': { name: 'Ticket de soporte (swimlane)', description: 'Un cliente informa de un problema; soporte responde los conocidos y escala el resto a ingeniería.' },
+  'process-procure-to-pay': { name: 'De la compra al pago (mapa de procesos)', description: 'De una necesidad a un proveedor pagado: solicitud, aprobación, orden de compra, recepción, conciliación y pago.' },
+  'process-hiring': { name: 'Proceso de contratación (mapa de procesos)', description: 'De una vacante aprobada a una contratación: publicar, esperar candidaturas, filtrar, entrevistar y ofertar, con sus vueltas atrás.' },
+  'workflow-content': { name: 'Flujo de aprobación de contenidos', description: 'Un borrador pasa por revisión editorial, correcciones y una revisión legal opcional antes de publicarse.' },
+  'workflow-expense': { name: 'Flujo de aprobación de gastos', description: 'Un empleado envía un recibo; el responsable revisa la política, finanzas lo comprueba y los importes grandes necesitan la firma del CFO.' },
+  'flowchart-password-reset': { name: 'Diagrama de flujo: restablecer contraseña', description: 'Todas las ramas de un restablecimiento seguro: correos desconocidos, enlaces caducados y contraseñas débiles.' },
+  'flowchart-wifi': { name: 'Diagrama de flujo: problemas de Wi-Fi', description: 'Un clásico de soporte: revisar el router, otros dispositivos, reiniciar y, al final, llamar al proveedor.' },
+  'erd-ecommerce': { name: 'Diagrama ER de comercio electrónico', description: 'Clientes, pedidos, líneas, productos, categorías y pagos, con la cardinalidad de cada relación.' },
+  'erd-university': { name: 'Diagrama ER de una universidad', description: 'Estudiantes, asignaturas, matrículas, profesores y departamentos: un modelo entidad-relación clásico.' },
+  'schema-blog': { name: 'Esquema de base de datos de un blog', description: 'Tablas PostgreSQL para un blog: usuarios, entradas, comentarios y etiquetas, con tipos, claves y tabla intermedia.' },
+  'schema-saas': { name: 'Esquema SaaS multiinquilino', description: 'Inquilinos, usuarios, proyectos, tareas, suscripciones y facturas: cada fila lleva su inquilino para que los clientes nunca vean datos ajenos.' },
+  'relational-library': { name: 'Modelo relacional de una biblioteca', description: 'Libros, autores, ejemplares, socios y préstamos en tercera forma normal, con claves primarias y foráneas.' },
+  'relational-clinic': { name: 'Modelo relacional de una clínica', description: 'Pacientes, médicos, departamentos, citas, recetas y medicamentos, unidos por claves foráneas.' },
+  'datamodel-crm': { name: 'Modelo de datos de un CRM', description: 'Un modelo lógico de ventas: cuentas, contactos, oportunidades, productos y actividades, con su comercial responsable.' },
+  'datamodel-star': { name: 'Esquema en estrella (almacén de datos)', description: 'Una tabla de hechos de ventas rodeada de las dimensiones fecha, producto, tienda y cliente: el modelo clásico de analítica.' },
+  'dfd-online-order': { name: 'Pedido online (diagrama de flujo de datos)', description: 'Un DFD de nivel 1: cliente, banco y almacén fuera; procesos de pedido, pago y envío; almacenes de pedidos y clientes.' },
+  'dfd-payroll': { name: 'Nóminas (diagrama de flujo de datos)', description: 'Entran fichajes; salen nóminas, transferencias e informes fiscales: un sistema de nóminas como DFD.' },
+  'network-office': { name: 'Red de una oficina pequeña', description: 'Internet, router, firewall, un switch, Wi-Fi, PCs, un servidor de archivos y una VPN para el teletrabajo.' },
+  'network-datacenter': { name: 'Red de un centro de datos', description: 'Una red de tres capas: núcleo redundante, distribución y switches de rack delante de los servidores.' },
+  'cloud-aws-vpc': { name: 'VPC de AWS con subredes públicas y privadas', description: 'Infraestructura en la nube: internet gateway, balanceador en subredes públicas, servidores en privadas, NAT y base de datos gestionada.' },
+  'cloud-hybrid': { name: 'Nube híbrida con VPN entre sedes', description: 'Una oficina y una red de Azure unidas por VPN: el personal usa la app en la nube, que lee el ERP de la oficina.' },
+  'docker-compose': { name: 'Stack web con Docker Compose', description: 'Un host Docker con nginx, una API, un worker, Postgres y Redis, y un volumen que conserva los datos.' },
+  'docker-build-run': { name: 'Docker: construir, publicar y ejecutar', description: 'De un Dockerfile a contenedores en marcha: construir la imagen, subirla a un registro y descargarla en los servidores.' },
+  'k8s-cluster': { name: 'Arquitectura de un clúster de Kubernetes', description: 'Dentro del clúster: el plano de control (API server, etcd, scheduler, controladores) y los nodos con kubelets y pods.' },
+  'cicd-monorepo': { name: 'Pipeline CI/CD de un monorepo', description: 'Un pull request prueba solo las apps que cambió, construye y analiza imágenes, despliega en staging y espera aprobación.' },
+  'canary-release': { name: 'Pipeline de despliegue canary', description: 'Envía el 5% del tráfico a la versión nueva, vigila las métricas y la promociona o vuelve atrás.' },
+  'uml-class-library': { name: 'Biblioteca (diagrama de clases UML)', description: 'Clases con atributos y métodos, una interfaz y las asociaciones entre libros, ejemplares, socios y préstamos.' },
+  'uml-activity-checkout': { name: 'Compra (diagrama de actividades UML)', description: 'Un diagrama de actividades con una decisión y un fork/join: cobrar y reservar stock a la vez.' },
   'usecase-shop': { name: 'Casos de uso de una tienda online', description: 'Lo que clientes y administradores hacen en una tienda online: navegar, pagar, seguir pedidos y gestionar el catálogo.' },
   'usecase-atm': { name: 'Casos de uso de un cajero automático', description: 'El ejemplo clásico de UML: los clientes retiran e ingresan dinero, y toda acción incluye identificarse con tarjeta y PIN.' },
   'usecase-booking': { name: 'Casos de uso de reservas de hotel', description: 'Los huéspedes buscan, reservan y cancelan; recepción hace el check-in y el check-out; los pagos van a una pasarela externa.' },

@@ -1,5 +1,5 @@
 import type { DEdge, DGroup, DNode, Diagram, EdgeStyle, Flow, FlowStep } from '../model/types';
-import { NODE_H, NODE_W, uid } from '../model/types';
+import { FIELDS_W, NODE_H, NODE_W, fieldsHeight, uid } from '../model/types';
 import { inferKind, resolveGroupKind, resolveNodeKind } from '../library/shapes';
 
 /*
@@ -104,7 +104,7 @@ function tokenizeLine(line: string, offset: number, diags: Diagnostic[]): { toks
   return { toks };
 }
 
-interface Block { type: 'group' | 'flow'; id: string; openFrom: number }
+interface Block { type: 'group' | 'flow' | 'fields'; id: string; openFrom: number }
 
 export function parse(text: string): ParseResult {
   const diags: Diagnostic[] = [];
@@ -130,6 +130,19 @@ export function parse(text: string): ParseResult {
   for (const line of lines) {
     const lineStart = offset;
     offset += line.length + 1;
+    const top = stack[stack.length - 1];
+    if (top?.type === 'fields') {
+      const text = line.replace(/\s(#|\/\/).*$/, '').trim();
+      if (text === '}') { stack.pop(); continue; }
+      if (!text || text.startsWith('#') || text.startsWith('//')) continue;
+      const owner = nodes.get(top.id);
+      if (owner) {
+        (owner.fields ??= []).push(text.replace(/\s+/g, ' '));
+        owner.w = FIELDS_W;
+        owner.h = fieldsHeight(owner.fields.length);
+      }
+      continue;
+    }
     const { toks, rest } = tokenizeLine(line, lineStart, diags);
     if (toks.length === 0) continue;
 
@@ -203,7 +216,9 @@ export function parse(text: string): ParseResult {
     let label = idTok.value;
     let color: string | undefined;
     let comment: string | undefined;
-    for (const t of toks.slice(2)) {
+    // "entity users "Users" {" opens a block of fields, one per line, closed by "}".
+    const opensFields = toks[toks.length - 1].type === 'lbrace';
+    for (const t of toks.slice(2, opensFields ? -1 : undefined)) {
       if (t.type === 'string') label = t.value;
       else if (t.type === 'kv' && t.key === 'color') color = t.value;
       else if (t.type === 'kv' && t.key === 'comment') comment = t.value.trim() || undefined;
@@ -215,6 +230,7 @@ export function parse(text: string): ParseResult {
     if (!n.groupId) delete n.groupId;
     nodes.set(n.id, n);
     d.nodes.push(n);
+    if (opensFields) stack.push({ type: 'fields', id: n.id, openFrom: toks[toks.length - 1].from });
   }
 
   function parseGroup(toks: Tok[], kind: DGroup['kind']) {

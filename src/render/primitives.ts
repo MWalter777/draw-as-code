@@ -1,5 +1,6 @@
 // SVG string builders shared by the live canvas and every exporter, so they look identical.
 import type { DEdge, DGroup, DNode, Point, Rect } from '../model/types';
+import { FIELD_HEADER, FIELD_ROW } from '../model/types';
 import { GROUP_BY_KIND, nodeColor, shapeOf } from '../library/shapes';
 import { arrowHead, labelSize, type EdgeGeom } from './edgePath';
 import { FONT, type Palette } from './theme';
@@ -30,8 +31,10 @@ export function nodeMarkup(n: DNode, p: Palette, opts: { idPrefix?: string; sele
   const fs = n.label.length > maxChars ? Math.max(10.5, (13.5 * maxChars) / n.label.length) : 13.5;
   const labelChars = Math.floor((maxChars * 13.5) / fs);
   const stroke = opts.selected ? p.accent : p.nodeStroke;
+  if (n.fields?.length) return fieldsMarkup(n, p, c1, c2, gid, opts);
   if (n.kind === 'usecase') return useCaseMarkup(n, p, c1, opts);
   if (n.kind === 'actor') return actorMarkup(n, p, c1, opts);
+  if (BPMN_SYMBOL[n.kind]) return symbolMarkup(n, p, opts, BPMN_SYMBOL[n.kind]!(c1, p));
   // Flowchart cues: start/end are rounded "terminals", a decision gets a diamond badge.
   const rx = n.kind === 'start' || n.kind === 'end' ? Math.min(h / 2, 32) : 14;
   const c = tx + tile / 2, m = ty + tile / 2, r = tile / 2 + 3;
@@ -74,6 +77,77 @@ function useCaseMarkup(n: DNode, p: Palette, color: string, opts: MarkupOpts): s
   ].join('');
 }
 
+/** Field flags drawn as small badges (primary key, foreign key, unique, not null). */
+const FLAGS = new Set(['PK', 'FK', 'UK', 'NN', 'PK,FK']);
+
+/**
+ * A node with fields (ERD entity, table, class): a header with the icon and name, then one row
+ * per field: the name on the left, its type on the right and PK/FK badges.
+ */
+function fieldsMarkup(n: DNode, p: Palette, c1: string, c2: string, gid: string, opts: MarkupOpts): string {
+  const w = n.w, h = n.h;
+  const shape = shapeOf(n.kind);
+  const out = [
+    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>`,
+    opts.shadow ? `<rect x="0" y="3" width="${w}" height="${h}" rx="12" fill="${p.shadow}" filter="url(#${opts.idPrefix ?? 'n'}-blur)"/>` : '',
+    `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${p.nodeFill}" stroke="${opts.selected ? p.accent : p.nodeStroke}" stroke-width="${opts.selected ? 2 : 1}"/>`,
+    `<path d="M0.5 ${FIELD_HEADER}V12.5A12 12 0 0 1 12.5 0.5H${w - 12.5}A12 12 0 0 1 ${w - 0.5} 12.5V${FIELD_HEADER}Z" fill="url(#${gid})"/>`,
+    iconSvg(shape.icon, 12, (FIELD_HEADER - 18) / 2, 18, '#ffffff', 2.2),
+    `<text x="38" y="${FIELD_HEADER / 2 + 5}" font-family="${FONT}" font-size="14" font-weight="700" fill="#ffffff">${escXml(truncate(n.label, Math.floor((w - 48) / 8)))}</text>`,
+  ];
+  (n.fields ?? []).forEach((f, i) => {
+    const y = FIELD_HEADER + i * FIELD_ROW;
+    const parts = f.split(' ');
+    const name = parts[0];
+    const flags = parts.slice(1).filter((x) => FLAGS.has(x.toUpperCase()));
+    const type = parts.slice(1).filter((x) => !FLAGS.has(x.toUpperCase())).join(' ');
+    if (i > 0) out.push(`<line x1="10" y1="${y}" x2="${w - 10}" y2="${y}" stroke="${p.nodeStroke}" stroke-opacity="0.6"/>`);
+    let x = 12;
+    for (const fl of flags) {
+      const label = fl.toUpperCase();
+      const bw = label.length * 6.4 + 8;
+      const pk = label.startsWith('PK');
+      out.push(`<rect x="${x}" y="${y + 5}" width="${bw}" height="13" rx="4" fill="${pk ? '#f59e0b' : c1}" fill-opacity="${pk ? 0.2 : 0.16}"/>`,
+        `<text x="${x + bw / 2}" y="${y + 15}" text-anchor="middle" font-family="${FONT}" font-size="9" font-weight="700" fill="${pk ? '#b45309' : c1}">${escXml(label)}</text>`);
+      x += bw + 4;
+    }
+    const nameChars = Math.floor((w - x - 12) / 7) - Math.min(type.length, 14);
+    out.push(`<text x="${x}" y="${y + 15.5}" font-family="${FONT}" font-size="12" font-weight="${flags.some((fl) => fl.toUpperCase().startsWith('PK')) ? 650 : 500}" fill="${p.text}">${escXml(truncate(name, Math.max(6, nameChars)))}</text>`);
+    if (type) out.push(`<text x="${w - 12}" y="${y + 15.5}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="${p.subtext}">${escXml(truncate(type, 16))}</text>`);
+  });
+  return out.join('');
+}
+
+/** BPMN symbols drawn in a 44 px box on the left of the node (centre 30, h/2). */
+const BPMN_SYMBOL: Partial<Record<DNode['kind'], (c: string, p: Palette) => (cy: number) => string>> = {
+  startevent: (c, p) => (cy) => `<circle cx="30" cy="${cy}" r="17" fill="${p.nodeFill}" stroke="${c}" stroke-width="2"/>`,
+  endevent: (c, p) => (cy) => `<circle cx="30" cy="${cy}" r="16" fill="${p.nodeFill}" stroke="${c}" stroke-width="4.5"/>`,
+  timer: (c, p) => (cy) => `<circle cx="30" cy="${cy}" r="18" fill="${p.nodeFill}" stroke="${c}" stroke-width="1.8"/><circle cx="30" cy="${cy}" r="14" fill="none" stroke="${c}" stroke-width="1.4"/>` +
+    `<path d="M30 ${cy - 8}V${cy}L35 ${cy + 4}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+  msgevent: (c, p) => (cy) => `<circle cx="30" cy="${cy}" r="18" fill="${p.nodeFill}" stroke="${c}" stroke-width="1.8"/><circle cx="30" cy="${cy}" r="14" fill="none" stroke="${c}" stroke-width="1.4"/>` +
+    `<rect x="22" y="${cy - 5.5}" width="16" height="11" rx="1.5" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M22 ${cy - 5}L30 ${cy + 1}L38 ${cy - 5}" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+  xor: (c, p) => (cy) => `<path d="M30 ${cy - 21}L51 ${cy}L30 ${cy + 21}L9 ${cy}Z" fill="${p.nodeFill}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M24 ${cy - 6}L36 ${cy + 6}M36 ${cy - 6}L24 ${cy + 6}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  parallel: (c, p) => (cy) => `<path d="M30 ${cy - 21}L51 ${cy}L30 ${cy + 21}L9 ${cy}Z" fill="${p.nodeFill}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M30 ${cy - 8}V${cy + 8}M22 ${cy}H38" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+};
+
+/** A symbol (BPMN event or gateway) with the name beside it; no card, as in BPMN. */
+function symbolMarkup(n: DNode, p: Palette, opts: MarkupOpts, symbol: (cy: number) => string): string {
+  const w = n.w, h = n.h, textX = 60;
+  const maxChars = Math.floor((w - textX - 6) / 7.2);
+  const lines = twoLines(n.label, maxChars);
+  const text = lines.length > 1
+    ? lines.map((l, i) => `<text x="${textX}" y="${h / 2 - 4 + i * 16}" font-family="${FONT}" font-size="13" font-weight="600" fill="${p.text}">${escXml(l)}</text>`).join('')
+    : `<text x="${textX}" y="${h / 2 - 3}" font-family="${FONT}" font-size="13.5" font-weight="600" fill="${p.text}">${escXml(n.label)}</text>` +
+      `<text x="${textX}" y="${h / 2 + 14}" font-family="${FONT}" font-size="11" fill="${p.subtext}">${escXml(truncate(shapeTitle(n.kind), maxChars + 2))}</text>`;
+  return [
+    `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="14" fill="${p.nodeFill}" fill-opacity="0.001" stroke="${opts.selected ? p.accent : 'none'}" stroke-width="2" stroke-dasharray="6 4"/>`,
+    symbol(h / 2),
+    text,
+  ].join('');
+}
+
 /** UML actor: a stick figure with the name beside it, and no card (actors live outside the system). */
 function actorMarkup(n: DNode, p: Palette, color: string, opts: MarkupOpts): string {
   const w = n.w, h = n.h, x = 28, top = h / 2 - 24;
@@ -101,8 +175,11 @@ export function groupMarkup(g: DGroup, r: Rect, p: Palette, opts: { selected?: b
   const def = GROUP_BY_KIND.get(g.kind) ?? GROUP_BY_KIND.get('group')!;
   const c = def.color;
   const labelW = Math.round(g.label.length * 7.2 + 44);
+  const band = g.kind === 'lane' || g.kind === 'pool';
   return [
-    `<rect x="0.75" y="0.75" width="${r.w - 1.5}" height="${r.h - 1.5}" rx="18" fill="${c}" fill-opacity="${p.groupFillOpacity}" stroke="${opts.selected ? p.accent : c}" stroke-opacity="${opts.selected ? 1 : 0.55}" stroke-width="${opts.selected ? 2 : 1.5}" stroke-dasharray="${opts.selected ? '' : '7 5'}"/>`,
+    band
+      ? `<rect x="0.75" y="0.75" width="${r.w - 1.5}" height="${r.h - 1.5}" rx="${g.kind === 'pool' ? 10 : 3}" fill="${c}" fill-opacity="${g.kind === 'pool' ? p.groupFillOpacity * 0.5 : p.groupFillOpacity}" stroke="${opts.selected ? p.accent : c}" stroke-opacity="${opts.selected ? 1 : g.kind === 'pool' ? 0.7 : 0.4}" stroke-width="${opts.selected ? 2 : g.kind === 'pool' ? 1.8 : 1.2}"/>`
+      : `<rect x="0.75" y="0.75" width="${r.w - 1.5}" height="${r.h - 1.5}" rx="18" fill="${c}" fill-opacity="${p.groupFillOpacity}" stroke="${opts.selected ? p.accent : c}" stroke-opacity="${opts.selected ? 1 : 0.55}" stroke-width="${opts.selected ? 2 : 1.5}" stroke-dasharray="${opts.selected ? '' : '7 5'}"/>`,
     `<rect x="12" y="9" width="${labelW}" height="22" rx="11" fill="${c}" fill-opacity="0.14"/>`,
     iconSvg(GROUP_ICONS[g.kind] ?? 'Square', 19, 13, 14, c, 2.2),
     `<text x="39" y="24.5" font-family="${FONT}" font-size="12" font-weight="650" fill="${c}">${escXml(g.label)}</text>`,

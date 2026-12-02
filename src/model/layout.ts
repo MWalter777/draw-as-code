@@ -1,5 +1,5 @@
 import ELK, { type ElkNode, type ElkExtendedEdge } from 'elkjs/lib/elk.bundled.js';
-import type { Diagram, DNode } from './types';
+import type { DGroup, Diagram, DNode } from './types';
 import { GROUP_HEADER, GROUP_PAD, computeGroupRects, contains } from './geometry';
 import { shapeOf } from '../library/shapes';
 
@@ -9,6 +9,7 @@ const isAlgorithm = (d: Diagram) => d.nodes.some((n) => shapeOf(n.kind).category
 
 /** Full automatic layout using ELK's layered algorithm with nested groups. */
 export async function autoLayout(d: Diagram): Promise<Diagram> {
+  if (d.groups.some((g) => g.kind === 'lane')) return laneLayout(d);
   const groupIds = new Set(d.groups.map((g) => g.id));
   const elkNodes = new Map<string, ElkNode>();
   const root: ElkNode = {
@@ -81,6 +82,95 @@ export async function autoLayout(d: Diagram): Promise<Diagram> {
 }
 
 /**
+ * Swimlane layout. Every lane is a band across the diagram (a column when direction is TB).
+ * 1. Lay out all nodes without groups: that fixes each node's position along the flow.
+ * 2. Inside each lane, pack its nodes into as few rows as possible without overlaps.
+ * 3. Stack the lanes, touching, in the order they were written (lanes in a pool stay together).
+ */
+async function laneLayout(d: Diagram): Promise<Diagram> {
+  // Lanes are written lane by lane, not in process order. Flowchart layouts follow the written
+  // order, so hand the flat pass the nodes in the order the flows visit them.
+  const rank = new Map<string, number>();
+  for (const f of d.flows) for (const s of f.steps) for (const id of [s.from, s.to]) if (!rank.has(id)) rank.set(id, rank.size);
+  const first = (id: string) => rank.get(id) ?? rank.size + d.nodes.findIndex((n) => n.id === id);
+  // Topological order (a step comes after everything that leads to it); ties and loops are
+  // settled by the order the flows visit the nodes.
+  const indeg = new Map(d.nodes.map((n) => [n.id, 0]));
+  for (const e of d.edges) if (e.from !== e.to) indeg.set(e.to, (indeg.get(e.to) ?? 0) + 1);
+  const order = new Map<string, number>();
+  const left = new Set(d.nodes.map((n) => n.id));
+  while (left.size) {
+    const ready = [...left].filter((id) => indeg.get(id) === 0);
+    const next = (ready.length ? ready : [...left]).sort((a, b) => first(a) - first(b))[0];
+    left.delete(next);
+    order.set(next, order.size);
+    for (const e of d.edges) if (e.from === next && left.has(e.to)) indeg.set(e.to, indeg.get(e.to)! - 1);
+  }
+  const at = (id: string) => order.get(id) ?? first(id);
+  const flat = await autoLayout({
+    ...d,
+    groups: [],
+    nodes: [...d.nodes].sort((a, b) => at(a.id) - at(b.id)).map((n) => ({ ...n, groupId: undefined })),
+    edges: [...d.edges].sort((a, b) => at(a.from) - at(b.from)),
+  });
+  const pos = new Map(flat.nodes.map((n) => [n.id, n]));
+  const tb = d.direction === 'TB';
+  // along = position in the flow direction, across = position across the lanes.
+  const along = (n: DNode) => (tb ? pos.get(n.id)!.y : pos.get(n.id)!.x);
+  const size = (n: DNode) => (tb ? n.h : n.w);
+  const thick = (n: DNode) => (tb ? n.w : n.h);
+  const GAP = 36;
+  // A pool without lanes (a single participant) is one band itself.
+  const isBand = (g: DGroup) => g.kind === 'lane' || (g.kind === 'pool' && !d.groups.some((c) => c.parentId === g.id && c.kind === 'lane'));
+  const laneOf = (n: DNode) => {
+    let g = d.groups.find((x) => x.id === n.groupId);
+    const seen = new Set<string>();
+    while (g && !isBand(g) && !seen.has(g.id)) { seen.add(g.id); g = d.groups.find((x) => x.id === g!.parentId); }
+    return g && isBand(g) ? g.id : undefined;
+  };
+  const lanes = d.groups.filter(isBand);
+  // Lanes of the same pool next to each other, pools in the order written.
+  const parentOrder = [...new Set(lanes.map((l) => l.parentId ?? ''))];
+  lanes.sort((a, b) => parentOrder.indexOf(a.parentId ?? '') - parentOrder.indexOf(b.parentId ?? ''));
+
+  const placed = new Map<string, { x: number; y: number }>();
+  const groups = d.groups.map((g) => ({ ...g }));
+  let cursor = 0;
+  let prevParent: string | undefined;
+  for (const lane of lanes) {
+    if (prevParent !== undefined && prevParent !== (lane.parentId ?? '')) cursor += GROUP_PAD * 2 + GROUP_HEADER; // gap between pools
+    prevParent = lane.parentId ?? '';
+    const members = d.nodes.filter((n) => laneOf(n) === lane.id).sort((a, b) => pos.get(a.id)![tb ? 'x' : 'y'] - pos.get(b.id)![tb ? 'x' : 'y']);
+    const rows: { start: number; end: number }[][] = [];
+    const rowOf = new Map<string, number>();
+    for (const n of members) {
+      const s = along(n), e = s + size(n);
+      let r = rows.findIndex((row) => row.every((o) => e + 24 <= o.start || s >= o.end + 24));
+      if (r < 0) { rows.push([]); r = rows.length - 1; }
+      rows[r].push({ start: s, end: e });
+      rowOf.set(n.id, r);
+    }
+    const rowThick = Math.max(...members.map(thick), tb ? 176 : 64);
+    const inner = tb ? GROUP_PAD : GROUP_PAD + GROUP_HEADER;
+    for (const n of members) {
+      const across = cursor + inner + rowOf.get(n.id)! * (rowThick + GAP);
+      placed.set(n.id, tb ? { x: across, y: along(n) } : { x: along(n), y: across });
+    }
+    const content = members.length ? rows.length * rowThick + (rows.length - 1) * GAP : 60;
+    const span = inner + content + GROUP_PAD;
+    const g = groups.find((x) => x.id === lane.id)!;
+    if (!members.length) Object.assign(g, tb ? { x: cursor, y: 0, w: span, h: 200 } : { x: 0, y: cursor, w: 240, h: span });
+    cursor += span;
+  }
+  // Nodes outside every lane go before the first lane.
+  for (const n of d.nodes) {
+    if (placed.has(n.id)) continue;
+    placed.set(n.id, tb ? { x: -(n.w + 80), y: along(n) } : { x: along(n), y: -(n.h + 80) });
+  }
+  return { ...d, groups, nodes: d.nodes.map((n) => ({ ...n, x: Math.round(placed.get(n.id)!.x), y: Math.round(placed.get(n.id)!.y) })) };
+}
+
+/**
  * Carry positions from the previous model into a freshly parsed one (matched by id).
  * Returns ids of nodes that had no previous position.
  */
@@ -90,7 +180,7 @@ export function mergeLayout(prev: Diagram | null, next: Diagram): { diagram: Dia
   const unplaced: string[] = [];
   const nodes = next.nodes.map((n) => {
     const o = old.get(n.id);
-    if (o) return { ...n, x: o.x, y: o.y, w: o.w, h: o.h };
+    if (o) return n.fields?.length || o.fields?.length ? { ...n, x: o.x, y: o.y } : { ...n, x: o.x, y: o.y, w: o.w, h: o.h };
     unplaced.push(n.id);
     return n;
   });

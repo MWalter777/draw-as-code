@@ -5,6 +5,7 @@ import {
   Table2, FileText, Shapes, ListOrdered, Parentheses, Brackets, Package, Bell, CircleDot, Webhook,
   Play, Flag, RectangleHorizontal, GitBranch, Repeat, ArrowLeftRight, CornerDownRight, Variable, Columns3, SquareStack, Hash, GitFork, Circle,
   PersonStanding, Target, SquareDashed,
+  CirclePlay, CircleStop, Timer, Mail, ClipboardList, Layers2, X, Plus, Rows3, Archive, Users, Disc3, Warehouse, Waypoints, EthernetPort, Laptop, Earth, Wifi, Lock, Briefcase, ServerCog,
 } from 'lucide';
 
 type IconNode = [string, Record<string, string | number>][];
@@ -16,6 +17,7 @@ const ICONS: Record<string, IconNode> = {
   Table2, FileText, Shapes, ListOrdered, Parentheses, Brackets, Package, Bell, CircleDot, Webhook,
   Play, Flag, RectangleHorizontal, GitBranch, Repeat, ArrowLeftRight, CornerDownRight, Variable, Columns3, SquareStack, Hash, GitFork, Circle,
   PersonStanding, Target, SquareDashed,
+  CirclePlay, CircleStop, Timer, Mail, ClipboardList, Layers2, X, Plus, Rows3, Archive, Users, Disc3, Warehouse, Waypoints, EthernetPort, Laptop, Earth, Wifi, Lock, Briefcase, ServerCog,
 } as unknown as Record<string, IconNode>;
 
 const esc = (v: string | number) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -31,5 +33,5 @@ export function iconSvg(name: string, x: number, y: number, size: number, color:
 }
 
 export const GROUP_ICONS: Record<string, string> = {
-  region: 'MapPin', vpc: 'Network', zone: 'Grid2x2', subnet: 'Layers', cluster: 'Boxes', namespace: 'FolderTree', asg: 'Scaling', system: 'SquareDashed', group: 'Square',
+  region: 'MapPin', vpc: 'Network', zone: 'Grid2x2', subnet: 'Layers', cluster: 'Boxes', namespace: 'FolderTree', asg: 'Scaling', system: 'SquareDashed', pool: 'Briefcase', lane: 'Rows3', host: 'ServerCog', group: 'Square',
 };

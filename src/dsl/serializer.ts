@@ -16,6 +16,7 @@ export function serialize(d: Diagram): string {
     if (n.label !== n.id) s += ` ${quote(n.label)}`;
     if (n.color) s += ` color=${n.color}`;
     if (n.comment) s += ` comment=${quote(n.comment)}`;
+    if (n.fields?.length) s += ` {\n${n.fields.map((f) => `${indent}  ${f}`).join('\n')}\n${indent}}`;
     return s;
   };
 

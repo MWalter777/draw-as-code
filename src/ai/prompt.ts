@@ -22,6 +22,21 @@ ${SHAPES.map((s) => `- ${s.kind}: ${s.title}`).join('\n')}
 }
 Group kinds: ${GROUPS.map((g) => g.kind).join(', ')}
 
+## Entities with fields (ERD, database schema, UML class)
+entity users "Users" {
+  id uuid PK
+  email text UK
+  team_id uuid FK
+}
+Any node can list fields this way, one per line: name, then type and flags (PK, FK, UK, NN).
+
+## Swimlanes (BPMN, workflows): lanes stack as bands, optionally inside a pool
+pool shop "Shop" {
+  lane sales "Sales" {
+    task quote "Send quote"
+  }
+}
+
 ## Edges (declare every connection that a flow will use)
 a -> b : label        # synchronous call
 a ~> b : label        # asynchronous message / event

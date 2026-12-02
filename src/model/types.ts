@@ -12,9 +12,10 @@ export type NodeKind =
   | 'start' | 'end' | 'process' | 'decision' | 'loop' | 'io' | 'call'
   | 'variable' | 'array' | 'stack' | 'hashmap' | 'treenode' | 'vertex'
   | 'actor' | 'usecase'
+  | 'startevent' | 'endevent' | 'timer' | 'msgevent' | 'task' | 'subprocess' | 'xor' | 'parallel' | 'dataobject' | 'entity' | 'datastore' | 'extentity' | 'image' | 'registry' | 'volume' | 'router' | 'switch' | 'workstation' | 'internet' | 'wifi' | 'vpn'
   | 'external' | 'box';
 
-export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'system' | 'group';
+export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'system' | 'pool' | 'lane' | 'host' | 'group';
 
 export type EdgeStyle = 'sync' | 'async' | 'emphasis';
 
@@ -30,6 +31,8 @@ export interface DNode {
   color?: string;
   /** User comment about this node: shown in a bubble while a flow reaches it, and in exports. */
   comment?: string;
+  /** Field rows (ERD entities, tables, classes): "name type FLAGS", one per row. */
+  fields?: string[];
 }
 
 export interface DGroup {
@@ -89,6 +92,11 @@ export interface Point { x: number; y: number }
 
 export const NODE_W = 176;
 export const NODE_H = 64;
+/** Nodes with fields grow to fit them: a header plus one row per field. */
+export const FIELD_HEADER = 44;
+export const FIELD_ROW = 22;
+export const FIELDS_W = 232;
+export const fieldsHeight = (count: number) => FIELD_HEADER + count * FIELD_ROW + 8;
 export const DEFAULT_STEP_MS = 1000;
 
 export function emptyDiagram(name = 'Untitled diagram'): Diagram {

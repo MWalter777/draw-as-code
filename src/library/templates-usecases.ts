@@ -1,7 +1,7 @@
 import type { Template } from './templates';
 
 /**
- * Use case diagrams (UML): actors outside a system boundary, use cases (ellipses) inside it.
+ * UML: use case diagrams, a class diagram and an activity diagram. Use case diagrams: actors outside a system boundary, use cases (ellipses) inside it.
  * Dashed arrows labelled «include» point from a use case to a step it always runs; «extend»
  * points from an optional step to the use case it extends. Each flow plays one scenario.
  */
@@ -9,7 +9,7 @@ export const USECASE_TEMPLATES: Template[] = [
   {
     id: 'usecase-shop',
     name: 'Online shop use cases',
-    category: 'Use cases',
+    category: 'UML',
     description: 'What customers and admins do with an online shop: browse, check out, pay, track orders, manage the catalog.',
     dsl: `title "Online shop: use cases"
 direction LR
@@ -62,7 +62,7 @@ flow "Admin at work" color=#f59e0b {
   {
     id: 'usecase-atm',
     name: 'ATM use cases',
-    category: 'Use cases',
+    category: 'UML',
     description: 'The classic UML example: customers withdraw and deposit, every action includes signing in with a card and PIN.',
     dsl: `title "ATM: use cases"
 direction LR
@@ -119,7 +119,7 @@ flow "Technician refills" color=#10b981 {
   {
     id: 'usecase-booking',
     name: 'Hotel booking use cases',
-    category: 'Use cases',
+    category: 'UML',
     description: 'Guests search, book and cancel rooms; the front desk checks them in and out; payments go to an outside gateway.',
     dsl: `title "Hotel booking: use cases"
 direction LR
@@ -171,6 +171,95 @@ flow "Stay at the hotel" color=#8b5cf6 {
   desk -> checkout "Final bill"
   checkout -> gateway "Charge the rest"
   desk <- checkout "Paid"
+}`,
+  },
+  {
+    id: 'uml-class-library',
+    name: 'Library system (UML class diagram)',
+    category: 'UML',
+    description: 'Classes with attributes and methods, an interface, and the associations between books, copies, members and loans.',
+    dsl: `title "Library system (UML class diagram)"
+direction LR
+
+class book "Book" comment="A title in the catalogue; it knows its physical copies" {
+  isbn String
+  title String
+  copies() List
+}
+class copy "Copy" comment="One physical copy of a book, with its own barcode" {
+  barcode String
+  isAvailable() bool
+}
+class member "Member" comment="A library member who can borrow copies" {
+  name String
+  borrow(copy) Loan
+}
+interface notifiable "«interface» Notifiable" comment="An interface: anything that can receive reminders" {
+  notify(message) void
+}
+class loan "Loan" comment="Links one copy to one member until it is returned" {
+  due Date
+  returned Date
+  isLate() bool
+}
+
+book -> copy : 1 to *
+member -> loan : 1 to *
+copy -> loan : 1 to 0..1
+member ~> notifiable : implements
+
+flow "member.borrow(copy)" color=#2563eb {
+  book -> copy "copies()" note="Associations show which objects know each other, with multiplicities"
+  copy -> loan "isAvailable() = true"
+  member -> loan "borrow(copy) creates a Loan" note="One member has many loans; one copy has at most one open loan"
+  member -> notifiable "notify(\\"Due on 12 May\\")" note="Dashed arrow: Member implements the Notifiable interface"
+}`,
+  },
+  {
+    id: 'uml-activity-checkout',
+    name: 'Checkout (UML activity diagram)',
+    category: 'UML',
+    description: 'An activity diagram with a decision and a fork/join: charge the card and reserve stock at the same time.',
+    dsl: `title "Checkout (UML activity diagram)"
+direction TB
+
+start buy "Customer clicks Buy" comment="Initial node: the activity starts here"
+process validate "Validate cart" comment="Prices, quantities and address are checked"
+decision stock "All items in stock?" comment="Decision node: the guard on each arrow picks the path"
+end sorry "Show 'out of stock'" comment="Final node of the failure path"
+parallel fork "Fork" comment="Fork bar: the flow splits into parallel actions"
+process charge "Charge card" comment="Payment runs in parallel with the stock reservation"
+process reserve "Reserve stock" comment="Items are held so nobody else buys them"
+parallel join "Join" comment="Join bar: waits for every incoming action"
+process confirm "Send confirmation" comment="Email with the order number and the receipt"
+end done "Order placed" comment="Final node: the activity ends"
+
+buy -> validate
+validate -> stock
+stock -> sorry : no
+stock -> fork : yes
+fork -> charge
+fork -> reserve
+charge -> join
+reserve -> join
+join -> confirm
+confirm -> done
+
+flow "Successful checkout" color=#2563eb {
+  buy -> validate
+  validate -> stock
+  stock -> fork "yes"
+  fork -> charge note="Fork: both actions run at the same time"
+  & fork -> reserve
+  charge -> join
+  & reserve -> join note="Join: continue only when both are finished"
+  join -> confirm
+  confirm -> done
+}
+
+flow "Out of stock" color=#f43f5e {
+  validate -> stock
+  stock -> sorry "no"
 }`,
   },
 ];

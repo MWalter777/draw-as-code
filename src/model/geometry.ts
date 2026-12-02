@@ -29,6 +29,48 @@ export function computeGroupRects(d: Diagram): Map<string, Rect> {
     return r;
   };
   for (const g of d.groups) calc(g);
+  // Sibling lanes line up: same left edge and width (LR), or same top and height (TB).
+  const lanesByParent = new Map<string, DGroup[]>();
+  for (const g of d.groups) if (g.kind === 'lane') {
+    const k = g.parentId ?? '';
+    lanesByParent.set(k, [...(lanesByParent.get(k) ?? []), g]);
+  }
+  for (const lanes of lanesByParent.values()) {
+    const rs = lanes.map((g) => out.get(g.id)!);
+    if (d.direction === 'TB') {
+      const top = Math.min(...rs.map((r) => r.y)), bottom = Math.max(...rs.map((r) => r.y + r.h));
+      for (const r of rs) { r.y = top; r.h = bottom - top; }
+    } else {
+      const left = Math.min(...rs.map((r) => r.x)), right = Math.max(...rs.map((r) => r.x + r.w));
+      for (const r of rs) { r.x = left; r.w = right - left; }
+    }
+  }
+  // A pool wraps its (now aligned) lanes.
+  for (const g of d.groups) if (g.kind === 'pool') {
+    const kids = d.groups.filter((c) => c.parentId === g.id && c.kind === 'lane').map((c) => out.get(c.id)!);
+    if (kids.length) {
+      const u = union([...kids, ...d.nodes.filter((n) => n.groupId === g.id)]);
+      out.set(g.id, { x: u.x - GROUP_PAD / 2, y: u.y - GROUP_PAD / 2 - GROUP_HEADER, w: u.w + GROUP_PAD, h: u.h + GROUP_PAD + GROUP_HEADER });
+    }
+  }
+  // Stacked pools (BPMN participants) share one width too.
+  const pools = d.groups.filter((g) => g.kind === 'pool' && !g.parentId).map((g) => out.get(g.id)!);
+  if (pools.length > 1) {
+    if (d.direction === 'TB') {
+      const top = Math.min(...pools.map((r) => r.y)), bottom = Math.max(...pools.map((r) => r.y + r.h));
+      for (const r of pools) { r.y = top; r.h = bottom - top; }
+    } else {
+      const l = Math.min(...pools.map((r) => r.x)), r2 = Math.max(...pools.map((r) => r.x + r.w));
+      for (const r of pools) { r.x = l; r.w = r2 - l; }
+    }
+  }
+  // Lanes fill their pool.
+  for (const g of d.groups) if (g.kind === 'lane' && g.parentId) {
+    const pr = out.get(g.parentId), r = out.get(g.id)!;
+    if (!pr || d.groups.find((x) => x.id === g.parentId)?.kind !== 'pool') continue;
+    if (d.direction === 'TB') { r.y = pr.y + GROUP_PAD / 2 + GROUP_HEADER; r.h = pr.h - GROUP_PAD - GROUP_HEADER; }
+    else { r.x = pr.x + GROUP_PAD / 2; r.w = pr.w - GROUP_PAD; }
+  }
   return out;
 }
 

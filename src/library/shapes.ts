@@ -1,6 +1,6 @@
 import type { GroupKind, NodeKind } from '../model/types';
 
-export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'security' | 'code' | 'algorithm' | 'usecase' | 'external';
+export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'security' | 'code' | 'algorithm' | 'usecase' | 'business' | 'external';
 
 export interface ShapeDef {
   kind: NodeKind;
@@ -23,6 +23,7 @@ export const CATEGORY_META: Record<Category, { title: string; color: string; col
   code: { title: 'Code / Design patterns', color: '#0d9488', color2: '#2dd4bf' },
   algorithm: { title: 'Algorithms & flowcharts', color: '#ea580c', color2: '#fb923c' },
   usecase: { title: 'Use cases (UML)', color: '#2563eb', color2: '#60a5fa' },
+  business: { title: 'Business process (BPMN)', color: '#0891b2', color2: '#22d3ee' },
   external: { title: 'External', color: '#64748b', color2: '#94a3b8' },
 };
 
@@ -39,7 +40,7 @@ export const SHAPES: ShapeDef[] = [
 
   { kind: 'service', title: 'Microservice', category: 'compute', icon: 'Box', aliases: ['svc', 'microservice', 'ms'], keywords: ['service', 'api', 'microservice', 'backend', 'svc'] },
   { kind: 'function', title: 'Function', category: 'compute', icon: 'SquareFunction', aliases: ['fn', 'lambda', 'serverless'], keywords: ['lambda', 'function', 'serverless', 'faas'] },
-  { kind: 'container', title: 'Container', category: 'compute', icon: 'Container', aliases: ['pod', 'docker'], keywords: ['container', 'docker', 'pod', 'ecs', 'fargate', 'task'] },
+  { kind: 'container', title: 'Container', category: 'compute', icon: 'Container', aliases: ['pod', 'docker'], keywords: ['container', 'docker', 'pod', 'ecs', 'fargate'] },
   { kind: 'worker', title: 'Worker / job', category: 'compute', icon: 'Cog', aliases: ['job', 'cron', 'consumer'], keywords: ['worker', 'job', 'cron', 'consumer', 'batch', 'scheduler'] },
   { kind: 'server', title: 'Server / VM', category: 'compute', icon: 'Server', aliases: ['vm', 'host', 'instance', 'ec2'], keywords: ['server', 'vm', 'ec2', 'instance', 'host', 'compute_engine', 'virtual machine'] },
 
@@ -88,6 +89,28 @@ export const SHAPES: ShapeDef[] = [
   { kind: 'actor', title: 'Actor', category: 'usecase', icon: 'PersonStanding', aliases: ['role', 'stakeholder'], keywords: ['actor', 'stakeholder'] },
   { kind: 'usecase', title: 'Use case', category: 'usecase', icon: 'Target', aliases: ['uc', 'goal'], keywords: ['use case', 'usecase'] },
 
+  { kind: 'startevent', title: 'Start event', category: 'business', icon: 'CirclePlay', aliases: ['bpmnstart', 'trigger'], keywords: ['start event'] },
+  { kind: 'endevent', title: 'End event', category: 'business', icon: 'CircleStop', aliases: ['bpmnend'], keywords: ['end event'] },
+  { kind: 'timer', title: 'Timer event', category: 'business', icon: 'Timer', aliases: ['wait', 'deadline'], keywords: ['timer event'] },
+  { kind: 'msgevent', title: 'Message event', category: 'business', icon: 'Mail', aliases: ['messageevent', 'signal'], keywords: ['message event'] },
+  { kind: 'task', title: 'Task', category: 'business', icon: 'ClipboardList', aliases: ['activity'], keywords: ['task'] },
+  { kind: 'subprocess', title: 'Sub-process', category: 'business', icon: 'Layers2', aliases: ['subflow'], keywords: ['sub-process', 'subprocess'] },
+  { kind: 'xor', title: 'Exclusive gateway (XOR)', category: 'business', icon: 'X', aliases: ['exclusive', 'choice'], keywords: ['exclusive gateway', 'xor gateway'] },
+  { kind: 'parallel', title: 'Parallel gateway (AND)', category: 'business', icon: 'Plus', aliases: ['andgateway', 'fork', 'join'], keywords: ['parallel gateway', 'and gateway'] },
+  { kind: 'dataobject', title: 'Data object', category: 'business', icon: 'FileText', aliases: ['dataobj', 'form'], keywords: ['data object'] },
+  { kind: 'entity', title: 'Entity (ERD)', category: 'data', icon: 'Rows3', aliases: ['ent', 'model'], keywords: ['entity'] },
+  { kind: 'datastore', title: 'Data store (DFD)', category: 'data', icon: 'Archive', aliases: ['store'], keywords: ['data store'] },
+  { kind: 'extentity', title: 'External entity (DFD)', category: 'external', icon: 'Users', aliases: ['source', 'sink', 'terminator'], keywords: ['external entity'] },
+  { kind: 'image', title: 'Container image', category: 'compute', icon: 'Disc3', aliases: ['dockerimage', 'dockerfile'], keywords: ['docker image', 'container image'] },
+  { kind: 'registry', title: 'Image registry', category: 'compute', icon: 'Warehouse', aliases: ['dockerhub', 'ecr', 'gcr', 'acr'], keywords: ['container registry', 'docker hub'] },
+  { kind: 'volume', title: 'Volume', category: 'compute', icon: 'HardDrive', aliases: ['vol', 'pv', 'disk'], keywords: ['volume', 'persistent volume'] },
+  { kind: 'router', title: 'Router', category: 'edge', icon: 'Waypoints', aliases: ['gatewayrouter'], keywords: ['router'] },
+  { kind: 'switch', title: 'Network switch', category: 'edge', icon: 'EthernetPort', aliases: ['l2', 'l3'], keywords: ['network switch', 'switch'] },
+  { kind: 'workstation', title: 'Workstation / laptop', category: 'client', icon: 'Laptop', aliases: ['pc', 'laptop', 'computer'], keywords: ['workstation', 'laptop'] },
+  { kind: 'internet', title: 'Internet', category: 'edge', icon: 'Earth', aliases: ['wan', 'isp'], keywords: ['internet'] },
+  { kind: 'wifi', title: 'Wi-Fi access point', category: 'edge', icon: 'Wifi', aliases: ['ap', 'wireless'], keywords: ['access point', 'wifi'] },
+  { kind: 'vpn', title: 'VPN gateway', category: 'edge', icon: 'Lock', aliases: ['tunnel', 'ipsec', 'wireguard'], keywords: ['vpn'] },
+
   { kind: 'external', title: 'External API', category: 'external', icon: 'Cloud', aliases: ['ext', 'thirdparty', 'saas'], keywords: ['external', 'third party', '3rd party', 'stripe', 'twilio', 'saas', 'partner'] },
   { kind: 'box', title: 'Generic box', category: 'external', icon: 'Square', aliases: ['node', 'generic'], keywords: [] },
 ];
@@ -103,6 +126,9 @@ export const GROUPS: GroupDef[] = [
   { kind: 'namespace', title: 'Namespace', color: '#3b82f6', aliases: ['ns'] },
   { kind: 'asg', title: 'Autoscaling group', color: '#f59e0b', aliases: ['autoscaling', 'scaleset'] },
   { kind: 'system', title: 'System boundary', color: '#2563eb', aliases: ['boundary'] },
+  { kind: 'pool', title: 'Pool', color: '#0891b2', aliases: ['bpmnpool', 'organization'] },
+  { kind: 'lane', title: 'Lane / swimlane', color: '#0891b2', aliases: ['swimlane'] },
+  { kind: 'host', title: 'Docker host', color: '#2496ed', aliases: ['dockerhost', 'compose'] },
   { kind: 'group', title: 'Group', color: '#64748b', aliases: ['box'] },
 ];
 

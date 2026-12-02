@@ -337,6 +337,18 @@ export const SHAPE_DOCS: Record<NodeKind, ShapeDoc> = {
     how: 'Connect vertices with edges; put weights or distances in the connection labels.',
     examples: ['City A', 'Router', 'Page in a crawl'],
   },
+  actor: {
+    what: 'Someone or something outside the system that uses it: a person in a role, or another system.',
+    use: 'The starting point of a use case diagram: who wants something from the system.',
+    how: 'Put actors outside the system boundary and connect each one to the use cases it starts.',
+    examples: ['Customer', 'Admin', 'Payment provider'],
+  },
+  usecase: {
+    what: 'One goal an actor reaches with the system, named as a verb phrase.',
+    use: 'Lists what the system does for its users, without saying how.',
+    how: 'Put use cases inside a system boundary. Use a dashed arrow labelled «include» for a step that always happens, «extend» for an optional one.',
+    examples: ['Place order', 'Reset password', 'Book a room'],
+  },
   external: {
     what: 'A system run by someone else that you call over the internet.',
     use: 'Marks dependencies you do not control: their outages and limits affect you.',
@@ -359,6 +371,7 @@ export const GROUP_DOCS: Record<GroupKind, { what: string; use: string }> = {
   cluster: { what: 'A group of machines managed together, e.g. a Kubernetes cluster.', use: 'Shows what runs on shared, orchestrated infrastructure.' },
   namespace: { what: 'A logical partition inside a cluster or codebase.', use: 'Groups things owned by the same team or feature.' },
   asg: { what: 'An autoscaling group: identical servers added or removed with the load.', use: 'Shows the part of the system that grows and shrinks automatically.' },
+  system: { what: 'The edge of the system in a use case diagram: what is inside is built by you.', use: 'Separates the use cases (inside) from the actors (outside).' },
   group: { what: 'A generic boundary around related elements.', use: 'Use it for any logical grouping, such as a bounded context or a package.' },
 };
 

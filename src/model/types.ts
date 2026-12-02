@@ -11,9 +11,10 @@ export type NodeKind =
   | 'event' | 'state' | 'endpoint'
   | 'start' | 'end' | 'process' | 'decision' | 'loop' | 'io' | 'call'
   | 'variable' | 'array' | 'stack' | 'hashmap' | 'treenode' | 'vertex'
+  | 'actor' | 'usecase'
   | 'external' | 'box';
 
-export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'group';
+export type GroupKind = 'vpc' | 'region' | 'zone' | 'subnet' | 'cluster' | 'namespace' | 'asg' | 'system' | 'group';
 
 export type EdgeStyle = 'sync' | 'async' | 'emphasis';
 

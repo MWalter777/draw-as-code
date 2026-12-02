@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, FilePlus2, LayoutTemplate, ListChecks, Search, Shapes, Trash2, FolderOpen, X } from 'lucide-react';
+import { ChevronRight, Copy, FilePlus2, LayoutTemplate, ListChecks, Search, Shapes, Trash2, FolderOpen, X } from 'lucide-react';
 import { CATEGORY_META, GROUPS, SHAPES, type Category } from '../library/shapes';
 import { categoryTitle, groupTitle, shapeDoc, shapeTitle, templateCategoryTitle, templateText, tr } from '../i18n';
 import { useLocale, useT } from '../store/locale';
@@ -55,15 +55,58 @@ function TabBtn({ active, onClick, icon, label }: { active: boolean; onClick: ()
   );
 }
 
+/**
+ * Which collapsible sections are open, remembered per browser under `key`. The first visit
+ * opens `defaults` (the everyday categories), so the panel starts short.
+ */
+function useOpenSections(key: string, defaults: string[]) {
+  const [open, setOpen] = useState<Set<string>>(() => new Set(defaults));
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(key) ?? 'null');
+      if (Array.isArray(v)) setOpen(new Set(v.filter((x) => typeof x === 'string')));
+    } catch { /* storage blocked or bad value */ }
+  }, [key]);
+  const toggle = (id: string) => setOpen((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    try { localStorage.setItem(key, JSON.stringify([...next])); } catch { /* storage blocked */ }
+    return next;
+  });
+  return { open, toggle };
+}
+
+function Section({ id, title, count, open, onToggle, children, testId, list = false }: { id: string; title: string; count: number; open: boolean; onToggle: () => void; children: React.ReactNode; testId?: string; list?: boolean }) {
+  return (
+    <section className="border-b border-[var(--border)] last:border-b-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center gap-1.5 px-1 py-2 text-left text-[10.5px] font-semibold uppercase tracking-wider text-[var(--muted)] hover:text-[var(--text)]"
+        data-testid={testId ?? `lib-sec-${id}`}
+      >
+        <ChevronRight size={13} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        <span className="rounded-full bg-[var(--hover)] px-1.5 text-[10px] font-medium normal-case tracking-normal">{count}</span>
+      </button>
+      {open && <div className={list ? 'grid gap-1.5 pb-2.5' : 'grid grid-cols-3 gap-1 pb-2.5'}>{children}</div>}
+    </section>
+  );
+}
+
 function ShapePalette() {
   const [q, setQ] = useState('');
+  const { open, toggle } = useOpenSections('dac:lib-open', ['client', 'compute', 'data']);
   const rf = useReactFlow();
   const t = useT();
   const locale = useLocale((s) => s.locale);
   const filter = (text: string) => text.toLowerCase().includes(q.toLowerCase());
   const shapes = SHAPES.filter((s) => !q || filter(s.title) || filter(shapeTitle(s.kind, locale)) || filter(s.kind) || s.aliases.some(filter) || s.keywords.some(filter));
-  const groups = GROUPS.filter((g) => !q || filter(g.title) || filter(groupTitle(g.kind, locale)) || filter(g.kind));
+  const groups = GROUPS.filter((g) => !q || filter(g.title) || filter(groupTitle(g.kind, locale)) || filter(g.kind) || g.aliases.some(filter));
   const cats = Object.keys(CATEGORY_META) as Category[];
+  // While searching, every matching category is shown open.
+  const isOpen = (id: string) => !!q || open.has(id);
 
   const center = () => {
     const el = document.querySelector('.react-flow') as HTMLElement | null;
@@ -74,7 +117,7 @@ function ShapePalette() {
 
   return (
     <div className="p-3">
-      <label className="mb-3 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5">
+      <label className="mb-1 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5">
         <Search size={14} className="text-[var(--muted)]" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.searchShapes')} className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[var(--muted)]" />
       </label>
@@ -82,50 +125,45 @@ function ShapePalette() {
         const items = shapes.filter((s) => s.category === c);
         if (!items.length) return null;
         return (
-          <section key={c} className="mb-3">
-            <h4 className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--muted)]">{categoryTitle(c, locale)}</h4>
-            <div className="grid grid-cols-2 gap-1.5">
-              {items.map((s) => (
-                <button
-                  key={s.kind}
-                  draggable
-                  onDragStart={(e) => { e.dataTransfer.setData(DND_MIME, `node:${s.kind}`); e.dataTransfer.effectAllowed = 'copy'; }}
-                  onClick={() => { addNode(s.kind, center()); closeOnPhone(); }}
-                  title={t('lib.shapeTip', { title: shapeTitle(s.kind, locale), what: shapeDoc(s.kind, locale).what, use: shapeDoc(s.kind, locale).use, code: `${s.kind}${s.aliases.length ? ` (${s.aliases.join(', ')})` : ''}` })}
-                  className="dac-shape-btn group"
-                  data-testid={`shape-${s.kind}`}
-                >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(135deg, ${CATEGORY_META[c].color2}, ${CATEGORY_META[c].color})` }}>
-                    <svg width="16" height="16" dangerouslySetInnerHTML={{ __html: iconSvg(s.icon, 0, 0, 16, '#fff', 2.2) }} />
-                  </span>
-                  <span className="truncate text-left text-[12px] font-medium">{shapeTitle(s.kind, locale)}</span>
-                </button>
-              ))}
-            </div>
-          </section>
+          <Section key={c} id={c} title={categoryTitle(c, locale)} count={items.length} open={isOpen(c)} onToggle={() => toggle(c)}>
+            {items.map((s) => (
+              <button
+                key={s.kind}
+                draggable
+                onDragStart={(e) => { e.dataTransfer.setData(DND_MIME, `node:${s.kind}`); e.dataTransfer.effectAllowed = 'copy'; }}
+                onClick={() => { addNode(s.kind, center()); closeOnPhone(); }}
+                title={t('lib.shapeTip', { title: shapeTitle(s.kind, locale), what: shapeDoc(s.kind, locale).what, use: shapeDoc(s.kind, locale).use, code: `${s.kind}${s.aliases.length ? ` (${s.aliases.join(', ')})` : ''}` })}
+                className="dac-shape-tile"
+                data-testid={`shape-${s.kind}`}
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(135deg, ${CATEGORY_META[c].color2}, ${CATEGORY_META[c].color})` }}>
+                  <svg width="16" height="16" dangerouslySetInnerHTML={{ __html: iconSvg(s.icon, 0, 0, 16, '#fff', 2.2) }} />
+                </span>
+                <span className="line-clamp-2 w-full break-words text-center text-[10.5px] font-medium leading-[1.2]">{shapeTitle(s.kind, locale)}</span>
+              </button>
+            ))}
+          </Section>
         );
       })}
       {groups.length > 0 && (
-        <section className="mb-3">
-          <h4 className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--muted)]">{t('lib.containers')}</h4>
-          <div className="grid grid-cols-2 gap-1.5">
-            {groups.map((g) => (
-              <button
-                key={g.kind}
-                draggable
-                onDragStart={(e) => { e.dataTransfer.setData(DND_MIME, `group:${g.kind}`); e.dataTransfer.effectAllowed = 'copy'; }}
-                onClick={() => { addGroup(g.kind, center()); closeOnPhone(); }}
-                className="dac-shape-btn"
-                title={t('lib.containerTip', { title: groupTitle(g.kind, locale) })}
-              >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-[1.5px] border-dashed" style={{ borderColor: g.color, background: `${g.color}14` }}>
-                  <svg width="14" height="14" dangerouslySetInnerHTML={{ __html: iconSvg(GROUP_ICONS[g.kind], 0, 0, 14, g.color, 2.2) }} />
-                </span>
-                <span className="truncate text-left text-[12px] font-medium">{groupTitle(g.kind, locale)}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        <Section id="containers" title={t('lib.containers')} count={groups.length} open={isOpen('containers')} onToggle={() => toggle('containers')}>
+          {groups.map((g) => (
+            <button
+              key={g.kind}
+              draggable
+              onDragStart={(e) => { e.dataTransfer.setData(DND_MIME, `group:${g.kind}`); e.dataTransfer.effectAllowed = 'copy'; }}
+              onClick={() => { addGroup(g.kind, center()); closeOnPhone(); }}
+              className="dac-shape-tile"
+              title={t('lib.containerTip', { title: groupTitle(g.kind, locale) })}
+              data-testid={`container-${g.kind}`}
+            >
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-[1.5px] border-dashed" style={{ borderColor: g.color, background: `${g.color}14` }}>
+                <svg width="14" height="14" dangerouslySetInnerHTML={{ __html: iconSvg(GROUP_ICONS[g.kind], 0, 0, 14, g.color, 2.2) }} />
+              </span>
+              <span className="line-clamp-2 w-full break-words text-center text-[10.5px] font-medium leading-[1.2]">{groupTitle(g.kind, locale)}</span>
+            </button>
+          ))}
+        </Section>
       )}
       <p className="mt-2 text-[11px] leading-4 text-[var(--muted)]">
         {t('lib.hint')}
@@ -141,14 +179,13 @@ function TemplateGallery() {
   const [ready, setReady] = useState<Record<string, Diagram>>(() => Object.fromEntries(thumbCache));
   const load = useStore((s) => s.load);
   const toast = useStore((s) => s.toast);
-  const [cat, setCat] = useState<TemplateCategory | 'All'>('All');
   const [q, setQ] = useState('');
+  const { open: openCats, toggle } = useOpenSections('dac:tpl-open', ['Architecture']);
   const t = useT();
   const locale = useLocale((s) => s.locale);
   const visible = TEMPLATES.filter((tp) => {
     const x = templateText(tp, locale);
-    return (cat === 'All' || tp.category === cat) &&
-      (!q || `${tp.name} ${tp.description} ${tp.category} ${x.name} ${x.description} ${templateCategoryTitle(tp.category, locale)}`.toLowerCase().includes(q.toLowerCase()));
+    return !q || `${tp.name} ${tp.description} ${tp.category} ${x.name} ${x.description} ${templateCategoryTitle(tp.category, locale)}`.toLowerCase().includes(q.toLowerCase());
   });
 
   useEffect(() => {
@@ -174,47 +211,44 @@ function TemplateGallery() {
   };
 
   return (
-    <div className="grid gap-2.5 p-3">
+    <div className="grid gap-2 p-3">
       <label className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5">
         <Search size={14} className="text-[var(--muted)]" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.searchTemplates', { count: TEMPLATES.length })} className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[var(--muted)]" />
       </label>
-      <div className="flex flex-wrap gap-1">
-        {(['All', ...TEMPLATE_CATEGORIES] as const).map((c) => {
-          const n = c === 'All' ? TEMPLATES.length : TEMPLATES.filter((tp) => tp.category === c).length;
+      {visible.length === 0 && <p className="py-4 text-center text-[12px] text-[var(--muted)]">{t('lib.noTemplates')}</p>}
+      <div>
+        {TEMPLATE_CATEGORIES.map((c: TemplateCategory) => {
+          const items = visible.filter((tp) => tp.category === c);
+          if (!items.length) return null;
+          // While searching, every category with a match is shown open.
           return (
-            <button key={c} onClick={() => setCat(c)} data-testid={`tcat-${c}`}
-              className={`rounded-full border px-2 py-0.5 text-[11px] font-medium transition ${cat === c ? 'border-transparent bg-[var(--accent)] text-white' : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--hover)]'}`}>
-              {templateCategoryTitle(c, locale)} <span className="opacity-70">{n}</span>
-            </button>
+            <Section key={c} id={c} testId={`tcat-${c}`} title={templateCategoryTitle(c, locale)} count={items.length} open={!!q || openCats.has(c)} onToggle={() => toggle(c)} list>
+              {items.map((tp) => {
+                const d = ready[tp.id];
+                const thumb = d ? renderToSvg(d, { theme, padding: 24, idPrefix: `t-${tp.id}` }) : undefined;
+                const txt = templateText(tp, locale);
+                return (
+                  <button key={tp.id} onClick={() => { open(tp.id); closeOnPhone(); }} className="dac-card group flex min-w-0 gap-2.5 p-2 text-left" data-testid={`template-${tp.id}`}>
+                    <div className="dac-thumb h-[54px] w-[72px] shrink-0 overflow-hidden rounded-md border border-[var(--border)]" style={{ background: PALETTES[theme].bg }}>
+                      {thumb ? (
+                        <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: thumb.svg.replace(/width="\d+" height="\d+"/, 'preserveAspectRatio="xMidYMid meet"') }} />
+                      ) : (
+                        <div className="h-full w-full animate-pulse bg-[var(--hover)]" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="line-clamp-2 text-[12px] font-semibold leading-tight">{txt.name}</div>
+                      <div className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-[var(--muted)]">{txt.description}</div>
+                      {d && <div className="mt-1 text-[10px] font-medium text-[var(--accent)]">{d.flows.length === 1 ? t('lib.flow') : t('lib.flows', { count: d.flows.length })}</div>}
+                    </div>
+                  </button>
+                );
+              })}
+            </Section>
           );
         })}
       </div>
-      {visible.length === 0 && <p className="py-4 text-center text-[12px] text-[var(--muted)]">{t('lib.noTemplates')}</p>}
-      {visible.map((tp) => {
-        const d = ready[tp.id];
-        const thumb = d ? renderToSvg(d, { theme, padding: 24, idPrefix: `t-${tp.id}` }) : undefined;
-        const txt = templateText(tp, locale);
-        return (
-          <button key={tp.id} onClick={() => { open(tp.id); closeOnPhone(); }} className="dac-card group overflow-hidden text-left" data-testid={`template-${tp.id}`}>
-            <div className="dac-thumb aspect-[16/9] w-full overflow-hidden" style={{ background: PALETTES[theme].bg }}>
-              {thumb ? (
-                <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: thumb.svg.replace(/width="\d+" height="\d+"/, 'preserveAspectRatio="xMidYMid meet"') }} />
-              ) : (
-                <div className="h-full w-full animate-pulse bg-[var(--hover)]" />
-              )}
-            </div>
-            <div className="p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-[12.5px] font-semibold">{txt.name}</div>
-                <span className="shrink-0 text-[9.5px] font-semibold uppercase tracking-wide text-[var(--muted)]">{templateCategoryTitle(tp.category, locale)}</span>
-              </div>
-              <div className="mt-0.5 text-[11px] leading-4 text-[var(--muted)]">{txt.description}</div>
-              {d && <div className="mt-1.5 text-[10.5px] font-medium text-[var(--accent)]">{d.flows.length === 1 ? t('lib.flow') : t('lib.flows', { count: d.flows.length })}</div>}
-            </div>
-          </button>
-        );
-      })}
     </div>
   );
 }

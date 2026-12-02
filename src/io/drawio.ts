@@ -64,7 +64,8 @@ const SHAPE_HINTS: [RegExp, NodeKind][] = [
   [/elasticsearch|opensearch|search/, 'search'],
   [/\becs\b|fargate|container|docker|pod|kubernetes|eks|aks|gke/, 'container'],
   [/ec2|instance|virtual_machine|compute_engine|server/, 'server'],
-  [/umlactor|actor|\buser|users|person/, 'user'],
+  [/umlactor|\bactor/, 'actor'],
+  [/\buser|users|person/, 'user'],
   [/mobile|phone|android|iphone/, 'mobile'],
   [/browser|client|desktop|laptop|web_app/, 'browser'],
 ];

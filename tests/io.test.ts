@@ -20,7 +20,7 @@ describe('draw.io import', () => {
     expect(byLabel['ALB'].kind).toBe('loadbalancer');
     expect(byLabel['Orders Lambda'].kind).toBe('function');
     expect(byLabel['Orders DB'].kind).toBe('database');
-    expect(byLabel['Customer'].kind).toBe('user');
+    expect(byLabel['Customer'].kind).toBe('actor'); // draw.io's UML actor shape
     expect(byLabel['ALB'].groupId).toBe(d.groups[0].id);
     expect(byLabel['Customer'].groupId).toBeUndefined();
     // Child coordinates are made absolute (vpc.x 200 + alb.x 40 + half width).

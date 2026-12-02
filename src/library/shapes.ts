@@ -1,6 +1,6 @@
 import type { GroupKind, NodeKind } from '../model/types';
 
-export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'security' | 'code' | 'algorithm' | 'external';
+export type Category = 'client' | 'edge' | 'compute' | 'data' | 'messaging' | 'ops' | 'security' | 'code' | 'algorithm' | 'usecase' | 'external';
 
 export interface ShapeDef {
   kind: NodeKind;
@@ -22,13 +22,14 @@ export const CATEGORY_META: Record<Category, { title: string; color: string; col
   security: { title: 'Crypto & Secrets', color: '#d946ef', color2: '#e879f9' },
   code: { title: 'Code / Design patterns', color: '#0d9488', color2: '#2dd4bf' },
   algorithm: { title: 'Algorithms & flowcharts', color: '#ea580c', color2: '#fb923c' },
+  usecase: { title: 'Use cases (UML)', color: '#2563eb', color2: '#60a5fa' },
   external: { title: 'External', color: '#64748b', color2: '#94a3b8' },
 };
 
 export const SHAPES: ShapeDef[] = [
   { kind: 'browser', title: 'Web client', category: 'client', icon: 'AppWindow', aliases: ['client', 'web', 'frontend', 'spa'], keywords: ['browser', 'client', 'frontend', 'web app', 'webapp', 'spa', 'desktop', 'react', 'angular', 'vue'] },
   { kind: 'mobile', title: 'Mobile app', category: 'client', icon: 'Smartphone', aliases: ['app', 'ios', 'android'], keywords: ['mobile', 'ios', 'android', 'phone'] },
-  { kind: 'user', title: 'User', category: 'client', icon: 'User', aliases: ['actor', 'person'], keywords: ['user', 'actor', 'customer', 'person', 'admin'] },
+  { kind: 'user', title: 'User', category: 'client', icon: 'User', aliases: ['person'], keywords: ['user', 'customer', 'person', 'admin'] },
 
   { kind: 'dns', title: 'DNS', category: 'edge', icon: 'Signpost', aliases: [], keywords: ['dns', 'route 53', 'route53', 'route_53'] },
   { kind: 'cdn', title: 'CDN', category: 'edge', icon: 'Globe', aliases: ['edge'], keywords: ['cdn', 'cloudfront', 'akamai', 'fastly', 'cloudflare'] },
@@ -84,6 +85,9 @@ export const SHAPES: ShapeDef[] = [
   { kind: 'hashmap', title: 'Hash map / set', category: 'algorithm', icon: 'Hash', aliases: ['map', 'dict', 'hashtable', 'set'], keywords: ['hash map', 'hashmap', 'hash table', 'dictionary'] },
   { kind: 'treenode', title: 'Tree node', category: 'algorithm', icon: 'GitFork', aliases: ['tree', 'leaf', 'root'], keywords: ['tree node', 'binary tree'] },
   { kind: 'vertex', title: 'Graph vertex', category: 'algorithm', icon: 'Circle', aliases: ['vert', 'graphnode'], keywords: ['vertex'] },
+  { kind: 'actor', title: 'Actor', category: 'usecase', icon: 'PersonStanding', aliases: ['role', 'stakeholder'], keywords: ['actor', 'stakeholder'] },
+  { kind: 'usecase', title: 'Use case', category: 'usecase', icon: 'Target', aliases: ['uc', 'goal'], keywords: ['use case', 'usecase'] },
+
   { kind: 'external', title: 'External API', category: 'external', icon: 'Cloud', aliases: ['ext', 'thirdparty', 'saas'], keywords: ['external', 'third party', '3rd party', 'stripe', 'twilio', 'saas', 'partner'] },
   { kind: 'box', title: 'Generic box', category: 'external', icon: 'Square', aliases: ['node', 'generic'], keywords: [] },
 ];
@@ -98,7 +102,8 @@ export const GROUPS: GroupDef[] = [
   { kind: 'cluster', title: 'Cluster', color: '#6366f1', aliases: ['k8s', 'kubernetes', 'eks', 'gke', 'aks'] },
   { kind: 'namespace', title: 'Namespace', color: '#3b82f6', aliases: ['ns'] },
   { kind: 'asg', title: 'Autoscaling group', color: '#f59e0b', aliases: ['autoscaling', 'scaleset'] },
-  { kind: 'group', title: 'Group', color: '#64748b', aliases: ['boundary', 'system', 'box'] },
+  { kind: 'system', title: 'System boundary', color: '#2563eb', aliases: ['boundary'] },
+  { kind: 'group', title: 'Group', color: '#64748b', aliases: ['box'] },
 ];
 
 export const SHAPE_BY_KIND = new Map<NodeKind, ShapeDef>(SHAPES.map((s) => [s.kind, s]));

@@ -13,7 +13,7 @@ describe('renderToSvg', () => {
       expect(height).toBeGreaterThan(100);
       const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
       expect(doc.getElementsByTagName('parsererror')).toHaveLength(0);
-      for (const n of d.nodes) expect(svg).toContain(escXml(n.label).slice(0, 8));
+      for (const n of d.nodes) expect(svg).toContain(escXml(n.label).split(' ')[0].slice(0, 8)); // long labels may wrap after a word
     }
   });
 

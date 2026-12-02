@@ -244,7 +244,7 @@ test('guided tour builds a minimal animated diagram end to end', async ({ page }
   await expect(page.locator('[data-testid^="edge-"]')).toHaveCount(2);
   await expect.poll(() => codeText(page)).toContain('flow "Load items"');
   await expect.poll(() => codeText(page)).toContain(': HTTPS');
-  await expect(page.getByTestId('template-autoscaling')).toBeVisible();
+  await expect(page.getByTestId('template-three-tier')).toBeVisible();
 });
 
 test('tour spotlight mid-way', async ({ page }) => {
@@ -257,15 +257,24 @@ test('tour spotlight mid-way', async ({ page }) => {
   await page.screenshot({ path: 'e2e-shots/08-tour-connect.png' });
 });
 
-test('template gallery filters by category and loads the read-replica template', async ({ page }) => {
+test('template gallery: collapsible categories, search, and the read-replica template', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(46);
+  const cards = page.locator('[data-testid^="template-"]');
+  // Only Architecture starts open, so the list stays short.
+  await expect(cards).toHaveCount(5);
   await page.getByTestId('tcat-Algorithms').click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(12);
+  await expect(cards).toHaveCount(17);
   await expect(page.getByTestId('template-bubble-sort')).toBeVisible();
+  await page.getByTestId('tcat-Architecture').click();
+  await page.getByTestId('tcat-Algorithms').click();
+  await expect(cards).toHaveCount(0);
+  // Searching opens every category with a match.
+  await page.getByPlaceholder(/Search \d+ templates/).fill('use case');
+  await expect(cards).toHaveCount(3);
+  await page.getByPlaceholder(/Search \d+ templates/).fill('');
   await page.getByTestId('tcat-Data').click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(4);
+  await expect(cards).toHaveCount(4);
   await page.screenshot({ path: 'e2e-shots/09-templates.png' });
   await page.getByTestId('template-read-replica').click();
   await expect(page.getByTestId('doc-title')).toHaveText('Primary + read replica database');
@@ -293,14 +302,14 @@ test('cryptography and design-pattern templates', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
   await page.getByTestId('tcat-Cryptography').click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(5);
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(10);
   await page.getByTestId('template-tls-handshake').click();
   await expect(page.getByTestId('node-ca')).toBeVisible();
   await page.getByTestId('play').click();
   await page.waitForTimeout(3000);
   await page.screenshot({ path: 'e2e-shots/12-tls.png' });
   await page.getByTestId('tcat-Design patterns').click();
-  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(7);
+  await expect(page.locator('[data-testid^="template-"]')).toHaveCount(17);
   await page.getByTestId('template-observer').click();
   await expect(page.getByTestId('node-observer')).toBeVisible();
   await page.screenshot({ path: 'e2e-shots/13-observer.png' });
@@ -389,6 +398,7 @@ test('share link opens the same diagram in a fresh browser', async ({ page, cont
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('tcat-Security').click();
   await page.getByTestId('template-oauth').click();
   await expect(page.getByTestId('doc-title')).not.toHaveText('Microservices platform');
   const title = await page.getByTestId('doc-title').innerText();
@@ -514,6 +524,8 @@ test('the top bar keeps only the essentials; the rest is in the ⋮ menu', async
 test('Mine: select several diagrams (or all) and delete them after confirming', async ({ page }) => {
   await fresh(page);
   await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('tcat-Security').click();
+  await page.getByTestId('tcat-Algorithms').click();
   for (const id of ['three-tier', 'oauth', 'bubble-sort']) { await page.getByTestId(`template-${id}`).click(); await page.waitForTimeout(1300); }
   await page.getByRole('button', { name: 'Mine' }).click();
   const items = page.getByTestId('mine-item');
@@ -553,4 +565,34 @@ test('Mine: select several diagrams (or all) and delete them after confirming', 
   // Only the new blank diagram may remain (autosave), never the deleted ones.
   await expect(page.getByTestId('mine-list')).not.toContainText('3-tier');
   await expect(page.getByTestId('mine-list')).not.toContainText('Bubble sort');
+});
+
+test('use case templates: actors, use cases and a system boundary that play', async ({ page }) => {
+  await fresh(page);
+  await page.getByRole('button', { name: 'Templates' }).click();
+  await page.getByTestId('tcat-Use cases').click();
+  await expect(page.locator('[data-testid^="template-usecase-"]')).toHaveCount(3);
+  await page.getByTestId('template-usecase-atm').click();
+  await expect(page.getByTestId('doc-title')).toHaveText('ATM: use cases');
+  await expect(page.getByTestId('node-withdraw').locator('ellipse')).toHaveCount(1);
+  await expect(page.getByTestId('node-customer').locator('circle')).toHaveCount(1);
+  await expect(page.getByTestId('group-atm')).toBeVisible();
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('caption')).toBeVisible({ timeout: 10_000 });
+  await page.screenshot({ path: 'e2e-shots/usecase-atm.png' });
+});
+
+test('shape palette: categories collapse, open ones are remembered, search opens matches', async ({ page }) => {
+  await fresh(page);
+  await expect(page.getByTestId('shape-cache')).toBeVisible();
+  await expect(page.getByTestId('shape-usecase')).toHaveCount(0); // its category starts closed
+  await page.getByTestId('lib-sec-usecase').click();
+  await expect(page.getByTestId('shape-usecase')).toBeVisible();
+  await page.getByTestId('lib-sec-data').click();
+  await expect(page.getByTestId('shape-cache')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('shape-usecase')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('shape-cache')).toHaveCount(0);
+  await page.getByPlaceholder(/Search shapes/).fill('redis');
+  await expect(page.getByTestId('shape-cache')).toBeVisible();
 });

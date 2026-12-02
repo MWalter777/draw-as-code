@@ -162,6 +162,7 @@ export function importMermaid(text: string): MermaidResult {
 const MERMAID_SHAPE: Partial<Record<NodeKind, [string, string]>> = {
   database: ['[(', ')]'], nosql: ['[(', ')]'], user: ['((', '))'], gateway: ['{{', '}}'], loadbalancer: ['{{', '}}'],
   queue: ['>', ']'], topic: ['>', ']'], browser: ['([', '])'], mobile: ['([', '])'], external: ['[/', '/]'],
+  actor: ['((', '))'], usecase: ['([', '])'],
   start: ['([', '])'], end: ['([', '])'], decision: ['{', '}'], io: ['[/', '/]'], call: ['[[', ']]'], vertex: ['((', '))'], treenode: ['((', '))'],
 };
 

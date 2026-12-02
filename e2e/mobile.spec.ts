@@ -29,6 +29,7 @@ test.describe('phone layout', () => {
     await page.getByTestId('library-panel').getByRole('button', { name: 'Templates', exact: true }).click();
     await page.waitForTimeout(300);
     await page.screenshot({ path: 'e2e-shots/m2-library.png' });
+    await page.getByTestId('tcat-Code & classes').click();
     await page.getByTestId('template-request-in-code').click();
     await expect(page.getByTestId('library-panel')).toHaveCount(0);
     await expect(page.getByTestId('node-controller')).toBeVisible();

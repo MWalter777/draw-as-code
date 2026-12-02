@@ -19,17 +19,18 @@ export const SHAPE_TITLES_ES: Record<NodeKind, string> = {
   start: 'Inicio', end: 'Fin / retorno', process: 'Paso / proceso', decision: 'Decisión (if / else)', loop: 'Bucle (for / while)', io: 'Entrada / salida',
   call: 'Llamada a función / recursión', variable: 'Variable', array: 'Array / lista', stack: 'Pila (LIFO)', hashmap: 'Mapa hash / conjunto',
   treenode: 'Nodo de árbol', vertex: 'Vértice de grafo',
+  actor: 'Actor', usecase: 'Caso de uso',
   external: 'API externa', box: 'Caja genérica',
 };
 
 export const CATEGORY_TITLES_ES: Record<Category, string> = {
   client: 'Clientes', edge: 'Borde y red', compute: 'Cómputo', data: 'Datos', messaging: 'Mensajería',
-  ops: 'Operaciones y seguridad', security: 'Criptografía y secretos', code: 'Código / patrones de diseño', algorithm: 'Algoritmos y diagramas de flujo', external: 'Externos',
+  ops: 'Operaciones y seguridad', security: 'Criptografía y secretos', code: 'Código / patrones de diseño', algorithm: 'Algoritmos y diagramas de flujo', usecase: 'Casos de uso (UML)', external: 'Externos',
 };
 
 export const GROUP_TITLES_ES: Record<GroupKind, string> = {
   region: 'Región', vpc: 'VPC / red', zone: 'Zona de disponibilidad', subnet: 'Subred', cluster: 'Clúster',
-  namespace: 'Namespace', asg: 'Grupo de autoescalado', group: 'Grupo',
+  namespace: 'Namespace', asg: 'Grupo de autoescalado', system: 'Límite del sistema', group: 'Grupo',
 };
 
 export const GROUP_DOCS_ES: Record<GroupKind, { what: string; use: string }> = {
@@ -40,6 +41,7 @@ export const GROUP_DOCS_ES: Record<GroupKind, { what: string; use: string }> = {
   cluster: { what: 'Un grupo de máquinas gestionadas juntas, p. ej. un clúster de Kubernetes.', use: 'Muestra qué se ejecuta en infraestructura compartida y orquestada.' },
   namespace: { what: 'Una partición lógica dentro de un clúster o de un código.', use: 'Agrupa lo que pertenece al mismo equipo o funcionalidad.' },
   asg: { what: 'Un grupo de autoescalado: servidores idénticos que se añaden o quitan según la carga.', use: 'Muestra la parte del sistema que crece y se reduce sola.' },
+  system: { what: 'El borde del sistema en un diagrama de casos de uso: lo de dentro lo construyes tú.', use: 'Separa los casos de uso (dentro) de los actores (fuera).' },
   group: { what: 'Un límite genérico alrededor de elementos relacionados.', use: 'Úsalo para cualquier agrupación lógica, como un contexto delimitado o un paquete.' },
 };
 
@@ -96,13 +98,25 @@ export const SHAPE_DOCS_ES: Record<NodeKind, ShapeDoc> = {
   hashmap: { what: 'Una tabla clave → valor con búsqueda casi instantánea (un set solo guarda claves).', use: 'Cambia memoria por velocidad: recordar valores o resultados convierte trabajo O(n^2) u O(2^n) en O(n).', how: 'Conecta los pasos que guardan y consultan valores; etiquétalos «put» y «get».', examples: ['seen = {}', 'memo', 'conjunto de visitados'] },
   treenode: { what: 'Un nodo de un árbol, como un árbol binario de búsqueda: un valor con hijos izquierdo y derecho.', use: 'Explica algoritmos de árboles: búsqueda, inserción, recorridos, montículos.', how: 'Usa direction TB, pon la raíz arriba y etiqueta las conexiones «izquierda» y «derecha».', examples: ['Raíz 8', 'Hoja 1', 'Nodo de un heap'] },
   vertex: { what: 'Un punto de un grafo, unido a otros por aristas (que pueden tener pesos).', use: 'Para algoritmos de grafos: BFS, DFS, caminos más cortos, mapas y redes.', how: 'Une los vértices con aristas; pon pesos o distancias en las etiquetas.', examples: ['Ciudad A', 'Router', 'Página en un rastreo'] },
+  actor: {
+    what: 'Alguien o algo fuera del sistema que lo usa: una persona con un rol u otro sistema.',
+    use: 'El punto de partida de un diagrama de casos de uso: quién quiere algo del sistema.',
+    how: 'Pon los actores fuera del límite del sistema y une cada uno con los casos de uso que inicia.',
+    examples: ['Cliente', 'Administrador', 'Pasarela de pago'],
+  },
+  usecase: {
+    what: 'Un objetivo que un actor consigue con el sistema, nombrado con un verbo.',
+    use: 'Enumera lo que el sistema hace por sus usuarios, sin decir cómo.',
+    how: 'Pon los casos de uso dentro de un límite del sistema. Usa una flecha discontinua con «include» para un paso que siempre ocurre y «extend» para uno opcional.',
+    examples: ['Hacer un pedido', 'Restablecer contraseña', 'Reservar una habitación'],
+  },
   external: { what: 'Un sistema gestionado por otros al que llamas por internet.', use: 'Señala dependencias que no controlas: sus caídas y límites te afectan.', how: 'Ponlo en el borde del diagrama y conecta el servicio que lo llama.', examples: ['Stripe', 'Twilio', 'SendGrid', 'Google Maps API'] },
   box: { what: 'Un elemento genérico para cualquier cosa que no tenga una forma específica.', use: 'Permite avanzar con el diagrama cuando nada encaja; puedes cambiar su tipo después.', how: 'Dale una etiqueta clara y un comentario que explique qué es.', examples: ['Sistema heredado', 'Proceso de un socio', 'Cualquier otra cosa'] },
 };
 
 export const TEMPLATE_CATEGORIES_ES: Record<TemplateCategory, string> = {
   Architecture: 'Arquitectura', 'Scaling & HA': 'Escalado y alta disponibilidad', Data: 'Datos', Messaging: 'Mensajería',
-  Security: 'Seguridad', Cryptography: 'Criptografía', 'Design patterns': 'Patrones de diseño', 'Code & classes': 'Código y clases', Algorithms: 'Algoritmos', DevOps: 'DevOps',
+  Security: 'Seguridad', Cryptography: 'Criptografía', 'Design patterns': 'Patrones de diseño', 'Code & classes': 'Código y clases', Algorithms: 'Algoritmos', 'Use cases': 'Casos de uso', DevOps: 'DevOps',
 };
 
 export const TEMPLATES_ES: Record<string, { name: string; description: string }> = {
@@ -139,6 +153,9 @@ export const TEMPLATES_ES: Record<string, { name: string; description: string }>
   outbox: { name: 'Outbox transaccional', description: 'Escribe el cambio y el evento en una sola transacción; un relay publica los eventos de forma fiable.' },
   'request-in-code': { name: 'Una petición HTTP dentro del código', description: 'Sigue «POST /orders» desde la ruta por el controlador, el servicio y el repositorio hasta la tabla.' },
   'classes-objects': { name: 'Clases, objetos y enums', description: 'La diferencia entre una clase (plano), sus objetos (instancias), una interfaz y un enum.' },
+  'usecase-shop': { name: 'Casos de uso de una tienda online', description: 'Lo que clientes y administradores hacen en una tienda online: navegar, pagar, seguir pedidos y gestionar el catálogo.' },
+  'usecase-atm': { name: 'Casos de uso de un cajero automático', description: 'El ejemplo clásico de UML: los clientes retiran e ingresan dinero, y toda acción incluye identificarse con tarjeta y PIN.' },
+  'usecase-booking': { name: 'Casos de uso de reservas de hotel', description: 'Los huéspedes buscan, reservan y cancelan; recepción hace el check-in y el check-out; los pagos van a una pasarela externa.' },
   'bubble-sort': { name: 'Ordenamiento burbuja', description: 'Compara vecinos y los intercambia hasta que los valores grandes «suben» al final. Ejecutado sobre [5, 1, 4, 2].' },
   'insertion-sort': { name: 'Ordenamiento por inserción', description: 'Toma el siguiente valor y deslízalo a la izquierda hasta su sitio, como ordenar cartas en la mano.' },
   quicksort: { name: 'Quicksort', description: 'Elige un pivote, pon los menores a la izquierda y los mayores a la derecha, y ordena cada lado igual.' },

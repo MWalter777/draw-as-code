@@ -2,9 +2,10 @@ import { MORE_TEMPLATES } from './templates-more';
 import { CRYPTO_TEMPLATES, PATTERN_TEMPLATES } from './templates-patterns';
 import { CODE_TEMPLATES } from './templates-code';
 import { ALGORITHM_TEMPLATES } from './templates-algorithms';
+import { USECASE_TEMPLATES } from './templates-usecases';
 
-export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'Cryptography' | 'Design patterns' | 'Code & classes' | 'Algorithms' | 'DevOps';
-export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'Cryptography', 'Design patterns', 'Code & classes', 'Algorithms', 'DevOps'];
+export type TemplateCategory = 'Architecture' | 'Scaling & HA' | 'Data' | 'Messaging' | 'Security' | 'Cryptography' | 'Design patterns' | 'Code & classes' | 'Algorithms' | 'Use cases' | 'DevOps';
+export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Architecture', 'Scaling & HA', 'Data', 'Messaging', 'Security', 'Cryptography', 'Design patterns', 'Code & classes', 'Algorithms', 'Use cases', 'DevOps'];
 
 export interface Template { id: string; name: string; category: TemplateCategory; description: string; dsl: string }
 
@@ -339,4 +340,4 @@ flow "Release" color=#10b981 {
   },
 ];
 
-export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES, ...CRYPTO_TEMPLATES, ...PATTERN_TEMPLATES, ...CODE_TEMPLATES, ...ALGORITHM_TEMPLATES];
+export const TEMPLATES: Template[] = [...BASE_TEMPLATES, ...MORE_TEMPLATES, ...CRYPTO_TEMPLATES, ...PATTERN_TEMPLATES, ...CODE_TEMPLATES, ...ALGORITHM_TEMPLATES, ...USECASE_TEMPLATES];

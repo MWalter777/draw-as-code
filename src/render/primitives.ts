@@ -30,6 +30,8 @@ export function nodeMarkup(n: DNode, p: Palette, opts: { idPrefix?: string; sele
   const fs = n.label.length > maxChars ? Math.max(10.5, (13.5 * maxChars) / n.label.length) : 13.5;
   const labelChars = Math.floor((maxChars * 13.5) / fs);
   const stroke = opts.selected ? p.accent : p.nodeStroke;
+  if (n.kind === 'usecase') return useCaseMarkup(n, p, c1, opts);
+  if (n.kind === 'actor') return actorMarkup(n, p, c1, opts);
   // Flowchart cues: start/end are rounded "terminals", a decision gets a diamond badge.
   const rx = n.kind === 'start' || n.kind === 'end' ? Math.min(h / 2, 32) : 14;
   const c = tx + tile / 2, m = ty + tile / 2, r = tile / 2 + 3;
@@ -46,6 +48,51 @@ export function nodeMarkup(n: DNode, p: Palette, opts: { idPrefix?: string; sele
       : iconSvg(shape.icon, tx + (tile - 22) / 2, ty + (tile - 22) / 2, 22, '#ffffff', 2),
     `<text x="${textX}" y="${h / 2 - 3}" font-family="${FONT}" font-size="${+fs.toFixed(2)}" font-weight="600" fill="${p.text}">${escXml(truncate(n.label, labelChars))}</text>`,
     `<text x="${textX}" y="${h / 2 + 14}" font-family="${FONT}" font-size="11" fill="${p.subtext}">${escXml(truncate(shapeTitle(n.kind), maxChars + 2))}</text>`,
+  ].join('');
+}
+
+/** Splits a label into at most two lines of about `max` characters (the second is cut with "…"). */
+function twoLines(s: string, max: number): string[] {
+  if (s.length <= max) return [s];
+  const cut = s.lastIndexOf(' ', max);
+  const at = cut > max * 0.4 ? cut : max;
+  return [s.slice(0, at).trim(), truncate(s.slice(at).trim(), max)];
+}
+
+type MarkupOpts = { idPrefix?: string; selected?: boolean; shadow?: boolean };
+
+/** UML use case: an ellipse with its name centred inside. */
+function useCaseMarkup(n: DNode, p: Palette, color: string, opts: MarkupOpts): string {
+  const w = n.w, h = n.h, cx = w / 2, cy = h / 2;
+  const lines = twoLines(n.label, Math.floor((w - 40) / 7));
+  const fs = lines.length > 1 ? 12.5 : 13.5;
+  const y0 = cy - ((lines.length - 1) * (fs + 3)) / 2 + fs * 0.36;
+  return [
+    opts.shadow ? `<ellipse cx="${cx}" cy="${cy + 3}" rx="${w / 2}" ry="${h / 2}" fill="${p.shadow}" filter="url(#${opts.idPrefix ?? 'n'}-blur)"/>` : '',
+    `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2 - 1}" ry="${h / 2 - 1}" fill="${p.nodeFill}" stroke="${opts.selected ? p.accent : color}" stroke-width="${opts.selected ? 2.2 : 1.6}"/>`,
+    ...lines.map((l, i) => `<text x="${cx}" y="${+(y0 + i * (fs + 3)).toFixed(2)}" text-anchor="middle" font-family="${FONT}" font-size="${fs}" font-weight="600" fill="${p.text}">${escXml(l)}</text>`),
+  ].join('');
+}
+
+/** UML actor: a stick figure with the name beside it, and no card (actors live outside the system). */
+function actorMarkup(n: DNode, p: Palette, color: string, opts: MarkupOpts): string {
+  const w = n.w, h = n.h, x = 28, top = h / 2 - 24;
+  const textX = 56;
+  const maxChars = Math.floor((w - textX - 6) / 7.2);
+  // Long names wrap onto a second line (and then the "Actor" subtitle is left out).
+  const lines = twoLines(n.label, maxChars);
+  const text = lines.length > 1
+    ? lines.map((l, i) => `<text x="${textX}" y="${h / 2 - 4 + i * 16}" font-family="${FONT}" font-size="13" font-weight="600" fill="${p.text}">${escXml(l)}</text>`).join('')
+    : `<text x="${textX}" y="${h / 2 - 3}" font-family="${FONT}" font-size="13.5" font-weight="600" fill="${p.text}">${escXml(n.label)}</text>` +
+      `<text x="${textX}" y="${h / 2 + 14}" font-family="${FONT}" font-size="11" fill="${p.subtext}">${escXml(truncate(shapeTitle(n.kind), maxChars + 2))}</text>`;
+  return [
+    // Invisible hit area, outlined only when selected.
+    `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="14" fill="${p.nodeFill}" fill-opacity="0.001" stroke="${opts.selected ? p.accent : 'none'}" stroke-width="2" stroke-dasharray="6 4"/>`,
+    `<g fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">`,
+    `<circle cx="${x}" cy="${top + 8}" r="7.5" fill="${p.nodeFill}"/>`,
+    `<path d="M${x} ${top + 15.5}V${top + 33}M${x - 13} ${top + 22}H${x + 13}M${x} ${top + 33}L${x - 10} ${top + 47}M${x} ${top + 33}L${x + 10} ${top + 47}"/>`,
+    '</g>',
+    text,
   ].join('');
 }
 

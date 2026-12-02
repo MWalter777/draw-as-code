@@ -101,6 +101,7 @@ export const es: Record<MessageKey, string> = {
   'insp.inOut': '{in} entrantes · {out} salientes',
   'insp.label': 'Etiqueta',
   'insp.comment': 'Comentario (se muestra cuando un flujo llega a este nodo)',
+  'insp.fields': 'Campos, uno por línea: nombre, tipo, PK/FK (tablas, entidades, clases)',
   'insp.commentPh': 'p. ej. Guarda los precios de los últimos 5 minutos para no consultar la base de datos en cada visita',
   'insp.id': 'Id (se usa en el código)',
   'insp.type': 'Tipo',

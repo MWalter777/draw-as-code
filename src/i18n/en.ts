@@ -108,6 +108,7 @@ export const en = {
   'insp.inOut': '{in} in · {out} out',
   'insp.label': 'Label',
   'insp.comment': 'Comment (shown when a flow reaches this node)',
+  'insp.fields': 'Fields, one per line: name, type, PK/FK (tables, entities, classes)',
   'insp.commentPh': "e.g. Keeps the last 5 minutes of prices so the database isn't hit on every page view",
   'insp.id': 'Id (used in code)',
   'insp.type': 'Type',

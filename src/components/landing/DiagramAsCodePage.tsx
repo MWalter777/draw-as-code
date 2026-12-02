@@ -37,7 +37,7 @@ export function diagramAsCodeMetadata(l: Locale): Metadata {
 }
 
 /** Light syntax colouring for the example (classes from .lp-pre in globals.css). */
-function highlight(code: string): ReactNode[] {
+export function highlight(code: string): ReactNode[] {
   const TOKEN = /("(?:[^"\\]|\\.)*")|(#[0-9a-fA-F]{3,8}\b)|(\s#.*$)|(->|~>|=>|<-)|(\b[a-z]+=)|(\b\d+(?:ms|s)\b)/g;
   return code.split('\n').map((line, li) => {
     const out: ReactNode[] = [];
@@ -269,6 +269,7 @@ export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
           <Logo />
           <div className="flex flex-wrap justify-center gap-5">
             <Link href={home} className="hover:text-slate-800">{c.home}</Link>
+            <Link href={localePath(locale, '/diagrams')} className="hover:text-slate-800">{locale === 'es' ? 'Tipos de diagrama' : 'Diagram types'}</Link>
             {locale === 'en' && <Link href="/templates" className="hover:text-slate-800">{nav.nav.templates}</Link>}
             <Link href={studioHref(locale)} className="hover:text-slate-800">{nav.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />

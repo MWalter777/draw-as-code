@@ -3,6 +3,7 @@ import { TEMPLATES } from '../library/templates';
 import { LOCALES } from '../i18n';
 import { absoluteUrl, localePath } from '../seo/site';
 import { templatePath } from '../seo/templates';
+import { DIAGRAM_TYPES, DIAGRAMS_PATH, diagramTypePath } from '../i18n/diagramTypes';
 
 /**
  * Every indexable page, with absolute canonical URLs. The studio (/app) is left out on purpose
@@ -18,6 +19,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...localized('/'),
     ...localized('/diagram-as-code'),
+    ...localized(DIAGRAMS_PATH),
+    ...DIAGRAM_TYPES.flatMap((t) => localized(diagramTypePath(t.slug))),
     { url: absoluteUrl('/templates') },
     ...TEMPLATES.map((t) => ({ url: absoluteUrl(templatePath(t.id)) })),
     ...localized('/privacy'),

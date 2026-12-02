@@ -1,3 +1,4 @@
+import { DIAGRAM_TYPES, diagramTypePath } from '../../i18n/diagramTypes';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Play } from 'lucide-react';
@@ -124,6 +125,10 @@ export function TemplatesIndex() {
           {TEMPLATES.length} ready-made diagrams, each with animated data flows, a caption for every step and a comment on every
           part. Read them here, or open one in the studio, press Play and make it your own. All free, in your browser.
         </p>
+        <p className="mt-4 text-[14.5px] text-slate-600">
+          By diagram type:{' '}
+          {DIAGRAM_TYPES.map((x, i) => <span key={x.slug}>{i > 0 && ' · '}<Link href={diagramTypePath(x.slug)} className="font-medium text-indigo-600 hover:text-indigo-800">{x.en.name}</Link></span>)}
+        </p>
         <nav aria-label="Categories" className="mt-6 flex flex-wrap gap-2">
           {TEMPLATE_CATEGORIES.map((c) => (
             <a key={c} href={`#${categoryAnchor(c)}`} className="lp-chip hover:border-indigo-300">{c} <span className="text-slate-400">{TEMPLATES.filter((t) => t.category === c).length}</span></a>
@@ -166,6 +171,7 @@ export async function TemplateDetail({ t }: { t: Template }) {
   for (const g of d.groups) label.set(g.id, g.label);
   const name = (id: string) => label.get(id) ?? id;
   const related = relatedTemplates(t);
+  const types = DIAGRAM_TYPES.filter((x) => x.templates.includes(t.id));
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Templates', path: '/templates' }, { name: t.name, path: templatePath(t.id) }];
   const steps = d.flows.reduce((a, f) => a + f.steps.length, 0);
   const alt = `${title}: ${d.nodes.map((n) => n.label).join(', ')}`;
@@ -186,6 +192,12 @@ export async function TemplateDetail({ t }: { t: Template }) {
             <p className="mt-2 text-[13.5px] text-slate-500">
               {d.nodes.length} parts · {d.flows.length === 1 ? '1 animated flow' : `${d.flows.length} animated flows`} · {steps} steps
             </p>
+            {types.length > 0 && (
+              <p className="mt-2 text-[14px] text-slate-600" data-testid="tpl-types">
+                Diagram type:{' '}
+                {types.map((x, i) => <span key={x.slug}>{i > 0 && ', '}<Link href={diagramTypePath(x.slug)} className="font-medium text-indigo-600 hover:text-indigo-800">{x.en.name}</Link></span>)}
+              </p>
+            )}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href={studioHref('en', `template=${t.id}`)} className="lp-btn lp-btn-primary lp-btn-lg" data-testid="tpl-open"><Play size={17} fill="currentColor" /> Open and play in the studio</Link>
               <a href="#code" className="lp-btn lp-btn-ghost lp-btn-lg">See the code</a>

@@ -1,3 +1,4 @@
+import { DIAGRAM_TYPES, DIAGRAMS_PATH, DT_UI, diagramTypePath } from '../../i18n/diagramTypes';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -333,6 +334,16 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
           </div>
         </section>
         <AdSlot variant="page" locale={locale} />
+        {/* Diagram types: one page per kind of diagram */}
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6" aria-labelledby="diagram-types" data-testid="lp-diagram-types">
+          <h2 id="diagram-types" className="text-center text-[26px] font-bold tracking-tight sm:text-[32px]">{DT_UI[locale].hubH1}</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-[16px] text-slate-600">{DT_UI[locale].hubLead}</p>
+          <ul className="mt-8 flex flex-wrap justify-center gap-2">
+            {DIAGRAM_TYPES.map((t) => (
+              <li key={t.slug}><Link href={localePath(locale, diagramTypePath(t.slug))} className="inline-block rounded-full border border-slate-200 bg-white px-4 py-2 text-[14px] font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700">{t[locale].name}</Link></li>
+            ))}
+          </ul>
+        </section>
       </main>
 
       <footer className="border-t border-slate-200">
@@ -342,6 +353,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             <a href="#features" className="hover:text-slate-800">{c.nav.features}</a>
             {locale === 'en' ? <Link href="/templates" className="hover:text-slate-800">{c.nav.templates}</Link> : <a href="#templates" className="hover:text-slate-800">{c.nav.templates}</a>}
             <a href="#faq" className="hover:text-slate-800">{c.nav.faq}</a>
+            <Link href={localePath(locale, DIAGRAMS_PATH)} className="hover:text-slate-800" data-testid="lp-footer-types">{DT_UI[locale].hub}</Link>
             <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-800" data-testid="lp-footer-dac">{DAC[locale].footerLink}</Link>
             <Link href={studioHref(locale)} className="hover:text-slate-800">{c.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />

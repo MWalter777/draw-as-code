@@ -7,7 +7,7 @@ import {
 import { useStore } from '../store/diagram';
 import { addGroup, addNode, connect, moveGroup, recordCursorOf, recordEdgeStep, recordNodeClick, reparentAfterDrop, setNodePosition, setRecording, undoRecordStep } from '../store/actions';
 import { useT } from '../store/locale';
-import { CircleDot, Check, Crosshair, GitFork, Undo2 } from 'lucide-react';
+import { CircleDot, Check, Undo2 } from 'lucide-react';
 import { computeGroupRects, descendantNodeIds, groupDepth } from '../model/geometry';
 import { TechNode, GroupNode } from './nodes';
 import { FloatingEdge } from './FloatingEdge';
@@ -195,21 +195,14 @@ export function Canvas() {
   );
 }
 
-/** On-canvas recording guide: what to click next, and plain buttons for everything else. */
+/** On-canvas recording guide: what to click next, Undo and Done. */
 function RecordBar({ at }: { at?: string }) {
   const t = useT();
-  const set = useStore((s) => s.set);
   const flow = useStore((s) => s.diagram.flows.find((f) => f.id === s.activeFlowId));
   const atLabel = useStore((s) => (at ? s.diagram.nodes.find((n) => n.id === at)?.label ?? at : undefined));
-  const pick = useStore((s) => s.recordPick);
-  const together = useStore((s) => s.recordTogether);
   const hasRecordFrom = useStore((s) => !!s.recordFrom);
   if (!flow) return null;
   const n = flow.steps.length;
-  const hint = pick ? t('flows.recPickHint')
-    : !atLabel ? t('flows.recStart')
-    : together && n ? t('flows.recTogetherHint', { name: atLabel, n })
-    : t('flows.recNext', { name: atLabel });
   return (
     <div className="dac-recbar" data-testid="record-bar" role="status">
       <div className="flex min-w-0 items-start gap-2">
@@ -218,18 +211,14 @@ function RecordBar({ at }: { at?: string }) {
           <div className="truncate text-[12.5px] font-semibold">
             {t('flows.recTitle', { name: flow.name })} <span className="font-normal text-[var(--muted)]">· {t('flows.recSteps', { n })}</span>
           </div>
-          <div className="text-[12px] leading-4 text-[var(--muted)]" data-testid="record-hint">{hint}</div>
+          <div className="text-[12px] leading-4 text-[var(--muted)]" data-testid="record-hint">
+            {atLabel ? t('flows.recNext', { name: atLabel }) : t('flows.recStart')}
+          </div>
         </div>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        <button className="dac-btn" onClick={() => undoRecordStep()} disabled={!n && !hasRecordFrom && !pick} data-testid="record-undo">
+        <button className="dac-btn" onClick={() => undoRecordStep()} disabled={!n && !hasRecordFrom} data-testid="record-undo">
           <Undo2 size={14} /> {t('flows.recUndo')}
-        </button>
-        <button className={`dac-btn ${pick ? '!border-rose-400 !bg-rose-500/10 !text-rose-500' : ''}`} onClick={() => set({ recordPick: !pick })} title={t('flows.recPickTip')} aria-pressed={pick} data-testid="record-pick">
-          <Crosshair size={14} /> {t('flows.recPick')}
-        </button>
-        <button className={`dac-btn ${together ? '!border-[var(--accent)] !bg-[var(--accent-soft)] !text-[var(--accent)]' : ''}`} onClick={() => set({ recordTogether: !together })} disabled={!n && !together} title={t('flows.recTogetherTip')} aria-pressed={together} data-testid="record-together">
-          <GitFork size={14} /> {t('flows.recTogether')}
         </button>
         <button className="dac-btn dac-btn-primary ml-auto" onClick={() => setRecording(false)} data-testid="record-done">
           <Check size={14} /> {t('flows.recDone')}

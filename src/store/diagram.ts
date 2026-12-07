@@ -32,10 +32,6 @@ interface State {
   recording: boolean;
   /** While recording: where the packet starts when the flow has no step yet, or after a jump. */
   recordFrom?: string;
-  /** While recording: the next click picks a new starting node. */
-  recordPick: boolean;
-  /** While recording: new steps run at the same time as the previous one. */
-  recordTogether: boolean;
   ambient: boolean;
   toasts: Toast[];
   exportOpen: boolean;
@@ -52,7 +48,7 @@ interface State {
   undo: () => void;
   redo: () => void;
   select: (sel: Partial<Selection>, additive?: boolean) => void;
-  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'leftTab' | 'tourStep' | 'activeFlowId' | 'recording' | 'recordFrom' | 'recordPick' | 'recordTogether' | 'ambient' | 'exportOpen' | 'paletteOpen' | 'aiOpen' | 'repoOpen' | 'leftOpen' | 'rightOpen'>>) => void;
+  set: (patch: Partial<Pick<State, 'theme' | 'codeOpen' | 'rightTab' | 'leftTab' | 'tourStep' | 'activeFlowId' | 'recording' | 'recordFrom' | 'ambient' | 'exportOpen' | 'paletteOpen' | 'aiOpen' | 'repoOpen' | 'leftOpen' | 'rightOpen'>>) => void;
   toast: (message: string, kind?: Toast['kind']) => void;
 }
 
@@ -90,8 +86,6 @@ export const useStore = create<State>((set, get) => ({
   tourStep: undefined,
   activeFlowId: undefined,
   recording: false,
-  recordPick: false,
-  recordTogether: false,
   ambient: safeGet('dac:ambient') !== '0',
   toasts: [],
   exportOpen: false,
@@ -161,7 +155,7 @@ export const useStore = create<State>((set, get) => ({
     if (patch.codeOpen !== undefined) safeSet('dac:code', patch.codeOpen ? '1' : '0');
     if (patch.ambient !== undefined) safeSet('dac:ambient', patch.ambient ? '1' : '0');
     // Leaving recording mode, or switching flow, forgets the recording cursor.
-    set(patch.recording === false || patch.activeFlowId !== undefined ? { recordFrom: undefined, recordPick: false, recordTogether: false, ...patch } : patch);
+    set(patch.recording === false || patch.activeFlowId !== undefined ? { recordFrom: undefined, ...patch } : patch);
   },
 
   toast: (message, kind = 'info') => {

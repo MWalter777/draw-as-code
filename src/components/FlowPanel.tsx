@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { ArrowDown, ArrowUp, CircleDot, GitFork, Plus, Trash2, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowLeftRight, ArrowUp, CircleDot, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { usePlayback } from '../store/playback';
-import { addFlow, deleteFlow, setRecording, updateFlow } from '../store/actions';
+import { addFlow, addFlowStep, deleteFlow, setRecording, updateFlow } from '../store/actions';
 import { CommitInput, Field } from './Inspector';
 import { findEdge } from '../model/geometry';
 import { DEFAULT_STEP_MS, type FlowStep } from '../model/types';
@@ -18,7 +18,7 @@ export function FlowPanel() {
   const set = useStore((s) => s.set);
   const t = useT();
   const flow = d.flows.find((f) => f.id === activeId);
-  const label = (id: string) => d.nodes.find((n) => n.id === id)?.label ?? id;
+  const nodeOptions = useMemo(() => [...d.nodes].sort((a, b) => a.label.localeCompare(b.label)), [d.nodes]);
 
   const tl = useMemo(() => (flow ? buildTimeline(d, flow) : undefined), [d, flow]);
   // Selector returns a string so the panel only re-renders when the live step changes.
@@ -97,13 +97,17 @@ export function FlowPanel() {
               return (
                 <li key={i} className={`dac-step ${live ? 'live' : ''}`} style={live ? { borderColor: flow.color, boxShadow: `0 0 0 3px ${flow.color}22` } : undefined}>
                   <div className="flex items-start gap-1.5">
-                    <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white" style={{ background: flow.color }}>{i + 1}</span>
-                    <span className="min-w-0 flex-1 break-words text-[12px] leading-[18px]">
-                      <b>{label(s.from)}</b> <span className="text-[var(--muted)]">{back ? '⟵ reply ⟵' : '→'}</span> <b>{label(s.to)}</b>
-                      {s.parallel && <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-[var(--accent-soft)] px-1.5 text-[10.5px] text-[var(--accent)]"><GitFork size={10} />{t('flows.sameTimeAs', { n: i })}</span>}
-                    </span>
-                    <button className="dac-icon-btn !h-6 !w-6 shrink-0 hover:!text-rose-500" title={t('flows.removeStep')} aria-label={t('flows.removeStep')} onClick={() => remove(i)}><Trash2 size={12} /></button>
+                    <span className="mt-[5px] grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white" style={{ background: flow.color }}>{i + 1}</span>
+                    <div className="grid min-w-0 flex-1 gap-1">
+                      <NodeSelect label={t('flows.from')} value={s.from} options={nodeOptions} testId={`step-${i}-from`} onChange={(v) => patchStep(i, { from: v })} />
+                      <NodeSelect label={t('flows.to')} value={s.to} options={nodeOptions} testId={`step-${i}-to`} onChange={(v) => patchStep(i, { to: v })} />
+                    </div>
+                    <div className="flex shrink-0 flex-col gap-1">
+                      <button className="dac-icon-btn !h-[30px] !w-7 hover:!text-rose-500" title={t('flows.removeStep')} aria-label={t('flows.removeStep')} onClick={() => remove(i)}><Trash2 size={13} /></button>
+                      <button className="dac-icon-btn !h-[30px] !w-7" title={t('flows.swap')} aria-label={t('flows.swap')} onClick={() => patchStep(i, { from: s.to, to: s.from })}><ArrowLeftRight size={13} /></button>
+                    </div>
                   </div>
+                  {back && <div className="mt-1 pl-6 text-[10.5px] text-[var(--muted)]">{t('flows.isReply')}</div>}
                   <div className="mt-1.5 flex items-center gap-1.5 pl-6">
                     <CommitInput className="min-w-0 flex-1" value={s.label ?? ''} placeholder={t('flows.packetLabel')} onCommit={(v) => patchStep(i, { label: v || undefined })} />
                     <select className="dac-input !w-[64px] shrink-0" value={s.duration ?? DEFAULT_STEP_MS} onChange={(e) => patchStep(i, { duration: Number(e.target.value) === DEFAULT_STEP_MS ? undefined : Number(e.target.value) })} title={t('flows.travelTime')}>
@@ -113,21 +117,22 @@ export function FlowPanel() {
                   <div className="mt-1.5 pl-6">
                     <CommitInput value={s.note ?? ''} placeholder={t('flows.notePh')} onCommit={(v) => patchStep(i, { note: v.trim() || undefined })} />
                   </div>
-                  <div className="mt-1 flex items-center gap-0.5 pl-5">
+                  <div className="mt-1 flex items-center gap-0.5 pl-6">
+                    {i > 0 ? (
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-[11.5px] text-[var(--muted)]" title={t('flows.parallel')}>
+                        <input type="checkbox" className="accent-[var(--accent)]" checked={!!s.parallel} onChange={() => patchStep(i, { parallel: !s.parallel || undefined })} data-testid={`step-${i}-same-time`} />
+                        <span className={s.parallel ? 'text-[var(--accent)]' : ''}>{t('flows.sameTime', { n: i })}</span>
+                      </label>
+                    ) : <span className="flex-1" />}
                     <button className="dac-icon-btn !h-6 !w-6" title={t('flows.moveUp')} aria-label={t('flows.moveUp')} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                     <button className="dac-icon-btn !h-6 !w-6" title={t('flows.moveDown')} aria-label={t('flows.moveDown')} disabled={i === flow.steps.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                    <button className="dac-icon-btn !h-6 !w-6" title={t('flows.reverseStep')} aria-label={t('flows.reverseStep')} onClick={() => patchStep(i, { from: s.to, to: s.from })}><Undo2 size={12} /></button>
-                    {i > 0 && (
-                      <button className={`dac-icon-btn !h-6 !w-6 ${s.parallel ? '!text-[var(--accent)]' : ''}`} title={t('flows.parallel')} aria-label={t('flows.parallel')} aria-pressed={!!s.parallel} onClick={() => patchStep(i, { parallel: !s.parallel || undefined })}>
-                        <GitFork size={12} />
-                      </button>
-                    )}
                   </div>
                   {!hasEdge && <div className="mt-1 pl-6 text-[10.5px] text-amber-600">{t('flows.noEdge')}</div>}
                 </li>
               );
             })}
           </ol>
+          <button className="dac-btn mt-2 w-full justify-center" onClick={() => addFlowStep(flow.id)} data-testid="add-step"><Plus size={14} /> {t('flows.addStep')}</button>
           {flow.steps.length > 0 && tl && <div className="mt-2 text-[11px] text-[var(--muted)]">{flow.steps.length} steps · {(tl.total / 1000).toFixed(1)}s</div>}
           <button className="dac-btn mt-4 w-full justify-center hover:!text-rose-500" onClick={() => deleteFlow(flow.id)}><Trash2 size={14} /> {t('flows.delete')}</button>
         </>
@@ -140,4 +145,17 @@ function cleanStep(s: FlowStep): FlowStep {
   const c = { ...s } as Record<string, unknown>;
   for (const k of Object.keys(c)) if (c[k] === undefined) delete c[k];
   return c as unknown as FlowStep;
+}
+
+/** "From" / "To" picker on a step card: any node of the diagram, sorted by name. */
+function NodeSelect({ label, value, options, onChange, testId }: { label: string; value: string; options: { id: string; label: string }[]; onChange: (v: string) => void; testId: string }) {
+  return (
+    <label className="flex min-w-0 items-center gap-1.5">
+      <span className="w-[42px] shrink-0 text-[10.5px] font-medium uppercase tracking-wide text-[var(--muted)]">{label}</span>
+      <select className="dac-input min-w-0 flex-1 font-semibold" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId}>
+        {!options.some((o) => o.id === value) && <option value={value}>{value}</option>}
+        {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+      </select>
+    </label>
+  );
 }

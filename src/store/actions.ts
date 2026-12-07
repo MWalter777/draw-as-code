@@ -254,56 +254,61 @@ export function deleteFlow(id: string) {
   st().set({ activeFlowId: next, recording: false });
 }
 
-type RecState = { diagram: Diagram; activeFlowId?: string; recordFrom?: string; recordPick: boolean; recordTogether: boolean };
+type RecState = { diagram: Diagram; activeFlowId?: string; recordFrom?: string };
 
-/**
- * Where the next recorded step starts: a node picked with "Start from another node", else the
- * source of the last step in "Same time" mode (a branch), else the end of the last step.
- */
+/** Where the next recorded step starts: a node the user jumped to, else the end of the last step. */
 export function recordCursorOf(s: RecState): string | undefined {
-  if (s.recordPick) return undefined;
   if (s.recordFrom) return s.recordFrom;
   const steps = s.diagram.flows.find((f) => f.id === s.activeFlowId)?.steps;
-  const last = steps?.[steps.length - 1];
-  return s.recordTogether ? last?.from : last?.to;
+  return steps?.[steps.length - 1]?.to;
 }
 export const recordCursor = () => recordCursorOf(st());
 
-function appendStep(from: string, to: string, parallel: boolean) {
+function appendStep(from: string, to: string) {
   const id = st().activeFlowId;
   if (!id) return;
-  updateFlow(id, (f) => ({ ...f, steps: [...f.steps, { from, to, ...(parallel && f.steps.length ? { parallel: true } : {}) }] }));
-  st().set({ recordFrom: undefined, recordPick: false });
+  updateFlow(id, (f) => ({ ...f, steps: [...f.steps, { from, to }] }));
+  st().set({ recordFrom: undefined });
 }
 
 /** Append a step from an arrow click. The direction follows where the data is (Shift forces backwards). */
-export function recordEdgeStep(edgeId: string, reverse: boolean, parallel = false) {
-  const { diagram: d, activeFlowId, recordTogether } = st();
+export function recordEdgeStep(edgeId: string, reverse: boolean) {
+  const { diagram: d, activeFlowId } = st();
   const e = d.edges.find((x) => x.id === edgeId);
   if (!e || !activeFlowId) return;
   const at = recordCursor();
   const back = reverse || (at !== undefined && at === e.to && at !== e.from);
-  appendStep(back ? e.to : e.from, back ? e.from : e.to, parallel || recordTogether);
+  appendStep(back ? e.to : e.from, back ? e.from : e.to);
 }
 
 /**
- * Record by clicking nodes in the order the data travels. The first click (or the click after
- * "Start from another node") sets where the data starts; each next click adds a step. A node with
- * no arrow to the current one becomes the new start.
+ * Record by clicking nodes in the order the data travels. The first click sets where the data
+ * starts; each next click adds a step. A node with no arrow to the current one becomes the new start.
  */
-export function recordNodeClick(nodeId: string, parallel = false) {
-  const { diagram: d, activeFlowId, recordPick, recordTogether } = st();
+export function recordNodeClick(nodeId: string) {
+  const { diagram: d, activeFlowId } = st();
   const flow = d.flows.find((f) => f.id === activeFlowId);
   if (!flow || !d.nodes.some((n) => n.id === nodeId)) return;
   const from = recordCursor();
-  if (recordPick || !from) { st().set({ recordFrom: nodeId, recordPick: false }); return; }
+  if (!from) { st().set({ recordFrom: nodeId }); return; }
   if (from === nodeId) return;
   if (!findEdge(d, from, nodeId)) {
     st().set({ recordFrom: nodeId });
     st().toast(tr('flows.recJump', { name: d.nodes.find((n) => n.id === nodeId)?.label ?? nodeId }), 'info');
     return;
   }
-  appendStep(from, nodeId, parallel || recordTogether);
+  appendStep(from, nodeId);
+}
+
+/** "Add step" button: continue from the last node to one it is connected to (editable afterwards). */
+export function addFlowStep(flowId: string) {
+  const d = st().diagram;
+  const f = d.flows.find((x) => x.id === flowId);
+  if (!f || !d.nodes.length) return;
+  const from = f.steps[f.steps.length - 1]?.to ?? d.edges[0]?.from ?? d.nodes[0].id;
+  const out = d.edges.find((e) => e.from === from)?.to ?? d.edges.find((e) => e.to === from)?.from;
+  const to = out ?? d.nodes.find((n) => n.id !== from)?.id ?? from;
+  updateFlow(flowId, (x) => ({ ...x, steps: [...x.steps, { from, to }] }));
 }
 
 /** Turn recording on or off (playback stops so clicks don't fight a running animation). */
@@ -314,7 +319,7 @@ export function setRecording(on: boolean) {
 
 /** Undo while recording: forget a pending start node, or drop the last step. */
 export function undoRecordStep() {
-  const { activeFlowId, recordFrom, recordPick } = st();
-  if (recordFrom || recordPick) { st().set({ recordFrom: undefined, recordPick: false }); return; }
+  const { activeFlowId, recordFrom } = st();
+  if (recordFrom) { st().set({ recordFrom: undefined }); return; }
   if (activeFlowId) updateFlow(activeFlowId, (f) => ({ ...f, steps: f.steps.slice(0, -1) }));
 }

@@ -1,6 +1,6 @@
 'use client';
 import { create } from 'zustand';
-import { track } from '../analytics/ga';
+import { trackEvent } from '../analytics/events';
 
 /** The visitor's choice to show ads (off unless they turn it on). Remembered per browser. */
 const KEY = 'dac:ads';
@@ -22,6 +22,6 @@ export const useAds = create<AdsStore>((set) => ({
   setEnabled: (on) => {
     try { if (on) localStorage.setItem(KEY, 'on'); else localStorage.removeItem(KEY); } catch { /* not remembered */ }
     set({ enabled: on });
-    track(on ? 'ads_on' : 'ads_off');
+    trackEvent('ads_toggled', { status: on ? 'on' : 'off' });
   },
 }));

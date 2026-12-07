@@ -5,6 +5,7 @@ import { autoLayout, groupAt } from '../model/layout';
 import { groupTitle, shapeTitle, tr } from '../i18n';
 import { EMPTY_SEL, useStore } from './diagram';
 import { usePlayback } from './playback';
+import { trackEvent } from '../analytics/events';
 
 const stopPlayback = () => usePlayback.getState().set({ playing: false, time: 0, activeEdges: new Set() });
 
@@ -266,6 +267,7 @@ export function alignSelection(mode: Align) {
 }
 
 export async function runAutoLayout() {
+  trackEvent('layout_applied');
   const laid = await autoLayout(st().diagram);
   st().update(() => laid);
 }

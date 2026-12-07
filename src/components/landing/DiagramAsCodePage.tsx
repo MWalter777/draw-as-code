@@ -94,13 +94,13 @@ export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={locale}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md" data-track-section="header">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6" aria-label={nav.nav.main}>
           <Link href={home} aria-label={nav.nav.home}><Logo /></Link>
           {locale === 'en' && <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">{nav.nav.templates}</Link>}
           <span className="ml-auto"><LangLinks locale={locale} path={DAC_PATH} /></span>
           <SupportButton locale={locale} variant="nav" />
-          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary"><span className="hidden sm:inline">{nav.nav.open}</span><span className="sm:hidden">{nav.footer.studio}</span> <ArrowRight size={16} /></Link>
+          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">{nav.nav.open}</span><span className="sm:hidden">{nav.footer.studio}</span> <ArrowRight size={16} /></Link>
         </nav>
       </header>
 
@@ -118,8 +118,8 @@ export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
               <h1 className="mt-5 text-[34px] font-extrabold leading-[1.1] tracking-tight sm:text-[50px]">{c.h1}</h1>
               <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-slate-600 sm:text-[18.5px]">{c.lead}</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link href={studioHref(locale, 'new=1')} className="lp-btn lp-btn-primary lp-btn-lg" data-testid="dac-cta">{c.cta} <ArrowRight size={18} /></Link>
-                <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg" data-testid="dac-example-open"><Play size={17} fill="currentColor" /> {c.ctaExample}</a>
+                <Link href={studioHref(locale, 'new=1')} className="lp-btn lp-btn-primary lp-btn-lg" data-track="primary_cta_clicked" data-track-id="guide_start_blank" data-track-section="guide_hero" data-testid="dac-cta">{c.cta} <ArrowRight size={18} /></Link>
+                <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg" data-track="secondary_cta_clicked" data-track-id="guide_open_example" data-track-section="guide_hero" data-testid="dac-example-open"><Play size={17} fill="currentColor" /> {c.ctaExample}</a>
               </div>
             </div>
           </div>
@@ -256,7 +256,7 @@ export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
             <H2>{c.endH}</H2>
             <p className="mx-auto mt-3 max-w-xl text-[16px] text-slate-600">{c.endP}</p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href={studioHref(locale, 'new=1')} className="lp-btn lp-btn-primary lp-btn-lg">{c.cta} <ArrowRight size={18} /></Link>
+              <Link href={studioHref(locale, 'new=1')} className="lp-btn lp-btn-primary lp-btn-lg" data-track="primary_cta_clicked" data-track-id="guide_final_start" data-track-section="guide_end">{c.cta} <ArrowRight size={18} /></Link>
               <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg"><Play size={17} fill="currentColor" /> {c.ctaExample}</a>
             </div>
           </section>
@@ -264,7 +264,7 @@ export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
         <AdSlot variant="page" locale={locale} />
       </main>
 
-      <footer className="border-t border-slate-200">
+      <footer className="border-t border-slate-200" data-track-section="footer">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-[13.5px] text-slate-500 sm:flex-row sm:px-6">
           <Logo />
           <div className="flex flex-wrap justify-center gap-5">

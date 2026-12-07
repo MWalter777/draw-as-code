@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { Coffee, ExternalLink, Heart, X } from 'lucide-react';
-import { track } from '../analytics/ga';
+import { trackEvent } from '../analytics/events';
 import { translate, type Locale, type MessageKey } from '../i18n';
 import { useLocale } from '../store/locale';
 import { useSupport } from '../store/support';
@@ -61,7 +61,7 @@ export function SupportDialog({ locale }: { locale?: Locale }) {
         <div className="grid gap-2 px-5" data-testid="support-links">
           {links.map((l) =>
             l.url ? (
-              <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="dac-support-link" onClick={() => track('support_click', { provider: l.id })} data-testid={`support-${l.id}`}>
+              <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="dac-support-link" onClick={() => trackEvent('support_link_clicked', { destination: l.id })} data-testid={`support-${l.id}`}>
                 <span className="dac-support-dot" style={{ background: BRAND[l.id], color: l.id === 'bmc' ? '#0f172a' : '#fff' }}>{l.id === 'kofi' || l.id === 'bmc' ? <Coffee size={14} /> : <Heart size={13} />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{l.name}</span>
@@ -141,7 +141,7 @@ export function SupportFooterLink({ locale }: { locale: Locale }) {
  */
 export function SupportButton({ locale, variant }: { locale: Locale; variant: 'nav' | 'band' }) {
   const openDialog = useSupport((s) => s.openDialog);
-  const onClick = () => { track('support_open', { from: `landing_${variant}` }); openDialog(); };
+  const onClick = () => { trackEvent('support_clicked', { section: `landing_${variant}` }); openDialog(); };
   if (variant === 'nav') {
     return (
       <button type="button" onClick={onClick} className="lp-btn lp-btn-support" aria-label={translate(locale, 'support.button')} data-testid="lp-support-nav">

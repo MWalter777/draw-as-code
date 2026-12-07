@@ -58,12 +58,12 @@ function Breadcrumbs({ items }: { items: { name: string; path?: string }[] }) {
 
 function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md" data-track-section="header">
       <nav className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6" aria-label="Main">
         <Link href="/" aria-label="draw-as-code home"><Logo /></Link>
         <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 sm:inline">Templates</Link>
         <Link href="/diagram-as-code" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Diagram as code</Link>
-        <Link href={studioHref('en')} className="lp-btn lp-btn-primary ml-auto"><span className="hidden sm:inline">Open the studio</span><span className="sm:hidden">Studio</span> <ArrowRight size={16} /></Link>
+        <Link href={studioHref('en')} className="lp-btn lp-btn-primary ml-auto" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">Open the studio</span><span className="sm:hidden">Studio</span> <ArrowRight size={16} /></Link>
       </nav>
     </header>
   );
@@ -71,7 +71,7 @@ function SiteHeader() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-slate-200">
+    <footer className="border-t border-slate-200" data-track-section="footer">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-[13.5px] text-slate-500 sm:flex-row sm:px-6">
         <Logo />
         <div className="flex flex-wrap justify-center gap-5">
@@ -199,8 +199,8 @@ export async function TemplateDetail({ t }: { t: Template }) {
               </p>
             )}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link href={studioHref('en', `template=${t.id}`)} className="lp-btn lp-btn-primary lp-btn-lg" data-testid="tpl-open"><Play size={17} fill="currentColor" /> Open and play in the studio</Link>
-              <a href="#code" className="lp-btn lp-btn-ghost lp-btn-lg">See the code</a>
+              <Link href={studioHref('en', `template=${t.id}`)} className="lp-btn lp-btn-primary lp-btn-lg" data-track="primary_cta_clicked" data-track-id={`template_open_${t.id}`} data-track-section="template_page" data-testid="tpl-open"><Play size={17} fill="currentColor" /> Open and play in the studio</Link>
+              <a href="#code" className="lp-btn lp-btn-ghost lp-btn-lg" data-track="secondary_cta_clicked" data-track-id="template_see_code" data-track-section="template_page">See the code</a>
             </div>
           </header>
 

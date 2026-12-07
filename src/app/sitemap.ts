@@ -25,5 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...TEMPLATES.map((t) => ({ url: absoluteUrl(templatePath(t.id)) })),
     ...localized('/privacy'),
     ...localized('/terms'),
+    ...localized('/about'),
   ];
 }

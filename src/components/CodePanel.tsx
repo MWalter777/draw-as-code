@@ -163,7 +163,7 @@ export function CodePanel() {
       </div>
       <div ref={host} className="dac-code min-h-0 flex-1 overflow-hidden" />
       <details className="border-t border-[var(--border)] px-3 py-2 text-[11.5px] text-[var(--muted)]">
-        <summary className="cursor-pointer select-none font-medium">{t('code.cheatsheet')}</summary>
+        <summary className="cursor-pointer select-none font-medium" data-track="editor_help_opened" data-track-id="syntax_cheatsheet" data-track-section="code_panel" data-track-feature="syntax_cheatsheet">{t('code.cheatsheet')}</summary>
         <pre className="mt-2 whitespace-pre-wrap font-mono leading-5">{`svc api "Orders API"      # <kind> <id> "label"
 vpc prod "Prod" { ... }   # group block
 a -> b : HTTPS            # sync edge + label

@@ -1,3 +1,4 @@
+import { trackEvent } from '../analytics/events';
 import { useRef, useState } from 'react';
 import { ClipboardCopy, Loader2, Sparkles } from 'lucide-react';
 import { useStore } from '../store/diagram';
@@ -54,8 +55,10 @@ function AiDialogBody() {
 
   const run = async () => {
     setError(null); setResult(null);
-    if (!instruction.trim()) { setError(t('ai.errDescribe')); return; }
-    if (!ai.configured) { setShowSettings(true); setError(t('ai.errKey')); return; }
+    if (!instruction.trim()) { setError(t('ai.errDescribe')); trackEvent('ai_generation_failed', { method: 'api', error_type: 'empty_prompt' }); return; }
+    if (!ai.configured) { setShowSettings(true); setError(t('ai.errKey')); trackEvent('ai_generation_failed', { method: 'api', error_type: 'no_key' }); return; }
+    trackEvent('ai_generation_started', { method: 'api', mode: currentDsl ? 'edit' : 'create' });
+    const started = performance.now();
     setBusy(true);
     abort.current = new AbortController();
     try {
@@ -68,8 +71,11 @@ function AiDialogBody() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? t('ai.errRequest', { status: res.status }));
       await accept(json.dsl, json.rounds > 1 ? t('ai.fixedRounds', { n: json.rounds }) : '');
+      trackEvent('ai_generation_completed', { method: 'api', rounds: json.rounds, duration_ms: Math.round(performance.now() - started) });
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setError((e as Error).message);
+      const aborted = (e as Error).name === 'AbortError';
+      trackEvent('ai_generation_failed', { method: 'api', error_type: aborted ? 'cancelled' : 'request_or_invalid' });
+      if (!aborted) setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -79,16 +85,20 @@ function AiDialogBody() {
     const req = buildRequest({ instruction: (instruction || 'Create a clear architecture diagram.') + langHint(locale), currentDsl });
     await navigator.clipboard.writeText(`${SYSTEM_PROMPT}\n\n---\n\n${req}`);
     setManual(true);
+    trackEvent('ai_prompt_copied', { mode: currentDsl ? 'edit' : 'create' });
     toast(t('ai.promptCopied'), 'success');
   };
 
   const usePasted = async () => {
     setError(null);
-    try { await accept(extractDsl(pasted), t('ai.fromPaste')); } catch (e) { setError((e as Error).message); }
+    trackEvent('ai_generation_started', { method: 'paste' });
+    try { await accept(extractDsl(pasted), t('ai.fromPaste')); trackEvent('ai_generation_completed', { method: 'paste' }); } catch (e) { setError((e as Error).message); trackEvent('ai_generation_failed', { method: 'paste', error_type: 'invalid' }); }
   };
 
   const apply = () => {
     if (!result) return;
+    trackEvent('ai_result_applied', { mode: currentDsl ? 'edit' : 'create' });
+    if (!currentDsl) trackEvent('diagram_created', { source: 'ai' });
     const s = useStore.getState();
     if (currentDsl) s.update(() => result.diagram, { origin: 'load', checkpoint: true });
     else s.load(result.diagram);

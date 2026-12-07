@@ -12,7 +12,7 @@ export interface LandingCopy {
   templates: { h2: string; lead: string; all: string; flows: string; flow: string; nodes: string };
   faq: { h2: string; items: { q: string; a: string }[] };
   cta: { h2: string; lead: string; open: string; blank: string };
-  footer: { studio: string; local: string; terms: string; privacy: string; language: string };
+  footer: { studio: string; local: string; terms: string; privacy: string; about: string; language: string };
   heroDsl: string;
 }
 
@@ -135,7 +135,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
       ],
     },
     cta: { h2: 'See your system come alive', lead: 'Open the studio, pick a template and press Play. It takes ten seconds.', open: 'Open the studio', blank: 'Start from a blank canvas' },
-    footer: { studio: 'Studio', local: 'Your diagrams stay in your browser.', terms: 'Terms of use', privacy: 'Privacy policy', language: 'Language' },
+    footer: { studio: 'Studio', local: 'Your diagrams stay in your browser.', terms: 'Terms of use', privacy: 'Privacy policy', about: 'About', language: 'Language' },
     heroDsl: HERO_EN,
   },
   es: {
@@ -196,7 +196,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
       ],
     },
     cta: { h2: 'Mira cómo cobra vida tu sistema', lead: 'Abre el estudio, elige una plantilla y pulsa Reproducir. Son diez segundos.', open: 'Abrir el estudio', blank: 'Empezar en un lienzo en blanco' },
-    footer: { studio: 'Estudio', local: 'Tus diagramas se quedan en tu navegador.', terms: 'Términos de uso', privacy: 'Política de privacidad', language: 'Idioma' },
+    footer: { studio: 'Estudio', local: 'Tus diagramas se quedan en tu navegador.', terms: 'Términos de uso', privacy: 'Política de privacidad', about: 'Acerca de', language: 'Idioma' },
     heroDsl: HERO_ES,
   },
 };

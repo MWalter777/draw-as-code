@@ -54,7 +54,9 @@ function landingJsonLd(l: Locale) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebSite', '@id': `${absoluteUrl('/')}#website`, name: SITE_NAME, url: absoluteUrl('/'), inLanguage: LOCALES.map((x) => x.id) },
+      // Who publishes the site. Add social profiles to sameAs only once they exist and link back here.
+      { '@type': 'Organization', '@id': `${absoluteUrl('/')}#organization`, name: SITE_NAME, url: absoluteUrl('/'), logo: { '@type': 'ImageObject', url: absoluteUrl('/icon.svg') } },
+      { '@type': 'WebSite', '@id': `${absoluteUrl('/')}#website`, name: SITE_NAME, url: absoluteUrl('/'), inLanguage: LOCALES.map((x) => x.id), publisher: { '@id': `${absoluteUrl('/')}#organization` } },
       {
         '@type': 'WebApplication',
         '@id': `${absoluteUrl('/')}#app`,
@@ -68,6 +70,7 @@ function landingJsonLd(l: Locale) {
         featureList: c.features.items.map((f) => f.title),
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        publisher: { '@id': `${absoluteUrl('/')}#organization` },
       },
     ],
   };
@@ -109,7 +112,7 @@ export function LangLinks({ locale, path = '' }: { locale: Locale; path?: string
   return (
     <span className="lp-lang" aria-label={LANDING[locale].footer.language}>
       {LOCALES.map((l) => (
-        <Link key={l.id} href={`${localePrefix(l.id)}${path || (l.id === 'en' ? '/' : '')}?lang=${l.id}`} hrefLang={l.id} lang={l.id} aria-current={l.id === locale ? 'page' : undefined} className={l.id === locale ? 'on' : ''} data-testid={`lp-lang-${l.id}`}>
+        <Link key={l.id} href={`${localePrefix(l.id)}${path || (l.id === 'en' ? '/' : '')}?lang=${l.id}`} hrefLang={l.id} lang={l.id} aria-current={l.id === locale ? 'page' : undefined} className={l.id === locale ? 'on' : ''} data-track="language_changed" data-track-id={`lang_${l.id}`} data-testid={`lp-lang-${l.id}`}>
           {l.flag}
         </Link>
       ))}
@@ -122,8 +125,9 @@ export function LegalFooterLinks({ locale }: { locale: Locale }) {
   const p = localePrefix(locale);
   return (
     <>
-      <Link href={`${p}/terms`} className="hover:text-slate-800" data-testid="lp-terms">{c.terms}</Link>
-      <Link href={`${p}/privacy`} className="hover:text-slate-800" data-testid="lp-privacy">{c.privacy}</Link>
+      <Link href={`${p}/about`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_about" data-testid="lp-about">{c.about}</Link>
+      <Link href={`${p}/terms`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_terms" data-testid="lp-terms">{c.terms}</Link>
+      <Link href={`${p}/privacy`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_privacy" data-testid="lp-privacy">{c.privacy}</Link>
     </>
   );
 }
@@ -139,19 +143,19 @@ export async function LandingPage({ locale }: { locale: Locale }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(landingJsonLd(locale)) }} />
 
       {/* Nav */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md" data-track-section="header">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6" aria-label={c.nav.main}>
-          <Link href={home} aria-label={c.nav.home}><Logo /></Link>
+          <Link href={home} aria-label={c.nav.home} data-track="navigation_item_clicked" data-track-id="nav_logo"><Logo /></Link>
           <div className="hidden items-center gap-6 text-[14px] text-slate-600 md:flex">
-            <a href="#features" className="hover:text-slate-900">{c.nav.features}</a>
-            <a href="#how" className="hover:text-slate-900">{c.nav.how}</a>
-            <a href="#templates" className="hover:text-slate-900">{c.nav.templates}</a>
-            <a href="#faq" className="hover:text-slate-900">{c.nav.faq}</a>
-            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-900" data-testid="lp-nav-dac">{DAC[locale].footerLink}</Link>
+            <a href="#features" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_features">{c.nav.features}</a>
+            <a href="#how" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_how">{c.nav.how}</a>
+            <a href="#templates" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_templates">{c.nav.templates}</a>
+            <a href="#faq" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_faq">{c.nav.faq}</a>
+            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_diagram_as_code" data-testid="lp-nav-dac">{DAC[locale].footerLink}</Link>
           </div>
           <span className="ml-auto"><LangLinks locale={locale} /></span>
           <SupportButton locale={locale} variant="nav" />
-          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary" data-testid="lp-nav-cta"><span className="hidden sm:inline">{c.nav.open}</span><span className="sm:hidden">{c.footer.studio}</span> <ArrowRight size={16} /></Link>
+          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary" data-track="primary_cta_clicked" data-track-id="nav_open_studio" data-testid="lp-nav-cta"><span className="hidden sm:inline">{c.nav.open}</span><span className="sm:hidden">{c.footer.studio}</span> <ArrowRight size={16} /></Link>
         </nav>
       </header>
 
@@ -167,8 +171,8 @@ export async function LandingPage({ locale }: { locale: Locale }) {
               </h1>
               <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-slate-600 sm:text-[19px]">{c.hero.lead}</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link href={studioHref(locale)} className="lp-btn lp-btn-primary lp-btn-lg" data-testid="lp-hero-cta">{c.hero.cta} <ArrowRight size={18} /></Link>
-                <a href="#templates" className="lp-btn lp-btn-ghost lp-btn-lg">{fill(c.hero.browse)}</a>
+                <Link href={studioHref(locale)} className="lp-btn lp-btn-primary lp-btn-lg" data-track="primary_cta_clicked" data-track-id="hero_start_drawing" data-track-section="hero" data-testid="lp-hero-cta">{c.hero.cta} <ArrowRight size={18} /></Link>
+                <a href="#templates" className="lp-btn lp-btn-ghost lp-btn-lg" data-track="secondary_cta_clicked" data-track-id="hero_browse_templates" data-track-section="hero">{fill(c.hero.browse)}</a>
               </div>
               <p className="mt-4 text-[13px] text-slate-500">{c.hero.trust}</p>
             </div>
@@ -277,7 +281,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
                 <h2 className="lp-h2">{fill(c.templates.h2)}</h2>
                 <p className="lp-lead !mx-0 text-left">{c.templates.lead}</p>
               </div>
-              <Link href={locale === 'en' ? '/templates' : studioHref(locale)} className="lp-btn lp-btn-ghost shrink-0" data-testid="lp-all-templates">{c.templates.all} <ArrowRight size={16} /></Link>
+              <Link href={locale === 'en' ? '/templates' : studioHref(locale)} className="lp-btn lp-btn-ghost shrink-0" data-track="template_gallery_opened" data-track-id="templates_see_all" data-track-section="templates" data-testid="lp-all-templates">{c.templates.all} <ArrowRight size={16} /></Link>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               {TEMPLATE_CATEGORIES.map((cat) => (
@@ -288,7 +292,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
               {thumbs.map(({ t, svg, flows, nodes }) => {
                 const txt = templateText(t, locale);
                 return (
-                  <Link key={t.id} href={studioHref(locale, `template=${t.id}`)} className="lp-tpl group" data-testid={`lp-template-${t.id}`}>
+                  <Link key={t.id} href={studioHref(locale, `template=${t.id}`)} className="lp-tpl group" data-track="template_card_clicked" data-track-id={t.id} data-track-section="templates" data-track-text={t.id} data-testid={`lp-template-${t.id}`}>
                     <div className="lp-tpl-thumb [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
                     <div className="p-4">
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">{templateCategoryTitle(t.category, locale)}</div>
@@ -309,9 +313,9 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
         <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-20 sm:px-6">
           <h2 className="lp-h2 text-center">{c.faq.h2}</h2>
           <div className="mt-10 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
-            {c.faq.items.map(({ q, a }) => (
+            {c.faq.items.map(({ q, a }, i) => (
               <details key={q} className="lp-faq group">
-                <summary>{q}<span className="lp-faq-icon" aria-hidden>+</span></summary>
+                <summary data-track="faq_opened" data-track-id={`faq_${i + 1}`} data-track-section="faq">{q}<span className="lp-faq-icon" aria-hidden>+</span></summary>
                 <p>{a}</p>
               </details>
             ))}
@@ -329,8 +333,8 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             <h2 className="text-[28px] font-bold leading-tight text-white sm:text-[36px]">{c.cta.h2}</h2>
             <p className="mt-3 text-[16.5px] text-indigo-100">{c.cta.lead}</p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href={studioHref(locale)} className="lp-btn lp-btn-white lp-btn-lg" data-testid="lp-final-cta">{c.cta.open} <ArrowRight size={18} /></Link>
-              <Link href={studioHref(locale, 'new=1')} className="lp-btn lp-btn-outline-white lp-btn-lg">{c.cta.blank}</Link>
+              <Link href={studioHref(locale)} className="lp-btn lp-btn-white lp-btn-lg" data-track="primary_cta_clicked" data-track-id="final_open_studio" data-track-section="final_cta" data-testid="lp-final-cta">{c.cta.open} <ArrowRight size={18} /></Link>
+              <Link href={studioHref(locale, 'new=1')} className="lp-btn lp-btn-outline-white lp-btn-lg" data-track="secondary_cta_clicked" data-track-id="final_blank_canvas" data-track-section="final_cta">{c.cta.blank}</Link>
             </div>
           </div>
         </section>
@@ -341,22 +345,22 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
           <p className="mx-auto mt-3 max-w-2xl text-center text-[16px] text-slate-600">{DT_UI[locale].hubLead}</p>
           <ul className="mt-8 flex flex-wrap justify-center gap-2">
             {DIAGRAM_TYPES.map((t) => (
-              <li key={t.slug}><Link href={localePath(locale, diagramTypePath(t.slug))} className="inline-block rounded-full border border-slate-200 bg-white px-4 py-2 text-[14px] font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700">{t[locale].name}</Link></li>
+              <li key={t.slug}><Link href={localePath(locale, diagramTypePath(t.slug))} data-track="diagram_type_clicked" data-track-id={t.slug} data-track-section="diagram_types" className="inline-block rounded-full border border-slate-200 bg-white px-4 py-2 text-[14px] font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700">{t[locale].name}</Link></li>
             ))}
           </ul>
         </section>
       </main>
 
-      <footer className="border-t border-slate-200">
+      <footer className="border-t border-slate-200" data-track-section="footer">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-[13.5px] text-slate-500 sm:flex-row sm:px-6">
           <Logo />
           <div className="flex flex-wrap justify-center gap-5">
-            <a href="#features" className="hover:text-slate-800">{c.nav.features}</a>
-            {locale === 'en' ? <Link href="/templates" className="hover:text-slate-800">{c.nav.templates}</Link> : <a href="#templates" className="hover:text-slate-800">{c.nav.templates}</a>}
-            <a href="#faq" className="hover:text-slate-800">{c.nav.faq}</a>
-            <Link href={localePath(locale, DIAGRAMS_PATH)} className="hover:text-slate-800" data-testid="lp-footer-types">{DT_UI[locale].hub}</Link>
-            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-800" data-testid="lp-footer-dac">{DAC[locale].footerLink}</Link>
-            <Link href={studioHref(locale)} className="hover:text-slate-800">{c.footer.studio}</Link>
+            <a href="#features" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_features">{c.nav.features}</a>
+            {locale === 'en' ? <Link href="/templates" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_templates">{c.nav.templates}</Link> : <a href="#templates" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_templates">{c.nav.templates}</a>}
+            <a href="#faq" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_faq">{c.nav.faq}</a>
+            <Link href={localePath(locale, DIAGRAMS_PATH)} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_diagram_types" data-testid="lp-footer-types">{DT_UI[locale].hub}</Link>
+            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_diagram_as_code" data-testid="lp-footer-dac">{DAC[locale].footerLink}</Link>
+            <Link href={studioHref(locale)} className="hover:text-slate-800" data-track="primary_cta_clicked" data-track-id="footer_open_studio">{c.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />
             <SupportFooterLink locale={locale} />
             <FeedbackFooterLink locale={locale} />

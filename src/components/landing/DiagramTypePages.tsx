@@ -81,18 +81,18 @@ function Shell({ locale, path, children }: { locale: Locale; path: string; child
   const home = localePrefix(locale) || '/';
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={locale}>
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md" data-track-section="header">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6" aria-label={nav.nav.main}>
           <Link href={home} aria-label={nav.nav.home}><Logo /></Link>
           <Link href={localePath(locale, DIAGRAMS_PATH)} className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">{u.hub}</Link>
           {locale === 'en' && <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">{nav.nav.templates}</Link>}
           <span className="ml-auto"><LangLinks locale={locale} path={path} /></span>
           <SupportButton locale={locale} variant="nav" />
-          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary"><span className="hidden sm:inline">{nav.nav.open}</span><span className="sm:hidden">{nav.footer.studio}</span> <ArrowRight size={16} /></Link>
+          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">{nav.nav.open}</span><span className="sm:hidden">{nav.footer.studio}</span> <ArrowRight size={16} /></Link>
         </nav>
       </header>
       {children}
-      <footer className="border-t border-slate-200">
+      <footer className="border-t border-slate-200" data-track-section="footer">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
           <nav aria-label={u.hub} className="mb-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13.5px] text-slate-600">
             {DIAGRAM_TYPES.map((t) => <Link key={t.slug} href={localePath(locale, diagramTypePath(t.slug))} className="hover:text-slate-900">{t[locale].name}</Link>)}
@@ -170,8 +170,8 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
               <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-tight sm:text-[50px]">{c.h1}</h1>
               <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-slate-600 sm:text-[18.5px]">{c.lead}</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link href={studioHref(locale, `template=${t.example}`)} className="lp-btn lp-btn-primary lp-btn-lg" data-testid="dt-cta">{u.cta} <ArrowRight size={18} /></Link>
-                <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg"><Play size={17} fill="currentColor" /> {u.ctaExample}</a>
+                <Link href={studioHref(locale, `template=${t.example}`)} className="lp-btn lp-btn-primary lp-btn-lg" data-track="primary_cta_clicked" data-track-id={`diagram_type_start_${t.slug}`} data-track-section="diagram_type_hero" data-testid="dt-cta">{u.cta} <ArrowRight size={18} /></Link>
+                <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg" data-track="secondary_cta_clicked" data-track-id={`diagram_type_example_${t.slug}`}><Play size={17} fill="currentColor" /> {u.ctaExample}</a>
               </div>
             </div>
           </div>
@@ -279,7 +279,7 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
             <p className="mx-auto mt-3 max-w-xl text-[16px] text-slate-600">{u.endP}</p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href={studioHref(locale, `template=${t.example}`)} className="lp-btn lp-btn-primary lp-btn-lg">{u.cta} <ArrowRight size={18} /></Link>
-              <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg"><Play size={17} fill="currentColor" /> {u.ctaExample}</a>
+              <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg" data-track="secondary_cta_clicked" data-track-id={`diagram_type_example_${t.slug}`}><Play size={17} fill="currentColor" /> {u.ctaExample}</a>
             </div>
           </section>
         </div>

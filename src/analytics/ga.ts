@@ -11,7 +11,12 @@
  * visits. Ad-related consent is never granted from here.
  *
  * Vercel Web Analytics (cookieless, no banner) runs alongside it; see components/Analytics.tsx.
+ * Page views are sent by the app (first load and every client-side navigation, see components/Analytics.tsx),
+ * so the GA4 config must not send its own: send_page_view is off here, and in GTM the Google
+ * tag's "Send a page view event" option must be off (plan/docs/gtm-configuration.md).
  */
+
+import { setSink, trackEvent } from './events';
 
 export const GA_ID_RAW = process.env.NEXT_PUBLIC_GA_ID;
 export const GTM_ID_RAW = process.env.NEXT_PUBLIC_GTM_ID;
@@ -55,18 +60,24 @@ const gtag = (): Gtag | undefined => (typeof window !== 'undefined' ? (window as
 export function setConsent(c: Consent) {
   try { localStorage.setItem(CONSENT_KEY, c); } catch { /* not remembered */ }
   gtag()?.('consent', 'update', { analytics_storage: c });
+  trackEvent('consent_updated', { status: c });
 }
 
 /**
- * Sends an event; a no-op when nothing is configured. Never pass personal data.
- * GA4: a gtag event. Tag Manager: a dataLayer event (trigger on "Custom Event" with this name).
+ * Where events go. GA4 only: a gtag event. Otherwise (Tag Manager, or nothing configured): a
+ * dataLayer push `{ event, ...params }`, which GTM turns into GA4 events (Custom Event trigger).
+ * Without a tag the push is harmless and lets tests and the debug log see every event.
  */
-export function track(name: string, params: Record<string, string | number | boolean> = {}) {
-  if (typeof window === 'undefined') return;
+setSink((name, params) => {
   const w = window as unknown as { dataLayer?: unknown[] };
-  if (googleTag()?.kind === 'gtm') w.dataLayer?.push({ event: name, ...params });
-  else gtag()?.('event', name, params);
-}
+  const tag = googleTag();
+  if (tag?.kind === 'ga') { gtag()?.('event', name, params); return 'sent'; }
+  (w.dataLayer ??= []).push({ event: name, ...params });
+  return tag ? 'sent' : 'no-tag';
+});
+
+/** Kept for older call sites: same as trackEvent. */
+export const track = trackEvent;
 
 /** The inline bootstrap: consent defaults first (before any tag), then GA4 config or GTM start. */
 export function bootstrapScript(tag: GoogleTag): string {
@@ -75,7 +86,7 @@ var c=null;try{c=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});}catch(e){
 gtag('consent','default',{analytics_storage:c==='granted'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});`;
   return tag.kind === 'gtm'
     ? `${consent}\ndataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`
-    : `${consent}\ngtag('js',new Date());gtag('config',${JSON.stringify(tag.id)});`;
+    : `${consent}\ngtag('js',new Date());gtag('config',${JSON.stringify(tag.id)},{send_page_view:false});`;
 }
 
 export const tagScriptUrl = (tag: GoogleTag) =>

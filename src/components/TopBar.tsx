@@ -14,7 +14,8 @@ import { LogoMark } from './LogoMark';
 import { useFeedback } from './FeedbackDialog';
 import { emptyDiagram } from '../model/types';
 import { saveDoc } from '../store/persist';
-import { track } from '../analytics/ga';
+import { trackEvent } from '../analytics/events';
+import { diagramSize } from '../analytics/studio';
 
 /** Saves the current diagram (it stays in "Mine") and opens an empty one. */
 export async function newDiagram() {
@@ -22,7 +23,7 @@ export async function newDiagram() {
   if (diagram.nodes.length || diagram.edges.length) await saveDoc(diagram).catch(() => {});
   load(emptyDiagram(tr('app.untitled')));
   toast(tr('toast.newDiagram'), 'success');
-  track('new_diagram');
+  trackEvent('diagram_created', { source: 'new_button' });
 }
 
 export function useImportFile() {
@@ -33,10 +34,13 @@ export function useImportFile() {
       const text = await file.text();
       const r = await importAny(text, file.name);
       load(r.diagram);
+      trackEvent('diagram_imported', { format: r.format, ...diagramSize() });
+      trackEvent('diagram_created', { source: 'import', format: r.format });
       toast(tr('toast.imported', { format: r.format, nodes: r.diagram.nodes.length, edges: r.diagram.edges.length }), 'success');
       for (const w of r.warnings) toast(w, 'info');
     } catch (e) {
       toast(tr('toast.importFailed', { error: (e as Error).message }), 'error');
+      trackEvent('diagram_import_failed', { source: 'file', error_type: 'unreadable' });
     }
   };
 }
@@ -61,12 +65,16 @@ export function TopBar() {
 
   const copyShareLink = async () => {
     const { diagram, toast } = useStore.getState();
+    trackEvent('share_button_clicked', { section: 'top_bar' });
     const url = shareUrl(diagram);
+    trackEvent('share_link_created', { size_kb: Math.round(url.length / 100) / 10, ...diagramSize() });
     try {
       await navigator.clipboard.writeText(url);
+      trackEvent('share_link_copied', { method: 'clipboard' });
       toast(url.length > 8000 ? t('toast.linkLong', { kb: Math.round(url.length / 1000) }) : t('toast.linkCopied'), 'success');
     } catch {
       toast(t('toast.clipboardFail'), 'error');
+      trackEvent('share_link_failed', { error_type: 'clipboard_blocked' });
     }
   };
 
@@ -107,8 +115,8 @@ export function TopBar() {
           onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }}
         />
         <div className="dac-hide-narrow mx-1 h-5 w-px bg-[var(--border)]" />
-        <button className="dac-btn dac-hide-narrow" onClick={() => useFeedback.getState().openDialog()} title={t('fb.title')} aria-label={t('fb.button')} data-testid="feedback-btn"><MessageSquarePlus size={14} /> <L>{t('fb.button')}</L></button>
-        <button className="dac-btn dac-hide-narrow dac-support-pill" onClick={() => useSupport.getState().openDialog()} title={t('support.button')} aria-label={t('support.button')} data-testid="support-btn"><Heart size={14} fill="currentColor" /> <L>{t('support.short')}</L></button>
+        <button className="dac-btn dac-hide-narrow" onClick={() => useFeedback.getState().openDialog()} title={t('fb.title')} aria-label={t('fb.button')} data-track="feedback_opened" data-track-id="feedback-btn" data-track-section="top_bar" data-testid="feedback-btn"><MessageSquarePlus size={14} /> <L>{t('fb.button')}</L></button>
+        <button className="dac-btn dac-hide-narrow dac-support-pill" onClick={() => useSupport.getState().openDialog()} title={t('support.button')} aria-label={t('support.button')} data-track="support_clicked" data-track-id="support-btn" data-track-section="top_bar" data-testid="support-btn"><Heart size={14} fill="currentColor" /> <L>{t('support.short')}</L></button>
         <div className="relative">
           <button className="dac-icon-btn" onClick={() => setMore(!more)} title={t('top.more')} aria-label={t('top.more')} aria-expanded={more} data-testid="more-btn"><MoreVertical size={17} /></button>
           {more && (
@@ -124,8 +132,8 @@ export function TopBar() {
                 <button role="menuitem" onClick={run(() => set({ paletteOpen: true }))}><Command size={15} /> {t('top.menu.commands')}</button>
                 <button role="menuitem" onClick={run(toggleTheme)} data-testid="theme-toggle">{theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? t('top.menu.light') : t('top.menu.dark')}</button>
                 <div className="dac-menu-sep dac-only-narrow" role="separator" />
-                <button role="menuitem" className="dac-only-narrow" onClick={run(() => useFeedback.getState().openDialog())} data-testid="more-feedback"><MessageSquarePlus size={15} /> {t('fb.title')}</button>
-                <button role="menuitem" className="dac-only-narrow" onClick={run(() => useSupport.getState().openDialog())} data-testid="more-support"><Heart size={15} className="text-rose-500" /> {t('support.button')}</button>
+                <button role="menuitem" className="dac-only-narrow" onClick={run(() => useFeedback.getState().openDialog())} data-track="feedback_opened" data-track-id="more-feedback" data-track-section="top_bar_menu" data-testid="more-feedback"><MessageSquarePlus size={15} /> {t('fb.title')}</button>
+                <button role="menuitem" className="dac-only-narrow" onClick={run(() => useSupport.getState().openDialog())} data-track="support_clicked" data-track-id="more-support" data-track-section="top_bar_menu" data-testid="more-support"><Heart size={15} className="text-rose-500" /> {t('support.button')}</button>
                 <div className="dac-menu-sep" role="separator" />
                 <button role="menuitemcheckbox" aria-checked={adsOn} onClick={run(() => useAds.getState().setEnabled(!adsOn))} data-testid="more-ads">
                   <Megaphone size={15} /> <span className="flex-1">{t('ads.toggle')}</span>{adsOn && <Check size={14} className="text-[var(--accent)]" />}

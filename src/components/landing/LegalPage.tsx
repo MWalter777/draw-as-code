@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { PRIVACY, TERMS, type LegalDoc } from '../../i18n/legal';
+import { ABOUT, PRIVACY, TERMS, type LegalDoc } from '../../i18n/legal';
 import type { Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
 import { localePath, localizedAlternates, ogBase } from '../../seo/site';
 import { LangLinks, LegalFooterLinks, localePrefix, studioHref } from './LandingPage';
 
-type Kind = 'terms' | 'privacy';
-const DOCS: Record<Kind, Record<Locale, LegalDoc>> = { terms: TERMS, privacy: PRIVACY };
+type Kind = 'terms' | 'privacy' | 'about';
+const DOCS: Record<Kind, Record<Locale, LegalDoc>> = { terms: TERMS, privacy: PRIVACY, about: ABOUT };
 
 export function legalMetadata(kind: Kind, locale: Locale): Metadata {
   const d = DOCS[kind][locale];
@@ -27,16 +27,16 @@ export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
   const home = localePrefix(locale) || '/';
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={locale}>
-      <header className="border-b border-slate-200/70 bg-white">
+      <header className="border-b border-slate-200/70 bg-white" data-track-section="header">
         <nav className="mx-auto flex h-14 max-w-3xl items-center gap-4 px-4 sm:px-6">
           <Link href={home} className="flex items-center gap-1.5 text-[14px] text-slate-600 hover:text-slate-900"><ArrowLeft size={16} /> draw-as-code</Link>
           <span className="ml-auto"><LangLinks locale={locale} path={`/${kind}`} /></span>
-          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary !h-9">{c.footer.studio}</Link>
+          <Link href={studioHref(locale)} className="lp-btn lp-btn-primary !h-9" data-track="primary_cta_clicked" data-track-id="nav_open_studio">{c.footer.studio}</Link>
         </nav>
       </header>
       <main className="lp-legal mx-auto max-w-3xl px-4 py-12 sm:px-6" data-testid={`legal-${kind}`}>
         <h1 className="text-[32px] font-extrabold tracking-tight sm:text-[40px]">{d.title}</h1>
-        <p className="mt-2 text-[13.5px] text-slate-500">{d.updated}</p>
+        {d.updated && <p className="mt-2 text-[13.5px] text-slate-500">{d.updated}</p>}
         <p className="mt-6 text-[16px] leading-relaxed text-slate-700">{d.intro}</p>
         {d.sections.map((s) => (
           <section key={s.h} className="mt-8">
@@ -45,7 +45,7 @@ export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
           </section>
         ))}
       </main>
-      <footer className="border-t border-slate-200">
+      <footer className="border-t border-slate-200" data-track-section="footer">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-5 px-4 py-6 text-[13.5px] text-slate-500 sm:px-6">
           <Link href={home} className="hover:text-slate-800">draw-as-code</Link>
           <LegalFooterLinks locale={locale} />

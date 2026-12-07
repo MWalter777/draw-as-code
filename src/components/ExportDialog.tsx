@@ -11,7 +11,8 @@ import type { ThemeName } from '../render/theme';
 import type { MessageKey } from '../i18n';
 import { useT } from '../store/locale';
 import { useSupport } from '../store/support';
-import { track } from '../analytics/ga';
+import { trackEvent } from '../analytics/events';
+import { diagramSize } from '../analytics/studio';
 
 /** Format names and subtitles that need translating (the rest are proper names). */
 const FMT_KEYS: Record<string, MessageKey> = {
@@ -73,6 +74,8 @@ export function ExportDialog() {
   const close = () => { abort.current?.abort(); set({ exportOpen: false }); setBusy(null); };
 
   const run = async () => {
+    const started = performance.now();
+    trackEvent('export_started', { format: fmt.id, ...diagramSize() });
     try {
       const opts = { theme, background: !transparent };
       if (format === 'png') downloadBlob(await exportPngBlob(d, { ...opts, scale }), `${base}.png`);
@@ -84,7 +87,7 @@ export function ExportDialog() {
         downloadBlob(new Blob([r.text], { type: 'text/plain' }), `${base}.mmd`);
         r.warnings.forEach((w) => toast(w, 'info'));
       } else {
-        if (!flowId) { toast(t('exp.needFlow'), 'error'); return; }
+        if (!flowId) { toast(t('exp.needFlow'), 'error'); trackEvent('export_failed', { format: fmt.id, error_type: 'no_flow' }); return; }
         abort.current = new AbortController();
         setBusy(0);
         const o = { flowId, theme, fps, maxWidth: width, captions, onProgress: (p: number) => setBusy(p), signal: abort.current.signal };
@@ -93,20 +96,24 @@ export function ExportDialog() {
       }
       toast(t('exp.done', { format: lx(fmt.title) }), 'success');
       useSupport.getState().noteExport();
-      track('export', { format: fmt.id });
+      trackEvent('export_completed', { format: fmt.id, duration_ms: Math.round(performance.now() - started), ...diagramSize() });
       setBusy(null);
     } catch (e) {
       setBusy(null);
-      if ((e as Error).name !== 'AbortError') toast(t('exp.failed', { error: (e as Error).message }), 'error');
+      const aborted = (e as Error).name === 'AbortError';
+      trackEvent('export_failed', { format: fmt.id, error_type: aborted ? 'cancelled' : 'error', duration_ms: Math.round(performance.now() - started) });
+      if (!aborted) toast(t('exp.failed', { error: (e as Error).message }), 'error');
     }
   };
 
   const copy = async () => {
     try {
       await copyPngToClipboard(d, { theme, background: !transparent, scale });
+      trackEvent('export_completed', { format: 'png_clipboard', ...diagramSize() });
       toast(t('exp.copied'), 'success');
     } catch (e) {
       toast(t('exp.copyFailed', { error: (e as Error).message }), 'error');
+      trackEvent('export_failed', { format: 'png_clipboard', error_type: 'clipboard_blocked' });
     }
   };
 

@@ -1,4 +1,5 @@
 'use client';
+import { trackEvent } from '../analytics/events';
 import { create } from 'zustand';
 import { useCallback } from 'react';
 import { isLocale, setContentLocale, translate, type Locale, type MessageKey, type Vars } from '../i18n';
@@ -41,6 +42,7 @@ export const useLocale = create<LocaleState>((set) => {
       setContentLocale(l);
       try { localStorage.setItem(KEY, l); } catch { /* ignore */ }
       setDocLang(l);
+      if (l !== useLocale.getState().locale) trackEvent('language_changed', { locale: l, section: 'studio' });
       set({ locale: l });
     },
   };

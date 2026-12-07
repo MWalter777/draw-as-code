@@ -66,7 +66,7 @@ export const TERMS: Record<Locale, LegalDoc> = {
 export const PRIVACY: Record<Locale, LegalDoc> = {
   en: {
     title: 'Privacy policy',
-    updated: 'Last updated: 30 November 2026',
+    updated: 'Last updated: 7 December 2026',
     intro: 'draw-as-code is designed to work without collecting personal data. This policy explains what happens to your information when you use the website, the web studio or the mobile app.',
     sections: [
       { h: 'Summary', p: ['No accounts. Anonymous visit counting (no cookies unless you allow them). No ads unless you turn them on. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
@@ -82,7 +82,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ] },
       { h: 'Analytics', p: [
         'Vercel Web Analytics (from the company that hosts the Service) counts page views without cookies: it stores nothing on your device and identifies a visit only by a hash that changes every day. It receives the page address, referrer, browser type, device type and country.',
-        'Google Analytics 4 counts visits and a few events (for example "diagram exported" or "support link clicked"), so we can see whether the project is useful. By default it runs in Google\'s consent mode without cookies: Google receives the page address, your browser type, an approximate location derived from your IP address and the event, but nothing is stored on your device. Only if you click "Allow cookies" does it set first-party cookies to recognise return visits. You can change your mind by clearing this site\'s data. Google processes this data under its own privacy policy (policies.google.com/privacy).',
+        'Google Analytics 4 counts visits and how the tools are used (for example "template opened", "diagram exported" or "share link copied"), so we can see which features help and which confuse. Events carry only categories and counts, such as the export format or the number of shapes in ranges; never the contents of your diagrams, your code, AI prompts, file names or anything you type. By default it runs in Google\'s consent mode without cookies: Google receives the page address, your browser type, an approximate location derived from your IP address and the event, but nothing is stored on your device. Only if you click "Allow cookies" does it set first-party cookies to recognise return visits. You can change your mind by clearing this site\'s data. Google processes this data under its own privacy policy (policies.google.com/privacy).',
         'Diagram contents are never sent to either service.',
       ] },
       { h: 'Server logs', p: ['Like any website, the hosting provider that serves the Service may keep short-lived technical logs (such as IP address, time and requested page) to operate and secure the service. They are not used to identify or profile you.'] },
@@ -95,7 +95,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
   },
   es: {
     title: 'Política de privacidad',
-    updated: 'Última actualización: 30 de noviembre de 2026',
+    updated: 'Última actualización: 7 de diciembre de 2026',
     intro: 'draw-as-code está diseñado para funcionar sin recopilar datos personales. Esta política explica qué ocurre con tu información cuando usas el sitio web, el estudio web o la app móvil.',
     sections: [
       { h: 'Resumen', p: ['Sin cuentas. Recuento anónimo de visitas (sin cookies salvo que las permitas). Sin anuncios salvo que los actives. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
@@ -111,7 +111,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       ] },
       { h: 'Analítica', p: [
         'Vercel Web Analytics (de la empresa que aloja el Servicio) cuenta las páginas vistas sin cookies: no guarda nada en tu dispositivo e identifica una visita solo con un hash que cambia cada día. Recibe la dirección de la página, la página de origen, el tipo de navegador, el tipo de dispositivo y el país.',
-        'Google Analytics 4 cuenta visitas y algunos eventos (por ejemplo «diagrama exportado» o «enlace de apoyo pulsado»), para saber si el proyecto resulta útil. Por defecto funciona en el modo de consentimiento de Google sin cookies: Google recibe la dirección de la página, el tipo de navegador, una ubicación aproximada derivada de tu dirección IP y el evento, pero no se guarda nada en tu dispositivo. Solo si pulsas «Permitir cookies» se guardan cookies propias para reconocer visitas repetidas. Puedes cambiar de opinión borrando los datos de este sitio. Google trata estos datos según su propia política de privacidad (policies.google.com/privacy).',
+        'Google Analytics 4 cuenta visitas y cómo se usan las herramientas (por ejemplo «plantilla abierta», «diagrama exportado» o «enlace copiado»), para saber qué funciones ayudan y cuáles confunden. Los eventos solo llevan categorías y recuentos, como el formato de exportación o el número de formas por rangos; nunca el contenido de tus diagramas, tu código, las instrucciones a la IA, nombres de archivo ni nada que escribas. Por defecto funciona en el modo de consentimiento de Google sin cookies: Google recibe la dirección de la página, el tipo de navegador, una ubicación aproximada derivada de tu dirección IP y el evento, pero no se guarda nada en tu dispositivo. Solo si pulsas «Permitir cookies» se guardan cookies propias para reconocer visitas repetidas. Puedes cambiar de opinión borrando los datos de este sitio. Google trata estos datos según su propia política de privacidad (policies.google.com/privacy).',
         'El contenido de los diagramas nunca se envía a ninguno de los dos servicios.',
       ] },
       { h: 'Registros del servidor', p: ['Como cualquier sitio web, el proveedor de alojamiento que sirve el Servicio puede guardar registros técnicos de corta duración (como la dirección IP, la hora y la página solicitada) para operar y proteger el servicio. No se usan para identificarte ni crear perfiles.'] },
@@ -120,6 +120,56 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       { h: 'Seguridad', p: ['Las conexiones con el Servicio usan HTTPS, el sitio web envía cabeceras de seguridad estrictas (incluida una Content Security Policy), la app bloquea el tráfico de red sin cifrar y las claves de API nunca se guardan en el servidor. Ningún sistema es perfectamente seguro, así que evita incluir secretos o datos personales en los diagramas.'] },
       { h: 'Tus derechos', p: ['Como no guardamos datos personales sobre ti, la mayoría de las solicitudes (acceso, rectificación, supresión) pueden atenderse directamente en tu dispositivo como se explica arriba. Si crees que tratamos datos personales tuyos, contacta con el operador mediante los datos de contacto publicados donde obtuviste el Servicio. También puedes acudir a tu autoridad local de protección de datos.'] },
       { h: 'Cambios', p: ['Si esta política cambia actualizaremos la fecha de arriba, y la app te pedirá que la revises de nuevo.'] },
+    ],
+  },
+};
+
+/** About page (website only): what the project is, who runs it, how it is paid for, how to get in touch. */
+export const ABOUT: Record<Locale, LegalDoc> = {
+  en: {
+    title: 'About draw-as-code',
+    updated: '',
+    intro: 'draw-as-code is a free tool to draw technical and architecture diagrams, write them as code, and animate how data moves through them, step by step. It runs in your browser and on Android, with no account.',
+    sections: [
+      { h: 'Why it exists', p: [
+        'Most architecture diagrams are static: boxes and arrows that hide the order in which things happen. Explaining a checkout, an OAuth login or a Kafka pipeline usually means pointing at a whiteboard and talking. draw-as-code turns that explanation into a flow you can play, pause and share.',
+        'The same diagram is both a picture and plain text, so it can live next to the code, in a pull request or in documentation, and stay up to date.',
+      ] },
+      { h: 'What you can do with it', p: [
+        'Draw on a canvas or write the diagram as code, with both views in sync. Start from 80 templates (system design, cloud, Kubernetes, BPMN, UML, ER, algorithms). Record flows by clicking, run steps in parallel, and export PNG, SVG, an animated GIF or MP4, or a link that opens the live diagram. Diagrams can also be generated with AI from a description or a GitHub repository.',
+      ] },
+      { h: 'Who makes it', p: [
+        'draw-as-code is an independent project built and maintained by a single developer. There is no company, no investors and no sales team behind it.',
+      ] },
+      { h: 'How it is paid for', p: [
+        'The tool is free and has no paid plan. It is supported by voluntary donations, and by ads that are off by default and only appear if you turn them on to support the project. Your diagrams are stored in your browser, not on a server.',
+      ] },
+      { h: 'Contact', p: [
+        'Use the Feedback button in the studio to report a bug, ask a question or suggest a feature; you can attach a screenshot. Every message is read.',
+      ] },
+    ],
+  },
+  es: {
+    title: 'Acerca de draw-as-code',
+    updated: '',
+    intro: 'draw-as-code es una herramienta gratuita para dibujar diagramas técnicos y de arquitectura, escribirlos como código y animar cómo se mueven los datos por ellos, paso a paso. Funciona en el navegador y en Android, sin cuenta.',
+    sections: [
+      { h: 'Por qué existe', p: [
+        'La mayoría de los diagramas de arquitectura son estáticos: cajas y flechas que esconden el orden en que pasan las cosas. Explicar un pago, un inicio de sesión con OAuth o un pipeline de Kafka suele significar señalar una pizarra y hablar. draw-as-code convierte esa explicación en un flujo que puedes reproducir, pausar y compartir.',
+        'El mismo diagrama es a la vez una imagen y texto plano, así que puede vivir junto al código, en un pull request o en la documentación, y mantenerse al día.',
+      ] },
+      { h: 'Qué puedes hacer', p: [
+        'Dibuja en un lienzo o escribe el diagrama como código, con ambas vistas sincronizadas. Empieza desde 80 plantillas (diseño de sistemas, nube, Kubernetes, BPMN, UML, ER, algoritmos). Graba flujos con clics, ejecuta pasos en paralelo y exporta PNG, SVG, GIF animado o MP4, o un enlace que abre el diagrama en vivo. También se pueden generar diagramas con IA desde una descripción o un repositorio de GitHub.',
+      ] },
+      { h: 'Quién lo hace', p: [
+        'draw-as-code es un proyecto independiente creado y mantenido por una sola persona desarrolladora. No hay empresa, inversores ni equipo comercial detrás.',
+      ] },
+      { h: 'Cómo se financia', p: [
+        'La herramienta es gratuita y no tiene plan de pago. Se sostiene con donaciones voluntarias y con anuncios que están desactivados por defecto y solo aparecen si los activas para apoyar el proyecto. Tus diagramas se guardan en tu navegador, no en un servidor.',
+      ] },
+      { h: 'Contacto', p: [
+        'Usa el botón Opinión del estudio para avisar de un error, hacer una pregunta o proponer una función; puedes adjuntar una captura. Se leen todos los mensajes.',
+      ] },
     ],
   },
 };

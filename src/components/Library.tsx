@@ -1,3 +1,4 @@
+import { trackEvent } from '../analytics/events';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Copy, FilePlus2, LayoutTemplate, ListChecks, Search, Shapes, Trash2, FolderOpen, X } from 'lucide-react';
 import { CATEGORY_META, GROUPS, SHAPES, type Category } from '../library/shapes';
@@ -208,6 +209,8 @@ function TemplateGallery() {
     const tp = TEMPLATES.find((x) => x.id === id);
     if (tp) d.name = templateText(tp).name;
     toast(tr('toast.templateLoaded', { name: d.name }), 'success');
+    trackEvent('diagram_template_selected', { template_id: id, template_category: tp?.category, section: 'studio_library' });
+    trackEvent('diagram_created', { source: 'template', template_id: id });
   };
 
   return (
@@ -273,17 +276,19 @@ function MyDiagrams() {
 
   const open = async (id: string) => {
     const d = await loadDoc(id);
-    if (d) { load(d); }
+    if (d) { load(d); trackEvent('diagram_opened', { source: 'my_diagrams' }); }
   };
   const fresh = () => { void newDiagram(); };
   const dup = async (id: string) => {
     const d = await loadDoc(id);
     if (!d) return;
     await saveDoc({ ...d, id: uid(), name: `${d.name} ${tr('lib.copySuffix')}` });
+    trackEvent('diagram_duplicated', { source: 'my_diagrams' });
     refresh();
   };
   const remove = async (ids: string[]) => {
     await deleteDocs(ids);
+    trackEvent('diagram_deleted', { count: ids.length });
     // The open diagram was deleted: start a blank one without saving the deleted one again.
     if (ids.includes(currentId)) load(emptyDiagram(tr('app.untitled')));
     useStore.getState().toast(tr('lib.deleted', { n: ids.length }), 'success');

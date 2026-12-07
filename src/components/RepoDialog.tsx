@@ -1,3 +1,4 @@
+import { trackEvent } from '../analytics/events';
 import { useRef, useState } from 'react';
 import { Github, Loader2, ScanSearch, Sparkles } from 'lucide-react';
 import { useStore } from '../store/diagram';
@@ -33,6 +34,7 @@ function RepoDialogBody() {
     setError(null); setResult(null);
     if (!repo.trim()) { setError(t('repo.errUrl')); return; }
     if (useAi && !ai.configured) { setShowSettings(true); setError(t('repo.errKey')); return; }
+    trackEvent('repo_import_started', { use_ai: useAi });
     setBusy(true);
     abort.current = new AbortController();
     try {
@@ -52,8 +54,11 @@ function RepoDialogBody() {
         : json.rounds > 1 ? t('repo.noteRounds', { n: json.files.length, where, rounds: json.rounds }) : t('repo.noteAi', { n: json.files.length, where }))
         + (json.truncated ? ' ' + t('repo.truncated') : '');
       setResult({ diagram: await autoLayout(r.diagram), note });
+      trackEvent('repo_import_completed', { use_ai: useAi, method: json.source, node_count: r.diagram.nodes.length > 50 ? '51+' : String(r.diagram.nodes.length) });
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setError((e as Error).message);
+      const aborted = (e as Error).name === 'AbortError';
+      trackEvent('repo_import_failed', { use_ai: useAi, error_type: aborted ? 'cancelled' : 'error' });
+      if (!aborted) setError((e as Error).message);
     } finally {
       setBusy(false);
     }

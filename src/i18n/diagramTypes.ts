@@ -586,6 +586,156 @@ export const DIAGRAM_TYPES: DiagramType[] = [
       ],
     },
   },
+  {
+    slug: 'microservices-architecture-diagram',
+    symbols: { nodes: ['browser', 'mobile', 'gateway', 'auth', 'service', 'database', 'topic', 'monitoring'], groups: ['cluster', 'namespace'] },
+    example: 'microservices',
+    templates: ['microservices', 'saga', 'outbox', 'circuit-breaker', 'cqrs', 'kubernetes'],
+    en: {
+      metaTitle: 'Microservices architecture diagram, animated and free',
+      metaDesc: 'Draw a microservices architecture diagram online: API gateway, services with their own databases and an event bus. Play each request and event to show how they talk.',
+      name: 'Microservices diagrams',
+      h1: 'Microservices architecture diagrams that show every call',
+      lead: 'An API gateway, services that own their data, an event bus between them. Draw it or write it as code, then play a checkout or a failed payment through it and watch each hop.',
+      whatH: 'What does a microservices diagram show?',
+      whatP: [
+        'A microservices architecture diagram shows the services a product is split into, the data each one owns, and how they reach each other: synchronous calls through a gateway, or events through a broker such as Kafka or RabbitMQ.',
+        'The hard part of microservices is the conversation between services, not the boxes. Which call waits for an answer? Which event is fire-and-forget? What happens when payments is down? A flow played step by step answers those questions better than a static picture.',
+      ],
+      steps: [
+        { title: 'Add the entry points', text: 'Clients and the gateway: `browser web "Web App"`, `gateway gw "API Gateway"`, `auth idp "Auth"`.' },
+        { title: 'Give each service its own store', text: '`service orders "Orders"` with `database ordersdb "Orders DB"`. Group them with `cluster k8s "Kubernetes" { ... }`.' },
+        { title: 'Show calls and events', text: '`gw -> orders` for a request, `orders ~> bus` for an event. Add one flow per scenario, and use `&` for steps that happen at the same time.' },
+      ],
+      faq: [
+        { q: 'Can I show the saga or outbox pattern?', a: 'Yes. There are ready-made saga, outbox and circuit breaker templates; each one plays the happy path and the failure path.' },
+        { q: 'How do I show services working in parallel?', a: 'In a flow, start a step with `&` so it leaves at the same time as the previous one, and add `delay=0.5s` when one call starts a bit later.' },
+        { q: 'Can I export it for docs?', a: 'Yes: PNG and SVG for documents, an animated GIF or MP4 for pull requests and slides, or a share link that opens the live diagram.' },
+      ],
+    },
+    es: {
+      metaTitle: 'Diagrama de arquitectura de microservicios animado y gratis',
+      metaDesc: 'Dibuja un diagrama de arquitectura de microservicios online: API gateway, servicios con su propia base de datos y bus de eventos. Reproduce cada petición y evento.',
+      name: 'Diagramas de microservicios',
+      h1: 'Diagramas de microservicios que muestran cada llamada',
+      lead: 'Un API gateway, servicios dueños de sus datos y un bus de eventos entre ellos. Dibújalo o escríbelo como código y reproduce un pago o un pago fallido para ver cada salto.',
+      whatH: '¿Qué muestra un diagrama de microservicios?',
+      whatP: [
+        'Un diagrama de arquitectura de microservicios muestra los servicios en los que se divide un producto, los datos de los que es dueño cada uno y cómo se comunican: llamadas síncronas a través de un gateway o eventos a través de un broker como Kafka o RabbitMQ.',
+        'Lo difícil de los microservicios es la conversación entre servicios, no las cajas. ¿Qué llamada espera respuesta? ¿Qué evento se envía y se olvida? ¿Qué pasa si pagos está caído? Un flujo reproducido paso a paso lo responde mejor que una imagen estática.',
+      ],
+      steps: [
+        { title: 'Añade los puntos de entrada', text: 'Clientes y gateway: `browser web "Web"`, `gateway gw "API Gateway"`, `auth idp "Auth"`.' },
+        { title: 'Dale a cada servicio su almacén', text: '`service pedidos "Pedidos"` con `database pedidosdb "BD de pedidos"`. Agrúpalos con `cluster k8s "Kubernetes" { ... }`.' },
+        { title: 'Muestra llamadas y eventos', text: '`gw -> pedidos` para una petición, `pedidos ~> bus` para un evento. Un flujo por escenario, y `&` para pasos que ocurren a la vez.' },
+      ],
+      faq: [
+        { q: '¿Puedo mostrar el patrón saga u outbox?', a: 'Sí. Hay plantillas de saga, outbox y circuit breaker; cada una reproduce el camino feliz y el camino con fallo.' },
+        { q: '¿Cómo muestro servicios trabajando en paralelo?', a: 'En un flujo, empieza un paso con `&` para que salga a la vez que el anterior, y añade `delay=0.5s` cuando una llamada empieza un poco después.' },
+        { q: '¿Puedo exportarlo para documentación?', a: 'Sí: PNG y SVG para documentos, GIF animado o MP4 para pull requests y presentaciones, o un enlace que abre el diagrama en vivo.' },
+      ],
+    },
+  },
+  {
+    slug: 'event-driven-architecture-diagram',
+    symbols: { nodes: ['service', 'topic', 'queue', 'worker', 'database', 'storage', 'search'], groups: ['cluster'] },
+    example: 'event-driven',
+    templates: ['event-driven', 'cdc-search', 'outbox', 'cqrs', 'video-pipeline', 'serverless'],
+    en: {
+      metaTitle: 'Event-driven architecture diagram (Kafka), animated',
+      metaDesc: 'Draw event-driven architecture diagrams online: producers, Kafka topics, queues and consumer groups. Play the events and watch them fan out to every consumer.',
+      name: 'Event-driven diagrams',
+      h1: 'Event-driven architecture diagrams with moving events',
+      lead: 'Producers publish, a topic keeps the log, consumers fan out. Draw your Kafka, RabbitMQ or SQS pipeline and play one event through it to show who reacts, in what order, and at the same time.',
+      whatH: 'What is an event-driven architecture diagram?',
+      whatP: [
+        'An event-driven architecture diagram shows the services that publish events, the topics or queues that carry them, and the consumers that react. Unlike a request diagram, nobody waits for an answer: one event can trigger several independent reactions.',
+        'That fan-out is what static diagrams hide. With an animated flow, one event leaves the producer, lands in the topic and then reaches the enricher, the indexer and the archiver at the same time, each writing to its own store.',
+      ],
+      steps: [
+        { title: 'Add producers and the broker', text: '`service ingest "Ingest API"` and `topic kafka "Kafka: events"`. Use `queue` for work queues such as SQS or RabbitMQ.' },
+        { title: 'Add consumers', text: 'Group them with `cluster consumers "Consumer group" { worker enrich "Enricher" ... }` and connect with `~>` for asynchronous delivery.' },
+        { title: 'Play the fan-out', text: 'Write `kafka -> enrich, indexer, archiver "consume"` in a flow: one step sends a packet to every consumer at once.' },
+      ],
+      faq: [
+        { q: 'What is the difference between a topic and a queue here?', a: 'A `topic` is a log many consumer groups read at their own pace (Kafka, Pub/Sub). A `queue` hands each message to one worker (SQS, RabbitMQ work queues).' },
+        { q: 'Can I show change data capture?', a: 'Yes: the CDC template streams database changes through Kafka into a search index.' },
+        { q: 'Does it work for serverless events?', a: 'Yes: use `function` nodes for Lambda or Cloud Functions and `queue` or `topic` for the triggers.' },
+      ],
+    },
+    es: {
+      metaTitle: 'Diagrama de arquitectura orientada a eventos (Kafka)',
+      metaDesc: 'Dibuja diagramas de arquitectura orientada a eventos online: productores, topics de Kafka, colas y grupos de consumidores. Reproduce los eventos y mira cómo se reparten.',
+      name: 'Arquitectura orientada a eventos',
+      h1: 'Diagramas de arquitectura orientada a eventos con eventos en movimiento',
+      lead: 'Los productores publican, un topic guarda el registro, los consumidores se reparten el trabajo. Dibuja tu pipeline de Kafka, RabbitMQ o SQS y reproduce un evento para ver quién reacciona, en qué orden y a la vez.',
+      whatH: '¿Qué es un diagrama de arquitectura orientada a eventos?',
+      whatP: [
+        'Un diagrama de arquitectura orientada a eventos muestra los servicios que publican eventos, los topics o colas que los transportan y los consumidores que reaccionan. A diferencia de una petición, nadie espera respuesta: un evento puede disparar varias reacciones independientes.',
+        'Ese reparto es lo que esconden los diagramas estáticos. Con un flujo animado, un evento sale del productor, llega al topic y después alcanza a la vez al enriquecedor, al indexador y al archivador, cada uno escribiendo en su almacén.',
+      ],
+      steps: [
+        { title: 'Añade productores y broker', text: '`service ingesta "API de ingesta"` y `topic kafka "Kafka: eventos"`. Usa `queue` para colas de trabajo como SQS o RabbitMQ.' },
+        { title: 'Añade consumidores', text: 'Agrúpalos con `cluster consumidores "Grupo de consumidores" { worker enriquecer "Enriquecedor" ... }` y conéctalos con `~>` para entrega asíncrona.' },
+        { title: 'Reproduce el reparto', text: 'Escribe `kafka -> enriquecer, indexar, archivar "consume"` en un flujo: un solo paso envía un paquete a cada consumidor a la vez.' },
+      ],
+      faq: [
+        { q: '¿Qué diferencia hay entre topic y cola aquí?', a: 'Un `topic` es un registro que varios grupos de consumidores leen a su ritmo (Kafka, Pub/Sub). Una `queue` entrega cada mensaje a un solo worker (SQS, colas de trabajo de RabbitMQ).' },
+        { q: '¿Puedo mostrar change data capture?', a: 'Sí: la plantilla de CDC lleva los cambios de la base de datos por Kafka hasta un índice de búsqueda.' },
+        { q: '¿Sirve para eventos serverless?', a: 'Sí: usa nodos `function` para Lambda o Cloud Functions y `queue` o `topic` para los disparadores.' },
+      ],
+    },
+  },
+  {
+    slug: 'system-design-diagram',
+    symbols: { nodes: ['browser', 'loadbalancer', 'service', 'cache', 'database', 'nosql', 'topic', 'cdn'], groups: ['region'] },
+    example: 'url-shortener',
+    templates: ['url-shortener', 'chat', 'video-pipeline', 'cache-aside', 'sharding', 'read-replica', 'multi-region'],
+    en: {
+      metaTitle: 'System design diagram tool for interviews and docs',
+      metaDesc: 'Draw system design diagrams online for free: load balancers, caches, shards and replicas. Animate the read and write paths to explain your design, step by step.',
+      name: 'System design diagrams',
+      h1: 'System design diagrams you can walk through',
+      lead: 'URL shortener, chat, video pipeline: draw the components, then play the write path and the read path with a caption at every hop. Ready for an interview, a design review or a study note.',
+      whatH: 'What is a system design diagram?',
+      whatP: [
+        'A system design diagram is the high-level sketch of how a product works at scale: clients, load balancers, services, caches, databases, queues and how data moves between them. It is the core of system design interviews and of design documents.',
+        'In an interview you explain it out loud, one request at a time. Here each explanation becomes a flow: "the client posts the URL, the service takes a pre-generated key, stores it, and returns the short link". The animation carries your narrative.',
+      ],
+      steps: [
+        { title: 'Sketch the components', text: 'Start from a template (URL shortener, chat, video pipeline) or write `loadbalancer lb`, `service api`, `cache hot`, `nosql kv`.' },
+        { title: 'Separate read and write paths', text: 'Make one flow for writes and one for reads. Show cache misses with a reply step: `redirect <- hot "miss"`.' },
+        { title: 'Add the scaling story', text: 'Show sharding, read replicas or a second region with the scaling templates, and export a GIF for your notes.' },
+      ],
+      faq: [
+        { q: 'Is this good for system design interview practice?', a: 'Yes. Templates such as URL shortener, chat and video pipeline include the classic components, and the flows help you rehearse explaining the request path.' },
+        { q: 'Can I use it in a remote interview?', a: 'It runs in the browser with no account, so you can share your screen or send a link that opens the diagram.' },
+        { q: 'Can I write the design as code?', a: 'Yes. Every diagram is plain text you can paste into notes, a gist or a pull request, and load again later.' },
+      ],
+    },
+    es: {
+      metaTitle: 'Diagramas de diseño de sistemas para entrevistas',
+      metaDesc: 'Dibuja diagramas de diseño de sistemas online y gratis: balanceadores, cachés, shards y réplicas. Anima los caminos de lectura y escritura para explicar tu diseño.',
+      name: 'Diseño de sistemas',
+      h1: 'Diagramas de diseño de sistemas que puedes recorrer',
+      lead: 'Acortador de URLs, chat, pipeline de vídeo: dibuja los componentes y reproduce el camino de escritura y el de lectura con un subtítulo en cada salto. Listo para una entrevista, una revisión de diseño o tus apuntes.',
+      whatH: '¿Qué es un diagrama de diseño de sistemas?',
+      whatP: [
+        'Un diagrama de diseño de sistemas es el boceto de alto nivel de cómo funciona un producto a escala: clientes, balanceadores, servicios, cachés, bases de datos, colas y cómo se mueven los datos entre ellos. Es el centro de las entrevistas de system design y de los documentos de diseño.',
+        'En una entrevista lo explicas en voz alta, una petición cada vez. Aquí cada explicación se convierte en un flujo: "el cliente envía la URL, el servicio toma una clave pregenerada, la guarda y devuelve el enlace corto". La animación acompaña tu relato.',
+      ],
+      steps: [
+        { title: 'Dibuja los componentes', text: 'Parte de una plantilla (acortador de URLs, chat, pipeline de vídeo) o escribe `loadbalancer lb`, `service api`, `cache hot`, `nosql kv`.' },
+        { title: 'Separa lectura y escritura', text: 'Un flujo para escrituras y otro para lecturas. Muestra un fallo de caché con un paso de respuesta: `redirect <- hot "miss"`.' },
+        { title: 'Cuenta cómo escala', text: 'Muestra sharding, réplicas de lectura o una segunda región con las plantillas de escalado y exporta un GIF para tus apuntes.' },
+      ],
+      faq: [
+        { q: '¿Sirve para practicar entrevistas de system design?', a: 'Sí. Plantillas como acortador de URLs, chat y pipeline de vídeo incluyen los componentes clásicos, y los flujos te ayudan a ensayar la explicación del recorrido de una petición.' },
+        { q: '¿Puedo usarlo en una entrevista remota?', a: 'Funciona en el navegador sin cuenta, así que puedes compartir pantalla o enviar un enlace que abre el diagrama.' },
+        { q: '¿Puedo escribir el diseño como código?', a: 'Sí. Cada diagrama es texto plano que puedes pegar en notas, un gist o un pull request, y volver a cargar después.' },
+      ],
+    },
+  },
 ];
 
 /** Shared labels of the diagram type pages and the /diagrams hub. */

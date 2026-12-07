@@ -1,6 +1,8 @@
 'use client';
 import Script from 'next/script';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { installClickTracking, trackPageView } from '../analytics/autotrack';
 import { BarChart3 } from 'lucide-react';
 import { bootstrapScript, googleTag, savedConsent, setConsent, tagScriptUrl } from '../analytics/ga';
 import { isLocale, translate, type Locale } from '../i18n';
@@ -18,6 +20,16 @@ export function Analytics() {
   const onVercel = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
   const [ask, setAsk] = useState(false);
   const [locale, setLocale] = useState<Locale>('en');
+  const pathname = usePathname();
+
+  // Product analytics: marked clicks and outbound links (installed once), and one page_view per
+  // navigation. Wait a tick so the new page's <title> and <html lang> are in place.
+  useEffect(() => installClickTracking(), []);
+  useEffect(() => {
+    if (!pathname) return;
+    const t = window.setTimeout(() => trackPageView(pathname), 60);
+    return () => window.clearTimeout(t);
+  }, [pathname]);
 
   useEffect(() => {
     if (!id) return;

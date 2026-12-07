@@ -11,6 +11,8 @@ import { loadTemplate } from '../library/load';
 import { TEMPLATES } from '../library/templates';
 import { emptyDiagram } from '../model/types';
 import { decodeShare, shareFromHash } from '../io/share';
+import { trackEvent } from '../analytics/events';
+import { diagramSize, installStudioTracking } from '../analytics/studio';
 import { copySelection, deleteSelection, duplicateSelection, paste } from '../store/actions';
 import { Canvas } from '../canvas/Canvas';
 import { TopBar, useImportFile } from './TopBar';
@@ -77,6 +79,8 @@ function StudioInner() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  useEffect(() => installStudioTracking(), []);
+
   // Initial document: a share link if present, else the last opened, else the flagship template.
   useEffect(() => {
     // Run once: Strict Mode mounts effects twice, and a second run would load the last
@@ -96,10 +100,13 @@ function StudioInner() {
           useStore.getState().load(d);
           useStore.getState().set({ activeFlowId: d.flows[0]?.id });
           useStore.getState().toast(tr('toast.sharedOpened', { name: d.name }), 'success');
+          trackEvent('editor_opened', { source: 'shared_link', ...diagramSize() });
+          trackEvent('shared_diagram_opened', diagramSize());
           setReady(true);
           return;
         } catch (e) {
           useStore.getState().toast((e as Error).message, 'error');
+          trackEvent('diagram_import_failed', { source: 'shared_link', error_type: 'invalid_link' });
         }
       }
       // /app?template=<id> (links from the landing page) opens a template.
@@ -112,18 +119,24 @@ function StudioInner() {
         useStore.getState().load(d);
         useStore.getState().set({ activeFlowId: d.flows[0]?.id });
         useStore.getState().toast(tr('toast.templateOpened', { name: d.name }), 'success');
+        trackEvent('editor_opened', { source: 'template_link', template_id: tpl });
+        trackEvent('diagram_template_selected', { template_id: tpl, template_category: TEMPLATES.find((t) => t.id === tpl)?.category, section: 'website' });
+        trackEvent('diagram_created', { source: 'template', template_id: tpl });
         setReady(true);
         return;
       }
       if (params.get('new') === '1') {
         history.replaceState(null, '', location.pathname);
         useStore.getState().load(emptyDiagram());
+        trackEvent('editor_opened', { source: 'blank_link' });
+        trackEvent('diagram_created', { source: 'blank' });
         setReady(true);
         return;
       }
       const id = await lastDocId();
       const saved = id ? await loadDoc(id).catch(() => undefined) : undefined;
       useStore.getState().load(saved ?? (await loadTemplate('microservices')));
+      trackEvent('editor_opened', { source: saved ? 'resume' : 'first_visit', ...diagramSize() });
       setReady(true);
     })();
   }, [rf]);

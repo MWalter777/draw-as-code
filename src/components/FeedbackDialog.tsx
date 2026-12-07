@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { Camera, Check, MessageSquarePlus, X } from 'lucide-react';
-import { track } from '../analytics/ga';
+import { trackEvent } from '../analytics/events';
 import { translate, type Locale, type MessageKey } from '../i18n';
 import { useLocale } from '../store/locale';
 import { FEEDBACK_KINDS, FEEDBACK_LIMITS, validateFeedback, type FeedbackKind } from '../feedback/validate';
@@ -85,7 +85,7 @@ export function FeedbackDialog({ locale }: { locale?: Locale }) {
         setStatus({ s: 'sent' });
         setMessage('');
         setImage(null);
-        track('feedback_sent', { kind, screenshot: Boolean(image) });
+        trackEvent('feedback_sent', { feature: kind, status: image ? 'with_screenshot' : 'text_only' });
         return;
       }
       const known = ['message-short', 'message-long', 'email', 'image', 'rate-limited', 'not-configured'];

@@ -5,7 +5,9 @@ import {
   type Edge, type EdgeChange, type Node, type NodeChange, type Connection,
 } from '@xyflow/react';
 import { useStore } from '../store/diagram';
-import { addGroup, addNode, connect, moveGroup, recordEdgeStep, reparentAfterDrop, setNodePosition } from '../store/actions';
+import { addGroup, addNode, connect, moveGroup, recordEdgeStep, recordNodeClick, reparentAfterDrop, setNodePosition, undoRecordStep } from '../store/actions';
+import { useT } from '../store/locale';
+import { CircleDot, Check, Undo2 } from 'lucide-react';
 import { computeGroupRects, descendantNodeIds, groupDepth } from '../model/geometry';
 import { TechNode, GroupNode } from './nodes';
 import { FloatingEdge } from './FloatingEdge';
@@ -26,6 +28,13 @@ export function Canvas() {
   const selection = useStore((s) => s.selection);
   const theme = useStore((s) => s.theme);
   const recording = useStore((s) => s.recording);
+  // While recording, the node the packet is at (highlighted so the next click is obvious).
+  const recAt = useStore((s) => {
+    if (!s.recording) return undefined;
+    if (s.recordFrom) return s.recordFrom;
+    const steps = s.diagram.flows.find((f) => f.id === s.activeFlowId)?.steps;
+    return steps?.[steps.length - 1]?.to;
+  });
   const rf = useReactFlow();
   const dragging = useRef(false);
   const loadedAt = useStore((s) => (s.origin === 'load' ? s.revision : -1));
@@ -53,9 +62,10 @@ export function Canvas() {
       });
     const techs = diagram.nodes.map<Node>((n) => ({
       id: n.id, type: 'tech', position: { x: n.x, y: n.y }, data: {}, width: n.w, height: n.h, selected: selN.has(n.id),
+      ...(n.id === recAt ? { className: 'dac-rec-at' } : {}),
     }));
     return [...groups, ...techs];
-  }, [diagram, selection]);
+  }, [diagram, selection, recAt]);
 
   const edges = useMemo<Edge[]>(() => {
     const sel = new Set(selection.edges);
@@ -120,7 +130,8 @@ export function Canvas() {
   const pal = PALETTES[theme];
 
   return (
-    <div className={`dac-canvas h-full w-full ${recording ? 'dac-recording' : ''}`} onDragOver={onDragOver} onDrop={onDrop}>
+    <div className={`dac-canvas relative h-full w-full ${recording ? 'dac-recording' : ''}`} onDragOver={onDragOver} onDrop={onDrop}>
+      {recording && <RecordBar at={recAt} />}
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -136,6 +147,9 @@ export function Canvas() {
         }}
         onEdgeClick={(e, edge) => {
           if (useStore.getState().recording) recordEdgeStep(edge.id, e.shiftKey, e.altKey);
+        }}
+        onNodeClick={(e, n) => {
+          if (useStore.getState().recording && n.type === 'tech') recordNodeClick(n.id, e.altKey);
         }}
         onNodeDoubleClick={(_e, n) => {
           useStore.getState().set({ rightTab: 'inspect', ...(isNarrow() ? { rightOpen: true } : {}) });
@@ -182,6 +196,35 @@ export function Canvas() {
         <FlowOverlay />
         <FollowCamera />
       </ReactFlow>
+    </div>
+  );
+}
+
+/** On-canvas recording guide: what to click next, the step count, Undo and Done. */
+function RecordBar({ at }: { at?: string }) {
+  const t = useT();
+  const flow = useStore((s) => s.diagram.flows.find((f) => f.id === s.activeFlowId));
+  const atLabel = useStore((s) => (at ? s.diagram.nodes.find((n) => n.id === at)?.label ?? at : undefined));
+  const hasRecordFrom = useStore((s) => !!s.recordFrom);
+  if (!flow) return null;
+  const n = flow.steps.length;
+  return (
+    <div className="dac-recbar" data-testid="record-bar" role="status">
+      <CircleDot size={14} className="animate-pulse text-rose-500" />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[12.5px] font-semibold">
+          {t('flows.recTitle', { name: flow.name })} <span className="font-normal text-[var(--muted)]">· {t('flows.recSteps', { n })}</span>
+        </div>
+        <div className="text-[12px] leading-4 text-[var(--muted)]" data-testid="record-hint">
+          {atLabel ? t('flows.recNext', { name: atLabel }) : t('flows.recStart')}
+        </div>
+      </div>
+      <button className="dac-btn shrink-0" onClick={() => undoRecordStep()} disabled={!n && !hasRecordFrom} title={t('flows.recUndo')} aria-label={t('flows.recUndo')} data-testid="record-undo">
+        <Undo2 size={14} />
+      </button>
+      <button className="dac-btn dac-btn-primary shrink-0 whitespace-nowrap" onClick={() => useStore.getState().set({ recording: false })} data-testid="record-done">
+        <Check size={14} /> {t('flows.recDone')}
+      </button>
     </div>
   );
 }

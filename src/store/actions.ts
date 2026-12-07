@@ -1,6 +1,6 @@
 import type { DEdge, DGroup, DNode, Diagram, EdgeStyle, Flow, GroupKind, NodeKind } from '../model/types';
 import { NODE_H, NODE_W, uid } from '../model/types';
-import { allIds, computeGroupRects, descendantGroupIds, descendantNodeIds, rectCenter, uniqueId } from '../model/geometry';
+import { allIds, computeGroupRects, descendantGroupIds, descendantNodeIds, findEdge, rectCenter, uniqueId } from '../model/geometry';
 import { autoLayout, groupAt } from '../model/layout';
 import { groupTitle, shapeTitle, tr } from '../i18n';
 import { EMPTY_SEL, useStore } from './diagram';
@@ -249,13 +249,58 @@ export function deleteFlow(id: string) {
   st().set({ activeFlowId: next, recording: false });
 }
 
-/** Append a step to the active flow from an edge click (shift = travel backwards, alt = parallel). */
+/** Where the packet is while recording: an explicit start node, or the end of the last step. */
+export function recordCursor(): string | undefined {
+  const { diagram: d, activeFlowId, recordFrom } = st();
+  if (recordFrom) return recordFrom;
+  const steps = d.flows.find((f) => f.id === activeFlowId)?.steps;
+  return steps?.[steps.length - 1]?.to;
+}
+
+function appendStep(from: string, to: string, parallel: boolean) {
+  const id = st().activeFlowId;
+  if (!id) return;
+  updateFlow(id, (f) => ({ ...f, steps: [...f.steps, { from, to, ...(parallel && f.steps.length ? { parallel: true } : {}) }] }));
+  st().set({ recordFrom: undefined });
+}
+
+/**
+ * Append a step from an edge click. The direction follows where the packet is: clicking the arrow
+ * that leads back from the current node records a reply. Shift forces backwards, Alt = parallel.
+ */
 export function recordEdgeStep(edgeId: string, reverse: boolean, parallel: boolean) {
   const { diagram: d, activeFlowId } = st();
   const e = d.edges.find((x) => x.id === edgeId);
   if (!e || !activeFlowId) return;
-  updateFlow(activeFlowId, (f) => ({
-    ...f,
-    steps: [...f.steps, { from: reverse ? e.to : e.from, to: reverse ? e.from : e.to, ...(parallel && f.steps.length ? { parallel: true } : {}) }],
-  }));
+  const at = recordCursor();
+  const back = reverse || (at !== undefined && at === e.to && at !== e.from);
+  appendStep(back ? e.to : e.from, back ? e.from : e.to, parallel);
+}
+
+/**
+ * Record by clicking nodes in the order the data travels. The first click sets the start;
+ * each next click adds a step from the current node. Alt+click branches in parallel from the
+ * previous step's source. A node with no arrow to the current one becomes the new start.
+ */
+export function recordNodeClick(nodeId: string, parallel: boolean) {
+  const { diagram: d, activeFlowId } = st();
+  const flow = d.flows.find((f) => f.id === activeFlowId);
+  if (!flow || !d.nodes.some((n) => n.id === nodeId)) return;
+  const last = flow.steps[flow.steps.length - 1];
+  const from = parallel && last && !st().recordFrom ? last.from : recordCursor();
+  if (!from) { st().set({ recordFrom: nodeId }); return; }
+  if (from === nodeId) return;
+  if (!findEdge(d, from, nodeId)) {
+    st().set({ recordFrom: nodeId });
+    st().toast(tr('flows.recJump', { name: d.nodes.find((n) => n.id === nodeId)?.label ?? nodeId }), 'info');
+    return;
+  }
+  appendStep(from, nodeId, parallel);
+}
+
+/** Undo while recording: forget a pending start node, or drop the last step. */
+export function undoRecordStep() {
+  const { activeFlowId, recordFrom } = st();
+  if (recordFrom) { st().set({ recordFrom: undefined }); return; }
+  if (activeFlowId) updateFlow(activeFlowId, (f) => ({ ...f, steps: f.steps.slice(0, -1) }));
 }

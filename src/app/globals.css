@@ -180,6 +180,14 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .react-flow__edge { cursor: pointer; }
 .react-flow__edge-interaction { pointer-events: stroke; }
 .dac-recording .react-flow__edge { cursor: crosshair; }
+.dac-recording .react-flow__node-tech { cursor: pointer; }
+.dac-recording .react-flow__node-tech:hover { filter: drop-shadow(0 0 6px rgba(244,63,94,.45)); }
+.react-flow__node.dac-rec-at { border-radius: 14px; box-shadow: 0 0 0 3px #f43f5e, 0 0 0 9px rgba(244,63,94,.18); animation: dac-rec-pulse 1.4s ease-in-out infinite; }
+@keyframes dac-rec-pulse { 50% { box-shadow: 0 0 0 3px #f43f5e, 0 0 0 14px rgba(244,63,94,.06); } }
+.dac-recbar { position: absolute; z-index: 20; top: 12px; left: 12px; display: flex; align-items: center; gap: 10px;
+  max-width: min(560px, calc(100% - 210px)); min-width: 260px; padding: 8px 10px 8px 12px; border-radius: 14px; background: var(--panel);
+  border: 1px solid rgba(244,63,94,.45); box-shadow: 0 10px 30px rgba(15,23,42,.14); }
+@media (prefers-reduced-motion: reduce) { .react-flow__node.dac-rec-at { animation: none; } }
 .dac-recording .react-flow__edge:hover path { stroke-width: 3; }
 
 .dac-dots { animation: dac-dash 1.1s linear infinite; }

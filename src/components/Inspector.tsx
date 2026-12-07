@@ -40,7 +40,7 @@ export function CommitInput({ value, onCommit, testId, focusKey, ...rest }: { va
       ref={ref}
       {...rest}
       data-testid={testId}
-      className="dac-input"
+      className={`dac-input ${rest.className ?? ''}`}
       value={v}
       onChange={(e) => setV(e.target.value)}
       onBlur={commit}

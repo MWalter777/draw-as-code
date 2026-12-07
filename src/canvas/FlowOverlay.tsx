@@ -42,6 +42,7 @@ export function FlowOverlay() {
       if (pb.playing && tlRef.current) {
         let t = pb.time + dt * pb.speed;
         const total = tlRef.current.total;
+        if (total <= 0) { pb.set({ playing: false, time: 0 }); raf = requestAnimationFrame(tick); return; }
         if (t >= total) {
           if (pb.loop) t = t % Math.max(total, 1);
           else { t = total; pb.set({ playing: false }); }

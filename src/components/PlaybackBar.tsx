@@ -22,6 +22,8 @@ export function togglePlay() {
   const flow = useStore.getState().diagram.flows.find((f) => f.id === useStore.getState().activeFlowId);
   if (!flow?.steps.length) { useStore.getState().toast(tr('toast.addStepsFirst'), 'info'); return; }
   if (!pb.playing && pb.time >= pb.total) pb.set({ time: 0 });
+  // Playing ends recording, so clicks on the canvas don't add steps under a running animation.
+  if (!pb.playing && useStore.getState().recording) useStore.getState().set({ recording: false });
   pb.set({ playing: !pb.playing });
 }
 

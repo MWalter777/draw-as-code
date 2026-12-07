@@ -5,9 +5,9 @@ import {
   type Edge, type EdgeChange, type Node, type NodeChange, type Connection,
 } from '@xyflow/react';
 import { useStore } from '../store/diagram';
-import { addGroup, addNode, connect, moveGroup, recordEdgeStep, recordNodeClick, reparentAfterDrop, setNodePosition, undoRecordStep } from '../store/actions';
+import { addGroup, addNode, connect, moveGroup, recordCursorOf, recordEdgeStep, recordNodeClick, reparentAfterDrop, setNodePosition, setRecording, undoRecordStep } from '../store/actions';
 import { useT } from '../store/locale';
-import { CircleDot, Check, Undo2 } from 'lucide-react';
+import { CircleDot, Check, Crosshair, GitFork, Undo2 } from 'lucide-react';
 import { computeGroupRects, descendantNodeIds, groupDepth } from '../model/geometry';
 import { TechNode, GroupNode } from './nodes';
 import { FloatingEdge } from './FloatingEdge';
@@ -28,13 +28,8 @@ export function Canvas() {
   const selection = useStore((s) => s.selection);
   const theme = useStore((s) => s.theme);
   const recording = useStore((s) => s.recording);
-  // While recording, the node the packet is at (highlighted so the next click is obvious).
-  const recAt = useStore((s) => {
-    if (!s.recording) return undefined;
-    if (s.recordFrom) return s.recordFrom;
-    const steps = s.diagram.flows.find((f) => f.id === s.activeFlowId)?.steps;
-    return steps?.[steps.length - 1]?.to;
-  });
+  // While recording, the node the next step starts from (highlighted so the next click is obvious).
+  const recAt = useStore((s) => (s.recording ? recordCursorOf(s) : undefined));
   const rf = useReactFlow();
   const dragging = useRef(false);
   const loadedAt = useStore((s) => (s.origin === 'load' ? s.revision : -1));
@@ -146,10 +141,10 @@ export function Canvas() {
           reparentAfterDrop(dragged.filter((n) => n.type === 'tech').map((n) => n.id));
         }}
         onEdgeClick={(e, edge) => {
-          if (useStore.getState().recording) recordEdgeStep(edge.id, e.shiftKey, e.altKey);
+          if (useStore.getState().recording) recordEdgeStep(edge.id, e.shiftKey);
         }}
-        onNodeClick={(e, n) => {
-          if (useStore.getState().recording && n.type === 'tech') recordNodeClick(n.id, e.altKey);
+        onNodeClick={(_e, n) => {
+          if (useStore.getState().recording && n.type === 'tech') recordNodeClick(n.id);
         }}
         onNodeDoubleClick={(_e, n) => {
           useStore.getState().set({ rightTab: 'inspect', ...(isNarrow() ? { rightOpen: true } : {}) });
@@ -200,31 +195,46 @@ export function Canvas() {
   );
 }
 
-/** On-canvas recording guide: what to click next, the step count, Undo and Done. */
+/** On-canvas recording guide: what to click next, and plain buttons for everything else. */
 function RecordBar({ at }: { at?: string }) {
   const t = useT();
+  const set = useStore((s) => s.set);
   const flow = useStore((s) => s.diagram.flows.find((f) => f.id === s.activeFlowId));
   const atLabel = useStore((s) => (at ? s.diagram.nodes.find((n) => n.id === at)?.label ?? at : undefined));
+  const pick = useStore((s) => s.recordPick);
+  const together = useStore((s) => s.recordTogether);
   const hasRecordFrom = useStore((s) => !!s.recordFrom);
   if (!flow) return null;
   const n = flow.steps.length;
+  const hint = pick ? t('flows.recPickHint')
+    : !atLabel ? t('flows.recStart')
+    : together && n ? t('flows.recTogetherHint', { name: atLabel, n })
+    : t('flows.recNext', { name: atLabel });
   return (
     <div className="dac-recbar" data-testid="record-bar" role="status">
-      <CircleDot size={14} className="animate-pulse text-rose-500" />
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[12.5px] font-semibold">
-          {t('flows.recTitle', { name: flow.name })} <span className="font-normal text-[var(--muted)]">· {t('flows.recSteps', { n })}</span>
-        </div>
-        <div className="text-[12px] leading-4 text-[var(--muted)]" data-testid="record-hint">
-          {atLabel ? t('flows.recNext', { name: atLabel }) : t('flows.recStart')}
+      <div className="flex min-w-0 items-start gap-2">
+        <CircleDot size={14} className="mt-0.5 shrink-0 animate-pulse text-rose-500" />
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[12.5px] font-semibold">
+            {t('flows.recTitle', { name: flow.name })} <span className="font-normal text-[var(--muted)]">· {t('flows.recSteps', { n })}</span>
+          </div>
+          <div className="text-[12px] leading-4 text-[var(--muted)]" data-testid="record-hint">{hint}</div>
         </div>
       </div>
-      <button className="dac-btn shrink-0" onClick={() => undoRecordStep()} disabled={!n && !hasRecordFrom} title={t('flows.recUndo')} aria-label={t('flows.recUndo')} data-testid="record-undo">
-        <Undo2 size={14} />
-      </button>
-      <button className="dac-btn dac-btn-primary shrink-0 whitespace-nowrap" onClick={() => useStore.getState().set({ recording: false })} data-testid="record-done">
-        <Check size={14} /> {t('flows.recDone')}
-      </button>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button className="dac-btn" onClick={() => undoRecordStep()} disabled={!n && !hasRecordFrom && !pick} data-testid="record-undo">
+          <Undo2 size={14} /> {t('flows.recUndo')}
+        </button>
+        <button className={`dac-btn ${pick ? '!border-rose-400 !bg-rose-500/10 !text-rose-500' : ''}`} onClick={() => set({ recordPick: !pick })} title={t('flows.recPickTip')} aria-pressed={pick} data-testid="record-pick">
+          <Crosshair size={14} /> {t('flows.recPick')}
+        </button>
+        <button className={`dac-btn ${together ? '!border-[var(--accent)] !bg-[var(--accent-soft)] !text-[var(--accent)]' : ''}`} onClick={() => set({ recordTogether: !together })} disabled={!n && !together} title={t('flows.recTogetherTip')} aria-pressed={together} data-testid="record-together">
+          <GitFork size={14} /> {t('flows.recTogether')}
+        </button>
+        <button className="dac-btn dac-btn-primary ml-auto" onClick={() => setRecording(false)} data-testid="record-done">
+          <Check size={14} /> {t('flows.recDone')}
+        </button>
+      </div>
     </div>
   );
 }

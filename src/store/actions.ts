@@ -4,6 +4,9 @@ import { allIds, computeGroupRects, descendantGroupIds, descendantNodeIds, findE
 import { autoLayout, groupAt } from '../model/layout';
 import { groupTitle, shapeTitle, tr } from '../i18n';
 import { EMPTY_SEL, useStore } from './diagram';
+import { usePlayback } from './playback';
+
+const stopPlayback = () => usePlayback.getState().set({ playing: false, time: 0, activeEdges: new Set() });
 
 const st = () => useStore.getState();
 
@@ -235,6 +238,7 @@ export function addFlow(): string {
     const f: Flow = { id, name: tr('flows.defaultName', { n: d.flows.length + 1 }), color: FLOW_COLORS[d.flows.length % FLOW_COLORS.length], steps: [] };
     return { ...d, flows: [...d.flows, f] };
   }, { origin: 'panel' });
+  stopPlayback();
   st().set({ activeFlowId: id, recording: true, rightTab: 'flows' });
   return id;
 }
@@ -244,63 +248,73 @@ export function updateFlow(id: string, fn: (f: Flow) => Flow, checkpoint: boolea
 }
 
 export function deleteFlow(id: string) {
+  stopPlayback();
   st().update((d) => ({ ...d, flows: d.flows.filter((f) => f.id !== id) }), { origin: 'panel' });
   const next = st().diagram.flows[0]?.id;
   st().set({ activeFlowId: next, recording: false });
 }
 
-/** Where the packet is while recording: an explicit start node, or the end of the last step. */
-export function recordCursor(): string | undefined {
-  const { diagram: d, activeFlowId, recordFrom } = st();
-  if (recordFrom) return recordFrom;
-  const steps = d.flows.find((f) => f.id === activeFlowId)?.steps;
-  return steps?.[steps.length - 1]?.to;
+type RecState = { diagram: Diagram; activeFlowId?: string; recordFrom?: string; recordPick: boolean; recordTogether: boolean };
+
+/**
+ * Where the next recorded step starts: a node picked with "Start from another node", else the
+ * source of the last step in "Same time" mode (a branch), else the end of the last step.
+ */
+export function recordCursorOf(s: RecState): string | undefined {
+  if (s.recordPick) return undefined;
+  if (s.recordFrom) return s.recordFrom;
+  const steps = s.diagram.flows.find((f) => f.id === s.activeFlowId)?.steps;
+  const last = steps?.[steps.length - 1];
+  return s.recordTogether ? last?.from : last?.to;
 }
+export const recordCursor = () => recordCursorOf(st());
 
 function appendStep(from: string, to: string, parallel: boolean) {
   const id = st().activeFlowId;
   if (!id) return;
   updateFlow(id, (f) => ({ ...f, steps: [...f.steps, { from, to, ...(parallel && f.steps.length ? { parallel: true } : {}) }] }));
-  st().set({ recordFrom: undefined });
+  st().set({ recordFrom: undefined, recordPick: false });
 }
 
-/**
- * Append a step from an edge click. The direction follows where the packet is: clicking the arrow
- * that leads back from the current node records a reply. Shift forces backwards, Alt = parallel.
- */
-export function recordEdgeStep(edgeId: string, reverse: boolean, parallel: boolean) {
-  const { diagram: d, activeFlowId } = st();
+/** Append a step from an arrow click. The direction follows where the data is (Shift forces backwards). */
+export function recordEdgeStep(edgeId: string, reverse: boolean, parallel = false) {
+  const { diagram: d, activeFlowId, recordTogether } = st();
   const e = d.edges.find((x) => x.id === edgeId);
   if (!e || !activeFlowId) return;
   const at = recordCursor();
   const back = reverse || (at !== undefined && at === e.to && at !== e.from);
-  appendStep(back ? e.to : e.from, back ? e.from : e.to, parallel);
+  appendStep(back ? e.to : e.from, back ? e.from : e.to, parallel || recordTogether);
 }
 
 /**
- * Record by clicking nodes in the order the data travels. The first click sets the start;
- * each next click adds a step from the current node. Alt+click branches in parallel from the
- * previous step's source. A node with no arrow to the current one becomes the new start.
+ * Record by clicking nodes in the order the data travels. The first click (or the click after
+ * "Start from another node") sets where the data starts; each next click adds a step. A node with
+ * no arrow to the current one becomes the new start.
  */
-export function recordNodeClick(nodeId: string, parallel: boolean) {
-  const { diagram: d, activeFlowId } = st();
+export function recordNodeClick(nodeId: string, parallel = false) {
+  const { diagram: d, activeFlowId, recordPick, recordTogether } = st();
   const flow = d.flows.find((f) => f.id === activeFlowId);
   if (!flow || !d.nodes.some((n) => n.id === nodeId)) return;
-  const last = flow.steps[flow.steps.length - 1];
-  const from = parallel && last && !st().recordFrom ? last.from : recordCursor();
-  if (!from) { st().set({ recordFrom: nodeId }); return; }
+  const from = recordCursor();
+  if (recordPick || !from) { st().set({ recordFrom: nodeId, recordPick: false }); return; }
   if (from === nodeId) return;
   if (!findEdge(d, from, nodeId)) {
     st().set({ recordFrom: nodeId });
     st().toast(tr('flows.recJump', { name: d.nodes.find((n) => n.id === nodeId)?.label ?? nodeId }), 'info');
     return;
   }
-  appendStep(from, nodeId, parallel);
+  appendStep(from, nodeId, parallel || recordTogether);
+}
+
+/** Turn recording on or off (playback stops so clicks don't fight a running animation). */
+export function setRecording(on: boolean) {
+  if (on) stopPlayback();
+  st().set({ recording: on });
 }
 
 /** Undo while recording: forget a pending start node, or drop the last step. */
 export function undoRecordStep() {
-  const { activeFlowId, recordFrom } = st();
-  if (recordFrom) { st().set({ recordFrom: undefined }); return; }
+  const { activeFlowId, recordFrom, recordPick } = st();
+  if (recordFrom || recordPick) { st().set({ recordFrom: undefined, recordPick: false }); return; }
   if (activeFlowId) updateFlow(activeFlowId, (f) => ({ ...f, steps: f.steps.slice(0, -1) }));
 }

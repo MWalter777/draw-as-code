@@ -1,4 +1,4 @@
-import type { DEdge, DGroup, DNode, Diagram, EdgeStyle, Flow, GroupKind, NodeKind } from '../model/types';
+import type { DEdge, DGroup, DNode, Diagram, EdgeStyle, Flow, GroupKind, NodeKind, Rect } from '../model/types';
 import { NODE_H, NODE_W, uid } from '../model/types';
 import { allIds, computeGroupRects, descendantGroupIds, descendantNodeIds, findEdge, rectCenter, uniqueId } from '../model/geometry';
 import { autoLayout, groupAt } from '../model/layout';
@@ -78,15 +78,20 @@ export function moveGroup(id: string, toX: number, toY: number) {
   );
 }
 
-/** After a drag, a node joins whichever group it was dropped in (or leaves its group). */
-export function reparentAfterDrop(nodeIds: string[]) {
+/**
+ * After a drag, a node joins whichever group it was dropped in (or leaves its group). Groups are
+ * measured as they looked when the drag started (`before`): while dragging, a group stretches to
+ * follow its member, and without the member it would shrink, so a small move to the side would
+ * wrongly drop the node out of its own group.
+ */
+export function reparentAfterDrop(nodeIds: string[], before?: Map<string, Rect>) {
   st().update(
     (d) => {
       let changed = false;
       const nodes = d.nodes.map((n) => {
         if (!nodeIds.includes(n.id)) return n;
         const without: Diagram = { ...d, nodes: d.nodes.filter((x) => !nodeIds.includes(x.id)) };
-        const target = groupAt(without, rectCenter(n));
+        const target = before ? smallestContaining(before, rectCenter(n)) : groupAt(without, rectCenter(n));
         if (target === n.groupId) return n;
         changed = true;
         const copy = { ...n };
@@ -95,6 +100,25 @@ export function reparentAfterDrop(nodeIds: string[]) {
       });
       return changed ? { ...d, nodes } : d;
     },
+    { checkpoint: false },
+  );
+}
+
+function smallestContaining(rects: Map<string, Rect>, p: { x: number; y: number }): string | undefined {
+  let best: { id: string; area: number } | undefined;
+  for (const [id, r] of rects) {
+    if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h && (!best || r.w * r.h < best.area)) best = { id, area: r.w * r.h };
+  }
+  return best?.id;
+}
+
+/** The group whose resize handle is being dragged: its position changes then mean "resize", not "move". */
+export const resizing: { groupId?: string } = {};
+
+/** Resize handles on a group: the new box is kept (the group still grows to fit its members). */
+export function resizeGroup(id: string, box: Rect) {
+  st().update(
+    (d) => ({ ...d, groups: d.groups.map((g) => (g.id === id ? { ...g, x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.w), h: Math.round(box.h), sized: true } : g)) }),
     { checkpoint: false },
   );
 }

@@ -32,7 +32,7 @@ export function importNative(text: string): Diagram {
     groups: arr(d.groups).filter((g: any) => typeof g?.id === 'string').map((g: any) => ({
       id: g.id, kind: g.kind ?? 'group', label: String(g.label ?? g.id),
       x: Number(g.x) || 0, y: Number(g.y) || 0, w: Number(g.w) || 240, h: Number(g.h) || 140,
-      ...(g.parentId ? { parentId: String(g.parentId) } : {}),
+      ...(g.parentId ? { parentId: String(g.parentId) } : {}), ...(g.sized ? { sized: true } : {}),
     })),
     edges: arr(d.edges).filter((e: any) => e?.from && e?.to).map((e: any) => ({
       id: String(e.id ?? `${e.from}->${e.to}`), from: String(e.from), to: String(e.to),

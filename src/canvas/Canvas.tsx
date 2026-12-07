@@ -5,10 +5,10 @@ import {
   type Edge, type EdgeChange, type Node, type NodeChange, type Connection,
 } from '@xyflow/react';
 import { useStore } from '../store/diagram';
-import { addGroup, addNode, connect, moveGroup, recordCursorOf, recordEdgeStep, recordNodeClick, reparentAfterDrop, setNodePosition, setRecording, undoRecordStep } from '../store/actions';
+import { addGroup, addNode, connect, moveGroup, resizing, recordCursorOf, recordEdgeStep, recordNodeClick, reparentAfterDrop, setNodePosition, setRecording, undoRecordStep } from '../store/actions';
 import { useT } from '../store/locale';
 import { CircleDot, Check, Undo2 } from 'lucide-react';
-import { computeGroupRects, descendantNodeIds, groupDepth } from '../model/geometry';
+import { computeGroupRects, descendantGroupIds, descendantNodeIds, groupDepth } from '../model/geometry';
 import { TechNode, GroupNode } from './nodes';
 import { FloatingEdge } from './FloatingEdge';
 import { FlowOverlay } from './FlowOverlay';
@@ -17,7 +17,7 @@ import { isNarrow } from '../components/useNarrow';
 import { setFollow, usePlayback } from '../store/playback';
 import { PALETTES } from '../render/theme';
 import { nodeColor } from '../library/shapes';
-import type { GroupKind, NodeKind } from '../model/types';
+import type { GroupKind, NodeKind, Rect } from '../model/types';
 
 const nodeTypes = { tech: TechNode, group: GroupNode };
 const edgeTypes = { floating: FloatingEdge };
@@ -32,6 +32,7 @@ export function Canvas() {
   const recAt = useStore((s) => (s.recording ? recordCursorOf(s) : undefined));
   const rf = useReactFlow();
   const dragging = useRef(false);
+  const groupsAtDragStart = useRef<Map<string, Rect>>(undefined);
   const loadedAt = useStore((s) => (s.origin === 'load' ? s.revision : -1));
 
   // Fit the view after a document/template/import is loaded (wait two frames for nodes to mount).
@@ -76,9 +77,13 @@ export function Canvas() {
     // If a group moves, its members move with it — ignore their own position changes in this batch.
     const movedGroups = changes.filter((c) => c.type === 'position' && c.position && groupIds.has(c.id)).map((c) => (c as { id: string }).id);
     const carried = new Set(movedGroups.flatMap((g) => descendantNodeIds(d, g)));
+    // A resize handle on the left/top edge also reports a new position: that is a resize, not a move.
+    const resized = new Set(changes.filter((c) => c.type === 'dimensions').map((c) => (c as { id: string }).id));
     for (const c of changes) {
       if (c.type === 'position' && c.position) {
-        if (groupIds.has(c.id)) moveGroup(c.id, c.position.x, c.position.y);
+        if (resized.has(c.id) || c.id === resizing.groupId) continue;
+        // Only a real drag moves a group; resize handles also report positions.
+        if (groupIds.has(c.id)) { if (c.dragging) moveGroup(c.id, c.position.x, c.position.y); }
         else if (!carried.has(c.id)) setNodePosition(c.id, c.position.x, c.position.y);
       }
     }
@@ -135,10 +140,18 @@ export function Canvas() {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        onNodeDragStart={() => { if (!dragging.current) { dragging.current = true; useStore.getState().checkpoint(); } }}
+        onNodeDragStart={() => {
+          if (!dragging.current) { dragging.current = true; useStore.getState().checkpoint(); }
+          groupsAtDragStart.current = computeGroupRects(useStore.getState().diagram);
+        }}
         onNodeDragStop={(_e, _n, dragged) => {
           dragging.current = false;
-          reparentAfterDrop(dragged.filter((n) => n.type === 'tech').map((n) => n.id));
+          const moved = dragged.filter((n) => n.type === 'tech').map((n) => n.id);
+          // Groups being dragged along don't count as drop targets.
+          const before = new Map(groupsAtDragStart.current);
+          for (const n of dragged) if (n.type === 'group') { before.delete(n.id); for (const c of descendantGroupIds(useStore.getState().diagram, n.id)) before.delete(c); }
+          reparentAfterDrop(moved, before);
+          groupsAtDragStart.current = undefined;
         }}
         onEdgeClick={(e, edge) => {
           if (useStore.getState().recording) recordEdgeStep(edge.id, e.shiftKey);

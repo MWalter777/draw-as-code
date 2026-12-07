@@ -40,11 +40,13 @@ export interface DGroup {
   kind: GroupKind;
   label: string;
   parentId?: string;
-  /** Fallback rect used only when the group has no members. */
+  /** Fallback rect used when the group has no members; with `sized`, the smallest box it shows. */
   x: number;
   y: number;
   w: number;
   h: number;
+  /** The user resized it: the box above is kept (it still grows to fit its members). */
+  sized?: boolean;
 }
 
 export interface DEdge {

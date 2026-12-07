@@ -23,6 +23,7 @@ export function computeGroupRects(d: Diagram): Map<string, Rect> {
     } else {
       const u = union(rects);
       r = { x: u.x - GROUP_PAD, y: u.y - GROUP_PAD - GROUP_HEADER, w: u.w + GROUP_PAD * 2, h: u.h + GROUP_PAD * 2 + GROUP_HEADER };
+      if (g.sized) r = union([r, { x: g.x, y: g.y, w: g.w, h: g.h }]);
     }
     visiting.delete(g.id);
     out.set(g.id, r);

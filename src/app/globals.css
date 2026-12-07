@@ -397,3 +397,8 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   border: 1px solid var(--border, #e2e8f0); box-shadow: var(--shadow, 0 10px 30px rgba(15,23,42,.15)); animation: dac-pop .18s ease-out;
 }
 @media (max-width: 640px) { .dac-consent { bottom: 150px; left: 8px; right: 8px; width: auto; } }
+
+/* Group resize handles (React Flow NodeResizer): groups ignore the pointer, the handles don't. */
+.dac-group .react-flow__resize-control { pointer-events: auto; z-index: 6; }
+.dac-group .react-flow__resize-control.handle.dac-resize-handle { width: 10px; height: 10px; border-radius: 3px; background: var(--panel); border: 2px solid var(--accent); }
+.dac-group .react-flow__resize-control.line.dac-resize-line { border-color: transparent; }

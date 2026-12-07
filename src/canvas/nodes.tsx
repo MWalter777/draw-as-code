@@ -1,11 +1,12 @@
 import { memo, useMemo } from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
+import { Handle, NodeResizer, Position, type NodeProps } from '@xyflow/react';
 import { MessageSquareText } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { PALETTES } from '../render/theme';
 import { groupMarkup, nodeMarkup } from '../render/primitives';
 import { useLocale } from '../store/locale';
 import { computeGroupRects } from '../model/geometry';
+import { resizeGroup, resizing } from '../store/actions';
 
 const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 
@@ -48,6 +49,17 @@ export const GroupNode = memo(function GroupNode({ id, selected }: NodeProps) {
   if (!group || !rect) return null;
   return (
     <div className="dac-group" style={{ width: rect.w, height: rect.h }} data-testid={`group-${id}`}>
+      <NodeResizer
+        isVisible={selected}
+        minWidth={160}
+        minHeight={100}
+        color="var(--accent)"
+        handleClassName="dac-resize-handle"
+        lineClassName="dac-resize-line"
+        onResizeStart={() => { resizing.groupId = id; useStore.getState().checkpoint(); }}
+        onResizeEnd={() => { resizing.groupId = undefined; }}
+        onResize={(_e, p) => resizeGroup(id, { x: p.x, y: p.y, w: p.width, h: p.height })}
+      />
       <svg width={rect.w} height={rect.h} dangerouslySetInnerHTML={{ __html: markup }} />
       {/* Only the header strip and border grab the pointer so edges inside stay clickable. */}
       <div className="dac-group-grip dac-group-header" />

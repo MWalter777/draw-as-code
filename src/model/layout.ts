@@ -9,6 +9,7 @@ const isAlgorithm = (d: Diagram) => d.nodes.some((n) => shapeOf(n.kind).category
 
 /** Full automatic layout using ELK's layered algorithm with nested groups. */
 export async function autoLayout(d: Diagram): Promise<Diagram> {
+  if (d.groups.some((g) => g.sized)) d = { ...d, groups: d.groups.map(({ sized: _s, ...g }) => g) };
   if (d.groups.some((g) => g.kind === 'lane')) return laneLayout(d);
   const groupIds = new Set(d.groups.map((g) => g.id));
   const elkNodes = new Map<string, ElkNode>();
@@ -186,7 +187,7 @@ export function mergeLayout(prev: Diagram | null, next: Diagram): { diagram: Dia
   });
   const groups = next.groups.map((g) => {
     const o = oldGroups.get(g.id);
-    return o ? { ...g, x: o.x, y: o.y, w: o.w, h: o.h } : g;
+    return o ? { ...g, x: o.x, y: o.y, w: o.w, h: o.h, ...(o.sized ? { sized: true } : {}) } : g;
   });
   return { diagram: { ...next, id: prev?.id ?? next.id, nodes, groups }, unplaced };
 }

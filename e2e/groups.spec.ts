@@ -80,3 +80,34 @@ test('a selected container can be resized, and undo restores it', async ({ page 
   await page.keyboard.press('Control+z');
   await expect.poll(async () => Math.round((await page.getByTestId('group-k8s').boundingBox())!.width)).toBe(Math.round(before.width));
 });
+
+test('dropping a new item into a resized container makes it fit its contents again', async ({ page }) => {
+  await fresh(page);
+  const group = page.getByTestId('group-k8s');
+  await group.locator('.dac-group-header').click();
+  await page.waitForTimeout(200);
+  const fitted = (await group.boundingBox())!;
+  const h = (await group.locator('.react-flow__resize-control.handle.bottom.right').boundingBox())!;
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h.x + 160, h.y + 120, { steps: 8 });
+  await page.mouse.up();
+  const grown = (await group.boundingBox())!;
+  expect(grown.width).toBeGreaterThan(fitted.width + 100);
+
+  // Drop a new shape inside the empty, enlarged part of the container.
+  const at = { clientX: grown.x + grown.width - 40, clientY: grown.y + grown.height - 30 };
+  const dt = await page.evaluateHandle(() => new DataTransfer());
+  await page.getByTestId('shape-cache').dispatchEvent('dragstart', { dataTransfer: dt });
+  await page.locator('.dac-canvas').dispatchEvent('dragover', { dataTransfer: dt, ...at });
+  await page.locator('.dac-canvas').dispatchEvent('drop', { dataTransfer: dt, ...at });
+  await expect(page.getByTestId('node-cache')).toBeVisible();
+  await expect.poll(() => clusterMembers(page)).toContain('cache');
+
+  // The container now hugs its members (including the new one): smaller than the resized box.
+  const after = (await group.boundingBox())!;
+  const node = (await page.getByTestId('node-cache').boundingBox())!;
+  expect(after.x + after.width).toBeLessThan(grown.x + grown.width - 10);
+  expect(after.x + after.width).toBeGreaterThan(node.x + node.width);
+  expect(after.y + after.height).toBeGreaterThan(node.y + node.height);
+});

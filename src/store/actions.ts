@@ -19,7 +19,7 @@ export function addNode(kind: NodeKind, at: { x: number; y: number }, groupId?: 
     const n: DNode = { id, kind, label: shapeTitle(kind), x: Math.round(at.x - NODE_W / 2), y: Math.round(at.y - NODE_H / 2), w: NODE_W, h: NODE_H };
     const g = groupId ?? groupAt(d, at);
     if (g) n.groupId = g;
-    return { ...d, nodes: [...d.nodes, n] };
+    return fitGroups({ ...d, nodes: [...d.nodes, n] }, g ? [g] : []);
   });
   st().select({ nodes: [id] });
   return id;
@@ -88,20 +88,37 @@ export function reparentAfterDrop(nodeIds: string[], before?: Map<string, Rect>)
   st().update(
     (d) => {
       let changed = false;
+      const joined: string[] = [];
       const nodes = d.nodes.map((n) => {
         if (!nodeIds.includes(n.id)) return n;
         const without: Diagram = { ...d, nodes: d.nodes.filter((x) => !nodeIds.includes(x.id)) };
         const target = before ? smallestContaining(before, rectCenter(n)) : groupAt(without, rectCenter(n));
         if (target === n.groupId) return n;
         changed = true;
+        if (target) joined.push(target);
         const copy = { ...n };
         if (target) copy.groupId = target; else delete copy.groupId;
         return copy;
       });
-      return changed ? { ...d, nodes } : d;
+      return changed ? fitGroups({ ...d, nodes }, joined) : d;
     },
     { checkpoint: false },
   );
+}
+
+/**
+ * A new item joined these groups: they (and the groups around them) go back to fitting their
+ * contents snugly, forgetting a size set with the resize handles.
+ */
+function fitGroups(d: Diagram, ids: string[]): Diagram {
+  if (!ids.length || !d.groups.some((g) => g.sized)) return d;
+  const fit = new Set<string>();
+  const byId = new Map(d.groups.map((g) => [g.id, g]));
+  for (const start of ids) {
+    let id: string | undefined = start;
+    while (id && !fit.has(id)) { fit.add(id); id = byId.get(id)?.parentId; }
+  }
+  return { ...d, groups: d.groups.map((g) => (fit.has(g.id) && g.sized ? (({ sized: _s, ...rest }) => rest)(g) : g)) };
 }
 
 function smallestContaining(rects: Map<string, Rect>, p: { x: number; y: number }): string | undefined {

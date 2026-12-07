@@ -311,6 +311,24 @@ export function addFlowStep(flowId: string) {
   updateFlow(flowId, (x) => ({ ...x, steps: [...x.steps, { from, to }] }));
 }
 
+/**
+ * "Also at the same time" button: add a step to the moment that ends at `lastIndex`. It leaves from
+ * the moment's first source towards a node it is connected to and not already sending to.
+ */
+export function addParallelStep(flowId: string, lastIndex: number) {
+  const d = st().diagram;
+  const f = d.flows.find((x) => x.id === flowId);
+  if (!f || !f.steps[lastIndex]) return;
+  let first = lastIndex;
+  while (first > 0 && f.steps[first].parallel) first--;
+  const moment = f.steps.slice(first, lastIndex + 1);
+  const from = moment[0].from;
+  const taken = new Set(moment.filter((x) => x.from === from).map((x) => x.to));
+  const near = [...d.edges.filter((e) => e.from === from).map((e) => e.to), ...d.edges.filter((e) => e.to === from).map((e) => e.from)];
+  const to = near.find((n) => !taken.has(n)) ?? d.nodes.find((n) => n.id !== from && !taken.has(n.id))?.id ?? moment[0].to;
+  updateFlow(flowId, (x) => ({ ...x, steps: [...x.steps.slice(0, lastIndex + 1), { from, to, parallel: true }, ...x.steps.slice(lastIndex + 1)] }));
+}
+
 /** Turn recording on or off (playback stops so clicks don't fight a running animation). */
 export function setRecording(on: boolean) {
   if (on) stopPlayback();

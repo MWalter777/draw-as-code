@@ -104,6 +104,14 @@ select.dac-input { padding-right: 4px; }
 .dac-card { border-radius: 12px; border: 1px solid var(--border); background: var(--panel); transition: border-color .15s, box-shadow .2s, transform .2s; }
 button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-2px); }
 .dac-thumb { border-bottom: 1px solid var(--border); }
+.dac-moment { border: 1px solid var(--border); border-left: 3px solid var(--c, var(--accent)); border-radius: 12px; padding: 8px; background: color-mix(in srgb, var(--c, var(--accent)) 5%, var(--panel)); }
+.dac-then { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 14px; }
+.dac-then::before { content: '↓ '; }
+.dac-add-same { margin-top: 6px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 4px; height: 28px; border-radius: 8px;
+  border: 1px dashed var(--border); color: var(--muted); font-size: 12px; transition: border-color .15s, color .15s, background .15s; }
+.dac-add-same:hover { border-color: var(--c, var(--accent)); color: var(--text); background: var(--panel); }
+.dac-link-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); padding: 2px 4px; border-radius: 6px; }
+.dac-link-btn:hover { color: var(--accent); background: var(--hover); }
 .dac-step { border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; background: var(--panel); transition: border-color .2s, box-shadow .2s; }
 .dac-format { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); color: var(--muted); transition: all .15s; }
 .dac-format:hover { background: var(--hover); }

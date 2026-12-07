@@ -45,3 +45,16 @@ describe('timeline', () => {
     expect(early.x).toBeGreaterThan(late.x);
   });
 });
+
+describe('moments with staggered starts', () => {
+  const src = `svc a\nsvc b\nsvc c\nsvc d\na -> b\na -> c\nc -> d\nflow "f" {\n  a -> b 1s\n  & a -> c 2s delay=500ms\n  c -> d\n}\n`;
+  it('a delayed step leaves later and the moment ends when its last packet arrives', () => {
+    const tl = buildTimeline(placed(src), parse(src).diagram.flows[0]);
+    expect(tl.phases).toHaveLength(2);
+    const [b, c] = tl.phases[0].runs;
+    expect(b.start).toBe(0);
+    expect(c.start).toBe(500);
+    expect(tl.phases[0].end).toBe(2500);
+    expect(tl.phases[1].start).toBe(2500 + PHASE_GAP);
+  });
+});

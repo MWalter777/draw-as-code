@@ -121,3 +121,14 @@ describe('layout merge', () => {
     expect(overlap).toBe(false);
   });
 });
+
+describe('flow step delay', () => {
+  it('parses delay=0.5s and writes it back as ms', async () => {
+    const { serialize } = await import('../src/dsl/serializer');
+    const r = parse(`svc a\nsvc b\na -> b\nflow "f" {\n  a -> b\n  & a -> b delay=0.5s\n}\n`);
+    expect(r.hasErrors).toBe(false);
+    expect(r.diagram.flows[0].steps[1]).toMatchObject({ parallel: true, delay: 500 });
+    expect(serialize(r.diagram)).toContain('& a -> b delay=500ms');
+    expect(parse('svc a\nsvc b\nflow "f" {\n  a -> b delay=soon\n}\n').diagnostics.some((x) => /delay/.test(x.message))).toBe(true);
+  });
+});

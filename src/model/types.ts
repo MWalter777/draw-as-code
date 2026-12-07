@@ -63,6 +63,8 @@ export interface FlowStep {
   duration?: number;
   /** Runs at the same time as the previous step. */
   parallel?: boolean;
+  /** Waits this many ms after its moment starts before leaving (staggered starts). */
+  delay?: number;
   /** Plain-language narration shown as a caption while this step plays. */
   note?: string;
 }

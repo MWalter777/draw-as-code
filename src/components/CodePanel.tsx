@@ -173,6 +173,7 @@ a -> b, c                 # fan-out
 flow "Checkout" color=#22c55e {
   a -> b "POST" 800ms
   & b -> c                # parallel
+  & b -> d delay=0.5s     # starts 0.5 s later
   a <- b "200"            # response
 }`}</pre>
         <div className="mt-1">Kinds: {SHAPES.map((s) => s.kind).join(', ')}; groups: {GROUPS.map((g) => g.kind).join(', ')}</div>

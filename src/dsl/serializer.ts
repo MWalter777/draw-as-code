@@ -49,6 +49,7 @@ export function serialize(d: Diagram): string {
       let line = `  ${s.parallel && i > 0 ? '& ' : ''}${s.from} -> ${s.to}`;
       if (s.label) line += ` ${quote(s.label)}`;
       if (s.duration && s.duration !== DEFAULT_STEP_MS) line += ` ${s.duration}ms`;
+      if (s.delay) line += ` delay=${s.delay}ms`;
       if (s.note) line += ` note=${quote(s.note)}`;
       out.push(line);
     });

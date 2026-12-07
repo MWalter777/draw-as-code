@@ -42,7 +42,7 @@ export function importNative(text: string): Diagram {
       id: String(f.id ?? uid()), name: String(f.name ?? 'Flow'), color: String(f.color ?? '#22c55e'),
       steps: arr(f.steps).filter((s: any) => s?.from && s?.to).map((s: any) => ({
         from: String(s.from), to: String(s.to),
-        ...(s.label ? { label: String(s.label) } : {}), ...(s.duration ? { duration: Number(s.duration) } : {}), ...(s.parallel ? { parallel: true } : {}), ...(s.note ? { note: String(s.note) } : {}),
+        ...(s.label ? { label: String(s.label) } : {}), ...(s.duration ? { duration: Number(s.duration) } : {}), ...(s.parallel ? { parallel: true } : {}), ...(Number(s.delay) > 0 ? { delay: Number(s.delay) } : {}), ...(s.note ? { note: String(s.note) } : {}),
       })),
     })),
   };

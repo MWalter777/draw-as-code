@@ -19,6 +19,7 @@ import { inferKind, resolveGroupKind, resolveNodeKind } from '../library/shapes'
       & edge -> users                  # '&' runs in parallel with the previous step
       users -> db "SELECT" note="Users service loads the profile"   # caption while it plays
       app <- edge "201 Created"        # '<-' travels right-to-left (a response)
+      & edge -> logs delay=0.5s        # leaves 0.5 s after its moment starts
     }
 */
 
@@ -322,6 +323,7 @@ export function parse(text: string): ParseResult {
     let label: string | undefined = rest?.text || undefined;
     let duration: number | undefined;
     let note: string | undefined;
+    let delay: number | undefined;
     const segs: { from: Tok[]; to: Tok[]; back: boolean; arrow: Tok }[] = [];
     while (i < toks.length && toks[i].type === 'arrow') {
       const arrow = toks[i];
@@ -337,6 +339,11 @@ export function parse(text: string): ParseResult {
       if (t.type === 'string') label = t.value;
       else if (t.type === 'duration') duration = Number(t.value);
       else if (t.type === 'kv' && t.key === 'note') note = t.value.trim() || undefined;
+      else if (t.type === 'kv' && t.key === 'delay') {
+        const m = /^([0-9]+(?:\.[0-9]+)?)(ms|s)$/.exec(t.value.trim());
+        if (m) delay = Math.round(m[2] === 's' ? parseFloat(m[1]) * 1000 : parseFloat(m[1])) || undefined;
+        else err(t, 'delay looks like delay=500ms or delay=0.5s');
+      }
       else if (t.type !== 'colon') err(t, `Unexpected '${t.value}' in flow step`);
     }
     segs.forEach((s, si) => {
@@ -345,6 +352,7 @@ export function parse(text: string): ParseResult {
         const step: FlowStep = s.back ? { from: b.value, to: a.value } : { from: a.value, to: b.value };
         if (label) step.label = label;
         if (duration) step.duration = duration;
+        if (delay) step.delay = delay;
         if (note && first && si === 0) step.note = note; // narrate once per line
         // Fan-out on one line runs in parallel; chained segments run sequentially.
         if ((si === 0 && first && parallel) || !first) step.parallel = true;

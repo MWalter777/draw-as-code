@@ -19,8 +19,8 @@ export function buildTimeline(d: Diagram, flow: Flow): Timeline {
   let current: StepRun[] = [];
   const close = () => {
     if (!current.length) return;
-    const start = current[0].start;
-    const end = start + Math.max(...current.map((r) => r.duration));
+    const start = cursor;
+    const end = Math.max(...current.map((r) => r.start + r.duration));
     phases.push({ start, end, runs: current });
     cursor = end + PHASE_GAP;
     current = [];
@@ -30,7 +30,7 @@ export function buildTimeline(d: Diagram, flow: Flow): Timeline {
     const found = findEdge(d, step.from, step.to);
     const geom = found ? edgeGeomFor(d, found.edge, rects) : undefined;
     const from = rects.get(step.from), to = rects.get(step.to);
-    const run: StepRun = { step, index, start: cursor, duration: step.duration ?? DEFAULT_STEP_MS, geom, reverse: found?.reverse ?? false, from, to };
+    const run: StepRun = { step, index, start: cursor + Math.max(0, step.delay ?? 0), duration: step.duration ?? DEFAULT_STEP_MS, geom, reverse: found?.reverse ?? false, from, to };
     if (!geom && from && to) run.geom = edgeGeometry(from, to); // no edge: fly directly
     runs.push(run);
     current.push(run);

@@ -48,6 +48,7 @@ a -> b -> c           # chain
 flow "Name" color=#hex {
   a -> b "what travels" 800ms     # duration optional, default 1000ms
   & a -> c "in parallel"          # '&' runs together with the previous step
+  & a -> d delay=0.5s              # optional: leaves 0.5 s after its moment starts
   a <- b "response"               # travels back along the edge a -> b
   b -> c "query" note="Plain-language caption shown while this step plays"
 }

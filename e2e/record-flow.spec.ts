@@ -40,33 +40,40 @@ test('record a flow by clicking nodes: replies, undo, jump, done', async ({ page
   await expect(page.locator('.react-flow__node.dac-rec-at')).toHaveCount(0);
 });
 
-test('edit a step on its card: change from/to, same time, add step', async ({ page }) => {
+test('moments: edit from/to, add at the same time, delay, join and split', async ({ page }) => {
   await fresh(page);
   await page.getByTestId('tab-flows').click();
   await page.getByTestId('add-flow').click();
   for (const id of ['web', 'edge', 'gw']) await page.getByTestId(`node-${id}`).click();
   await page.getByTestId('record-done').click();
-  await expect(steps(page)).toHaveCount(2);
+  const moments = page.getByTestId('moments').locator('.dac-moment');
+  await expect(moments).toHaveCount(2);
 
-  // Second source: change step 2 to start at the Mobile App, at the same time as step 1.
+  // A second sender in moment 1: add a step there and change its source on the card.
+  await page.getByTestId('also-0').click();
+  await expect(moments).toHaveCount(2);
+  await expect(moments.nth(0).locator('.dac-step')).toHaveCount(2);
   await page.getByTestId('step-1-from').selectOption('app');
-  await page.getByTestId('step-1-same-time').check();
-  await expect(page.getByTestId('step-1-from')).toHaveValue('app');
-  await expect(page.getByTestId('step-1-to')).toHaveValue('gw');
+  await page.getByTestId('step-1-to').selectOption('gw');
+  await page.getByTestId('step-1-delay').selectOption('500');
+  await page.getByTestId('step-1-duration').selectOption('2000');
+  await expect(moments.nth(0)).toContainText('2 at the same time');
+  await expect.poll(() => page.locator('.cm-content').innerText()).toContain('& app -> gw 2000ms delay=500ms');
 
-  // Add a step: it continues from the last node, then the target is changed on the card.
+  // Split it into its own moment, then join it back.
+  await page.getByTestId('split-1').click();
+  await expect(moments).toHaveCount(3);
+  await page.getByTestId('join-1').click();
+  await expect(moments).toHaveCount(2);
+
+  // "Add next moment" continues from the last node; its target can be changed.
   await page.getByTestId('add-step').click();
-  await expect(steps(page)).toHaveCount(3);
-  await expect(page.getByTestId('step-2-from')).toHaveValue('gw');
-  await page.getByTestId('step-2-to').selectOption('catalog');
-  await shot(page, 'rec-2-edit-card');
+  await expect(moments).toHaveCount(3);
+  await expect(page.getByTestId('step-3-from')).toHaveValue('gw');
+  await page.getByTestId('step-3-to').selectOption('catalog');
+  await shot(page, 'rec-3-moments');
 
-  const code = await page.locator('.cm-content').innerText();
-  expect(code).toMatch(/app -> gw/);
-  expect(code).toMatch(/gw -> catalog/);
-
-  // Every card fits the panel (no horizontal overflow).
-  const overflow = await page.getByTestId('flow-panel').evaluate((el) => [...el.querySelectorAll('.dac-step')].some((li) => li.scrollWidth > li.clientWidth + 1));
+  const overflow = await page.getByTestId('flow-panel').evaluate((el) => [...el.querySelectorAll('.dac-step')].some((c) => c.scrollWidth > c.clientWidth + 1));
   expect(overflow).toBe(false);
 });
 

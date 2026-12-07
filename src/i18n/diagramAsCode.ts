@@ -129,7 +129,7 @@ export const DAC: Record<Locale, DacCopy> = {
     live: 'Live',
     whyH: 'Why write diagrams as code here',
     why: [
-      { title: 'Flows that move', text: 'A flow is a list of steps. Press Play and each one travels along its arrow, with a caption. Steps can run in parallel, and responses travel back.' },
+      { title: 'Flows that move', text: 'A flow is a list of steps. Press Play and each one travels along its arrow, with a caption. Steps can run in parallel with their own timing and start delay, and responses travel back.' },
       { title: 'Code and canvas stay in sync', text: 'Edit the text and the canvas updates; drag a shape or draw an arrow on the canvas and the code updates. Use whichever is faster for the change.' },
       { title: 'Architecture shapes built in', text: 'Services, databases, queues, caches, gateways, load balancers, users, cloud groups such as VPCs and regions, and more. Each keyword picks its icon.' },
       { title: 'Explains itself', text: 'Add comment="..." to a part and note="..." to a step. Readers see what each piece does and why each request happens.' },
@@ -155,6 +155,7 @@ export const DAC: Record<Locale, DacCopy> = {
       { code: 'web -> api "POST /orders" 800ms', text: 'A step, with an optional label and duration.' },
       { code: 'users -> db note="Loads the profile"', text: 'A caption shown while the step plays.' },
       { code: '& api -> cache', text: 'Runs at the same time as the step before it.' },
+      { code: '& api -> queue delay=0.5s', text: 'Runs in parallel but leaves half a second later.' },
       { code: 'web <- api "201 Created"', text: 'A step that travels back, such as a response.' },
     ],
     shapesNote: 'The shape keyword sets the icon: browser, mobile, user, dns, cdn, gateway, loadbalancer, service, server, function, database, cache, queue, worker, storage, BPMN events and gateways, routers, switches and many more. The studio lists them all.',
@@ -211,7 +212,7 @@ export const DAC: Record<Locale, DacCopy> = {
     live: 'En vivo',
     whyH: 'Por qué escribir diagramas como código aquí',
     why: [
-      { title: 'Flujos que se mueven', text: 'Un flujo es una lista de pasos. Pulsa Reproducir y cada uno recorre su flecha, con un subtítulo. Los pasos pueden ir en paralelo y las respuestas viajan de vuelta.' },
+      { title: 'Flujos que se mueven', text: 'Un flujo es una lista de pasos. Pulsa Reproducir y cada uno recorre su flecha, con un subtítulo. Los pasos pueden ir en paralelo, con sus propios tiempos y retraso de salida, y las respuestas viajan de vuelta.' },
       { title: 'Código y lienzo sincronizados', text: 'Edita el texto y el lienzo cambia; mueve una forma o dibuja una flecha en el lienzo y el código cambia. Usa lo que sea más rápido para cada cambio.' },
       { title: 'Formas de arquitectura incluidas', text: 'Servicios, bases de datos, colas, cachés, gateways, balanceadores, usuarios, grupos de nube como VPC y regiones, y más. Cada palabra clave elige su icono.' },
       { title: 'Se explica solo', text: 'Añade comment="..." a una pieza y note="..." a un paso. Quien lo lea verá qué hace cada parte y por qué ocurre cada petición.' },
@@ -237,6 +238,7 @@ export const DAC: Record<Locale, DacCopy> = {
       { code: 'web -> api "POST /orders" 800ms', text: 'Un paso, con etiqueta y duración opcionales.' },
       { code: 'users -> db note="Carga el perfil"', text: 'Un subtítulo que se ve mientras se reproduce el paso.' },
       { code: '& api -> cache', text: 'Ocurre al mismo tiempo que el paso anterior.' },
+      { code: '& api -> queue delay=0.5s', text: 'Va en paralelo, pero sale medio segundo después.' },
       { code: 'web <- api "201 Created"', text: 'Un paso que viaja de vuelta, como una respuesta.' },
     ],
     shapesNote: 'La palabra de forma elige el icono: browser, mobile, user, dns, cdn, gateway, loadbalancer, service, server, function, database, cache, queue, worker, storage y muchas más. El estudio las muestra todas.',

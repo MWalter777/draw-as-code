@@ -65,6 +65,7 @@ function landingJsonLd(l: Locale) {
         operatingSystem: 'Any (runs in a web browser)',
         browserRequirements: 'Requires JavaScript',
         inLanguage: l,
+        featureList: c.features.items.map((f) => f.title),
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },

@@ -34,7 +34,7 @@ test('diagram-as-code guide: live example, syntax table, opens in the studio', a
   await page.goto('/diagram-as-code', { timeout: 60_000 });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Diagram as code that you can watch run');
   await expect(page.getByTestId('dac-code')).toContainText('flow "Create account"');
-  await expect(page.getByTestId('dac-syntax').locator('tbody tr')).toHaveCount(16);
+  await expect(page.getByTestId('dac-syntax').locator('tbody tr')).toHaveCount(17);
   await expect(page.locator('.lp-live svg').first()).toBeVisible();
   // Reachable from the home page.
   expect(await page.request.get('/').then((r) => r.text())).toContain('href="/diagram-as-code"');

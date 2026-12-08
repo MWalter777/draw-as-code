@@ -8,6 +8,8 @@ import type { ReportContent } from '../contracts/dto';
 const en = {
   // account menu (website header and studio)
   'nav.signIn': 'Sign in',
+  'nav.signInHint': 'Keep your diagrams and reports in your account and share them with your team.',
+  'nav.signInTerms': 'By continuing you agree to the {terms} and the {privacy}.',
   'nav.account': 'Account menu',
   'nav.workspace': 'My workspace',
   'nav.workspaceShort': 'Workspace',
@@ -167,6 +169,8 @@ export type ReportKey = keyof typeof en;
 
 const es: Record<ReportKey, string> = {
   'nav.signIn': 'Iniciar sesión',
+  'nav.signInHint': 'Guarda tus diagramas y reportes en tu cuenta y compártelos con tu equipo.',
+  'nav.signInTerms': 'Al continuar aceptas los {terms} y la {privacy}.',
   'nav.account': 'Menú de la cuenta',
   'nav.workspace': 'Mi espacio de trabajo',
   'nav.workspaceShort': 'Espacio',

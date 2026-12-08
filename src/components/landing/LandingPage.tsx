@@ -145,13 +145,13 @@ export async function LandingPage({ locale }: { locale: Locale }) {
       {/* Nav */}
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md" data-track-section="header">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6" aria-label={c.nav.main}>
-          <Link href={home} aria-label={c.nav.home} className="md:shrink-0 md:whitespace-nowrap" data-track="navigation_item_clicked" data-track-id="nav_logo"><Logo /></Link>
-          <div className="hidden items-center gap-5 whitespace-nowrap text-[14px] text-slate-600 md:flex">
-            <a href="#features" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_features">{c.nav.features}</a>
-            <a href="#how" className="lp-nav-optional hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_how">{c.nav.how}</a>
+          <Link href={home} aria-label={c.nav.home} className="sm:shrink-0 sm:whitespace-nowrap" data-track="navigation_item_clicked" data-track-id="nav_logo"><Logo /></Link>
+          {/* Links appear as the width allows (the header never wraps or scrolls sideways);
+              signed in, the account menus take the place of the Diagram as code link. */}
+          <div className="hidden items-center gap-5 whitespace-nowrap text-[14px] text-slate-600 lg:flex">
+            <a href="#features" className="hidden hover:text-slate-900 xl:inline" data-track="navigation_item_clicked" data-track-id="nav_features">{c.nav.features}</a>
             <a href="#templates" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_templates">{c.nav.templates}</a>
-            <a href="#faq" className="lp-nav-optional hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_faq">{c.nav.faq}</a>
-            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="lp-nav-optional-xl hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_diagram_as_code" data-testid="lp-nav-dac">{DAC[locale].footerLink}</Link>
+            <Link href={`${localePrefix(locale)}/diagram-as-code`} className="lp-nav-optional hidden hover:text-slate-900 xl:inline" data-track="navigation_item_clicked" data-track-id="nav_diagram_as_code" data-testid="lp-nav-dac">{DAC[locale].footerLink}</Link>
             <Link href={`${localePrefix(locale)}/learn`} className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_learn" data-testid="lp-nav-learn">{locale === 'es' ? 'Aprender' : 'Learn'}</Link>
           </div>
           <span className="ml-auto"><LangLinks locale={locale} /></span>

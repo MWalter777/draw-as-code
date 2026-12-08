@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, FilePlus2, FileText, FolderOpen, LayoutDashboard, LogIn, LogOut, PenTool, Users } from 'lucide-react';
 import { cloudEnabled } from '../../cloud/config';
-import { currentUser, siteSignOut, type SiteUser } from '../../cloud/session';
+import { currentUser, siteSignIn, siteSignOut, type SiteUser } from '../../cloud/session';
+import { LegalLinks } from '../cloud/common';
 import { reportText, type ReportKey } from '../../i18n/reports';
 import type { Locale } from '../../i18n';
 import { MenuButton } from './Menu';
@@ -20,15 +21,32 @@ export function AccountNav({ locale, signIn = true, current }: { locale: Locale;
   useEffect(() => { void currentUser().then(setUser); }, []);
   const t = (k: ReportKey) => reportText(locale, k);
   if (!cloudEnabled() || user === undefined) return null;
+  const icon = (I: typeof FolderOpen) => <I size={15} aria-hidden="true" className="opacity-70" />;
   if (!user) {
     if (!signIn) return null;
+    // Signs in right here with Google and comes back to this same page.
     return (
-      <a href="/projects" className="hidden items-center gap-1.5 text-[14px] font-medium text-slate-600 hover:text-slate-900 sm:inline-flex" data-testid="nav-signin">
-        <LogIn size={15} aria-hidden="true" /> {t('nav.signIn')}
-      </a>
+      <span className="hidden sm:inline-flex">
+        <MenuButton
+          label={t('nav.signIn')}
+          testId="nav-signin"
+          buttonClass="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[14px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          button={<><LogIn size={16} aria-hidden="true" /><span className="hidden xl:inline">{t('nav.signIn')}</span></>}
+          menuClass="lp-menu w-[280px] rounded-xl border border-slate-200 bg-white p-1.5 text-slate-700 shadow-xl shadow-slate-900/10"
+          header={(
+            <div className="mb-1 border-b border-slate-100 px-3 pb-2.5 pt-1.5">
+              <div className="text-[13.5px] font-semibold text-slate-900">{t('nav.signIn')}</div>
+              <p className="mt-1 text-[12.5px] leading-snug text-slate-500">{t('nav.signInHint')}</p>
+              <p className="mt-1.5 text-[11.5px] leading-snug text-slate-500"><LegalLinks text={t('nav.signInTerms')} locale={locale} /></p>
+            </div>
+          )}
+          items={[
+            { label: t('ws.google'), icon: icon(LogIn), testId: 'nav-signin-google', onSelect: () => { void siteSignIn(location.pathname + location.search).catch(() => { location.href = '/projects'; }); } },
+          ]}
+        />
+      </span>
     );
   }
-  const icon = (I: typeof FolderOpen) => <I size={15} aria-hidden="true" className="opacity-70" />;
   // One "Workspace" menu in the header (projects, reports, new report) keeps busy headers on one line.
   return (
     <span className="flex shrink-0 items-center gap-3" data-signed-in="">

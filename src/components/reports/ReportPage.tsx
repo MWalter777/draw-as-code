@@ -43,8 +43,9 @@ export function ReportPage({ id }: { id: string }) {
   const version = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlight = useRef(false);
+  // The content as last edited. Only edits and loading replace it, so after a save
+  // `latest.current === snap` means nothing changed while the save was running.
   const latest = useRef({ title, content });
-  latest.current = { title, content };
   const fmt = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'long' }), [locale]);
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export function ReportPage({ id }: { id: string }) {
         setReport(r);
         setTitle(r.title);
         setContent(r.content);
+        latest.current = { title: r.title, content: r.content };
         version.current = r.version;
         setLoad('ready');
         const canEdit = r.role === 'owner' || r.role === 'editor';

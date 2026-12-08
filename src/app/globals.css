@@ -474,3 +474,10 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
   @page { margin: 18mm 16mm; }
   .rp-paper h2 { break-after: avoid; }
 }
+
+/* Signed in, the header also has the workspace menu and the avatar: drop the in-page links
+   ("How it works", "FAQ") so it stays on one line. The sections are still on the page. */
+nav:has([data-signed-in]) .lp-nav-optional { display: none; }
+@media (max-width: 1279.98px) {
+  nav:has([data-signed-in]) .lp-nav-optional-xl { display: none; }
+}

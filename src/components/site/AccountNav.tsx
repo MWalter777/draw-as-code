@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { FilePlus2, FileText, FolderOpen, LayoutDashboard, LogIn, LogOut, PenTool, Users } from 'lucide-react';
+import { ChevronDown, FilePlus2, FileText, FolderOpen, LayoutDashboard, LogIn, LogOut, PenTool, Users } from 'lucide-react';
 import { cloudEnabled } from '../../cloud/config';
 import { currentUser, siteSignOut, type SiteUser } from '../../cloud/session';
 import { reportText, type ReportKey } from '../../i18n/reports';
@@ -29,13 +29,24 @@ export function AccountNav({ locale, signIn = true, current }: { locale: Locale;
     );
   }
   const icon = (I: typeof FolderOpen) => <I size={15} aria-hidden="true" className="opacity-70" />;
-  const link = 'inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] text-slate-600 hover:text-slate-900 aria-[current=page]:font-semibold aria-[current=page]:text-slate-900';
+  // One "Workspace" menu in the header (projects, reports, new report) keeps busy headers on one line.
   return (
-    <span className="flex items-center gap-4">
-    <span className="hidden items-center gap-4 lg:flex" data-testid="nav-links">
-      <a href="/projects" className={link} aria-current={current === 'workspace' ? 'page' : undefined} data-testid="nav-projects"><FolderOpen size={15} aria-hidden="true" /> {t('nav.projects')}</a>
-      <a href="/reports" className={link} aria-current={current === 'reports' ? 'page' : undefined} data-testid="nav-reports-link"><FileText size={15} aria-hidden="true" /> {t('nav.reports')}</a>
-      <a href="/reports/new" className={link} data-testid="nav-new-report"><FilePlus2 size={15} aria-hidden="true" /> {t('nav.newReport')}</a>
+    <span className="flex shrink-0 items-center gap-3" data-signed-in="">
+    <span className="hidden xl:inline-flex" data-testid="nav-links">
+      <MenuButton
+        label={t('nav.workspaceMenu')}
+        testId="nav-workspace-menu"
+        align="right"
+        buttonClass={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[14px] hover:bg-slate-100 hover:text-slate-900 ${current ? 'font-semibold text-slate-900' : 'text-slate-600'}`}
+        button={<><LayoutDashboard size={15} aria-hidden="true" /> {t('nav.workspaceShort')} <ChevronDown size={14} aria-hidden="true" className="opacity-60" /></>}
+        menuClass="lp-menu min-w-[200px] rounded-xl border border-slate-200 bg-white p-1.5 text-slate-700 shadow-xl shadow-slate-900/10"
+        items={[
+          { label: t('nav.projects'), href: '/projects', icon: icon(FolderOpen), testId: 'nav-projects' },
+          { label: t('nav.reports'), href: '/reports', icon: icon(FileText), testId: 'nav-reports-link' },
+          { label: t('nav.newReport'), href: '/reports/new', icon: icon(FilePlus2), testId: 'nav-new-report' },
+          { label: t('nav.teams'), href: '/projects#teams', icon: icon(Users) },
+        ]}
+      />
     </span>
     <MenuButton
       label={t('nav.account')}

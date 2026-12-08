@@ -152,6 +152,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
             <a href="#templates" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_templates">{c.nav.templates}</a>
             <a href="#faq" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_faq">{c.nav.faq}</a>
             <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_diagram_as_code" data-testid="lp-nav-dac">{DAC[locale].footerLink}</Link>
+            {locale === 'en' && <Link href="/learn" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_learn" data-testid="lp-nav-learn">Learn</Link>}
           </div>
           <span className="ml-auto"><LangLinks locale={locale} /></span>
           <SupportButton locale={locale} variant="nav" />
@@ -360,6 +361,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             <a href="#faq" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_faq">{c.nav.faq}</a>
             <Link href={localePath(locale, DIAGRAMS_PATH)} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_diagram_types" data-testid="lp-footer-types">{DT_UI[locale].hub}</Link>
             <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_diagram_as_code" data-testid="lp-footer-dac">{DAC[locale].footerLink}</Link>
+            {locale === 'en' && <Link href="/learn" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_learn">Learn architecture</Link>}
             <Link href={studioHref(locale)} className="hover:text-slate-800" data-track="primary_cta_clicked" data-track-id="footer_open_studio">{c.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />
             <SupportFooterLink locale={locale} />

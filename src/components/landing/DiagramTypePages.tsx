@@ -19,6 +19,7 @@ import { LiveDiagram } from './LiveDiagram';
 import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
 import { AdSlot } from '../AdSlot';
+import { learnPath, publishedArticles } from '../../learn';
 
 /**
  * /diagrams and /diagrams/<slug> (plus /es/...): one page per kind of diagram people search for
@@ -103,6 +104,7 @@ function Shell({ locale, path, children }: { locale: Locale; path: string; child
               <Link href={home} className="hover:text-slate-800">{u.home}</Link>
               <Link href={localePath(locale, '/diagram-as-code')} className="hover:text-slate-800">Diagram as code</Link>
               {locale === 'en' && <Link href="/templates" className="hover:text-slate-800">{nav.nav.templates}</Link>}
+              {locale === 'en' && <Link href="/learn" className="hover:text-slate-800">Learn</Link>}
               <Link href={studioHref(locale)} className="hover:text-slate-800">{nav.footer.studio}</Link>
               <LegalFooterLinks locale={locale} />
               <SupportFooterLink locale={locale} />
@@ -158,6 +160,8 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
     })),
   ];
   const others = DIAGRAM_TYPES.filter((x) => x.slug !== slug);
+  // Guides are English only, so the Spanish page does not link to them.
+  const guides = locale === 'en' ? publishedArticles().filter((g) => g.status === 'published' && g.diagramTypes.includes(slug)) : [];
 
   return (
     <Shell locale={locale} path={path}>
@@ -173,6 +177,12 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
                 <Link href={studioHref(locale, `template=${t.example}`)} className="lp-btn lp-btn-primary lp-btn-lg" data-track="primary_cta_clicked" data-track-id={`diagram_type_start_${t.slug}`} data-track-section="diagram_type_hero" data-testid="dt-cta">{u.cta} <ArrowRight size={18} /></Link>
                 <a href={exampleHref} className="lp-btn lp-btn-ghost lp-btn-lg" data-track="secondary_cta_clicked" data-track-id={`diagram_type_example_${t.slug}`}><Play size={17} fill="currentColor" /> {u.ctaExample}</a>
               </div>
+              {guides.length > 0 && (
+                <p className="mt-6 text-[14.5px] text-slate-600" data-testid="dt-guides">
+                  Learn the concepts first:{' '}
+                  {guides.map((g, i) => <span key={g.slug}>{i > 0 && ' · '}<Link href={learnPath(g.slug)} className="font-medium text-indigo-600 hover:text-indigo-800" data-track="related_article_clicked" data-track-id={`dt_guide_${g.slug}`} data-track-cta-location="diagram_type_hero">{g.seoTitle.replace(/, with diagrams$/, '')}</Link></span>)}
+                </p>
+              )}
             </div>
           </div>
         </section>

@@ -31,6 +31,9 @@ export const EVENTS = [
   // AI & repo import
   'ai_generator_opened', 'ai_generation_started', 'ai_generation_completed', 'ai_generation_failed',
   'ai_prompt_copied', 'ai_result_applied', 'repo_import_opened', 'repo_import_started', 'repo_import_completed', 'repo_import_failed',
+  // learning hub (/learn)
+  'learn_hub_viewed', 'article_viewed', 'article_scroll_depth', 'article_toc_clicked', 'article_diagram_interacted',
+  'article_diagram_opened_in_editor', 'article_cta_clicked', 'related_article_clicked', 'article_search_used',
   // support, feedback, ads
   'support_clicked', 'support_link_clicked', 'feedback_opened', 'feedback_sent', 'ads_toggled', 'consent_updated',
 ] as const;
@@ -48,6 +51,8 @@ export const PARAMS = [
   'source', 'mode', 'tab', 'format', 'template_id', 'template_category', 'diagram_type', 'node_kind', 'edge_style',
   'origin', 'method', 'status', 'error_type', 'provider', 'theme', 'step', 'speed', 'follow', 'use_ai',
   'count', 'node_count', 'edge_count', 'flow_count', 'step_count', 'duration_ms', 'size_kb', 'rounds', 'value',
+  // learning hub: slugs and fixed ids only, never search text
+  'article_slug', 'category', 'cta_location', 'content_section', 'percent_scrolled',
 ] as const;
 export type ParamName = (typeof PARAMS)[number];
 const PARAM_SET = new Set<string>(PARAMS);
@@ -88,6 +93,8 @@ export function pageType(path: string): string {
   if (p.startsWith('/diagrams/')) return 'diagram_type';
   if (p === '/diagram-as-code') return 'guide';
   if (p === '/about') return 'about';
+  if (p === '/learn') return 'learn_hub';
+  if (p.startsWith('/learn/')) return 'learn_page';
   if (p === '/privacy' || p === '/terms') return 'legal';
   return 'other';
 }

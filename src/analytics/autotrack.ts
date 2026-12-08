@@ -60,6 +60,12 @@ export function clickParams(el: HTMLElement): Params {
     feature: el.dataset.trackFeature,
     destination: a ? destination(a) : undefined,
     interaction_type: 'click',
+    // Learning hub context: fixed ids written in the page markup, never user content.
+    article_slug: (el.closest('[data-article-slug]') as HTMLElement | null)?.dataset.articleSlug,
+    content_section: el.dataset.trackContentSection ?? (el.closest('[data-content-section]') as HTMLElement | null)?.dataset.contentSection,
+    cta_location: el.dataset.trackCtaLocation,
+    category: el.dataset.trackCategory,
+    diagram_type: el.dataset.trackDiagram,
   };
 }
 

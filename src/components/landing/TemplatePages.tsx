@@ -1,6 +1,7 @@
 import { DIAGRAM_TYPES, diagramTypePath } from '../../i18n/diagramTypes';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { learnPath, publishedArticles } from '../../learn';
 import { ArrowRight, ChevronRight, Play } from 'lucide-react';
 import { loadTemplate } from '../../library/load';
 import { TEMPLATES, TEMPLATE_CATEGORIES, type Template } from '../../library/templates';
@@ -63,6 +64,7 @@ function SiteHeader() {
         <Link href="/" aria-label="draw-as-code home"><Logo /></Link>
         <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 sm:inline">Templates</Link>
         <Link href="/diagram-as-code" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Diagram as code</Link>
+        <Link href="/learn" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Learn</Link>
         <Link href={studioHref('en')} className="lp-btn lp-btn-primary ml-auto" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">Open the studio</span><span className="sm:hidden">Studio</span> <ArrowRight size={16} /></Link>
       </nav>
     </header>
@@ -78,6 +80,7 @@ function SiteFooter() {
           <Link href="/" className="hover:text-slate-800">Home</Link>
           <Link href="/templates" className="hover:text-slate-800">Templates</Link>
           <Link href="/diagram-as-code" className="hover:text-slate-800">Diagram as code</Link>
+          <Link href="/learn" className="hover:text-slate-800">Learn</Link>
           <Link href={studioHref('en')} className="hover:text-slate-800">Studio</Link>
           <LegalFooterLinks locale="en" />
           <SupportFooterLink locale="en" />
@@ -172,6 +175,7 @@ export async function TemplateDetail({ t }: { t: Template }) {
   const name = (id: string) => label.get(id) ?? id;
   const related = relatedTemplates(t);
   const types = DIAGRAM_TYPES.filter((x) => x.templates.includes(t.id));
+  const guides = publishedArticles().filter((g) => g.status === 'published' && g.templates.includes(t.id));
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Templates', path: '/templates' }, { name: t.name, path: templatePath(t.id) }];
   const steps = d.flows.reduce((a, f) => a + f.steps.length, 0);
   const alt = `${title}: ${d.nodes.map((n) => n.label).join(', ')}`;
@@ -196,6 +200,12 @@ export async function TemplateDetail({ t }: { t: Template }) {
               <p className="mt-2 text-[14px] text-slate-600" data-testid="tpl-types">
                 Diagram type:{' '}
                 {types.map((x, i) => <span key={x.slug}>{i > 0 && ', '}<Link href={diagramTypePath(x.slug)} className="font-medium text-indigo-600 hover:text-indigo-800">{x.en.name}</Link></span>)}
+              </p>
+            )}
+            {guides.length > 0 && (
+              <p className="mt-2 text-[14px] text-slate-600" data-testid="tpl-guides">
+                Learn the concepts:{' '}
+                {guides.map((g, i) => <span key={g.slug}>{i > 0 && ', '}<Link href={learnPath(g.slug)} className="font-medium text-indigo-600 hover:text-indigo-800" data-track="related_article_clicked" data-track-id={`tpl_guide_${g.slug}`} data-track-cta-location="template_page">{g.seoTitle.replace(/, with diagrams$/, '')}</Link></span>)}
               </p>
             )}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">

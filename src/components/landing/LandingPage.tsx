@@ -71,6 +71,7 @@ function landingJsonLd(l: Locale) {
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         publisher: { '@id': `${absoluteUrl('/')}#organization` },
+        creator: { '@type': 'Person', name: 'Walter Marroquin', url: CREATOR_URL, jobTitle: 'Software Engineer' },
       },
     ],
   };
@@ -120,6 +121,9 @@ export function LangLinks({ locale, path = '' }: { locale: Locale; path?: string
   );
 }
 
+/** The creator's portfolio. Also named in the About page and the structured data. */
+export const CREATOR_URL = 'https://waltermarroquin.com/';
+
 export function LegalFooterLinks({ locale }: { locale: Locale }) {
   const c = LANDING[locale].footer;
   const p = localePrefix(locale);
@@ -128,6 +132,7 @@ export function LegalFooterLinks({ locale }: { locale: Locale }) {
       <Link href={`${p}/about`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_about" data-testid="lp-about">{c.about}</Link>
       <Link href={`${p}/terms`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_terms" data-testid="lp-terms">{c.terms}</Link>
       <Link href={`${p}/privacy`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_privacy" data-testid="lp-privacy">{c.privacy}</Link>
+      <a href={CREATOR_URL} target="_blank" rel="noopener" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_creator" data-testid="lp-creator">{locale === 'es' ? 'Creado por Walter Marroquin' : 'Made by Walter Marroquin'}</a>
     </>
   );
 }

@@ -10,7 +10,8 @@ import type { Locale } from './index';
  * EU/UK users are targeted) and fill in the operator's legal name, address and contact.
  * No company details are invented here on purpose.
  */
-export interface LegalSection { h: string; p: string[] }
+/** links: shown after the paragraphs; external ones open in a new tab. */
+export interface LegalSection { h: string; p: string[]; links?: { label: string; href: string }[] }
 export interface LegalDoc { title: string; updated: string; intro: string; sections: LegalSection[] }
 
 export const LEGAL_VERSION = '2026-12-07.1';
@@ -216,8 +217,8 @@ export const ABOUT: Record<Locale, LegalDoc> = {
         'Draw on a canvas or write the diagram as code, with both views in sync. Start from 80 templates (system design, cloud, Kubernetes, BPMN, UML, ER, algorithms). Record flows by clicking, run steps in parallel, and export PNG, SVG, an animated GIF or MP4, or a link that opens the live diagram. Diagrams can also be generated with AI from a description or a GitHub repository.',
       ] },
       { h: 'Who makes it', p: [
-        'draw-as-code is an independent project built and maintained by a single developer. There is no company, no investors and no sales team behind it.',
-      ] },
+        'draw-as-code is an independent project designed, built and maintained by Walter Marroquin, a software engineer in San Salvador, El Salvador. There is no company, no investors and no sales team behind it.',
+      ], links: [{ label: 'About the creator: waltermarroquin.com', href: 'https://waltermarroquin.com/projects/draw-as-code' }] },
       { h: 'How it is paid for', p: [
         'The tool is free and has no paid plan. It is supported by voluntary donations. The website has no ads; the Android app has optional ads that are off by default and only appear if you turn them on. Your diagrams are stored in your browser, not on a server.',
       ] },
@@ -239,8 +240,8 @@ export const ABOUT: Record<Locale, LegalDoc> = {
         'Dibuja en un lienzo o escribe el diagrama como código, con ambas vistas sincronizadas. Empieza desde 80 plantillas (diseño de sistemas, nube, Kubernetes, BPMN, UML, ER, algoritmos). Graba flujos con clics, ejecuta pasos en paralelo y exporta PNG, SVG, GIF animado o MP4, o un enlace que abre el diagrama en vivo. También se pueden generar diagramas con IA desde una descripción o un repositorio de GitHub.',
       ] },
       { h: 'Quién lo hace', p: [
-        'draw-as-code es un proyecto independiente creado y mantenido por una sola persona desarrolladora. No hay empresa, inversores ni equipo comercial detrás.',
-      ] },
+        'draw-as-code es un proyecto independiente diseñado, creado y mantenido por Walter Marroquin, ingeniero de software en San Salvador, El Salvador. No hay empresa, inversores ni equipo comercial detrás.',
+      ], links: [{ label: 'Sobre el creador: waltermarroquin.com', href: 'https://waltermarroquin.com/projects/draw-as-code' }] },
       { h: 'Cómo se financia', p: [
         'La herramienta es gratuita y no tiene plan de pago. Se sostiene con donaciones voluntarias. La web no tiene anuncios; la app de Android tiene anuncios opcionales, desactivados por defecto, que solo aparecen si los activas. Tus diagramas se guardan en tu navegador, no en un servidor.',
       ] },

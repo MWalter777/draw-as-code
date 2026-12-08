@@ -44,6 +44,11 @@ export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
           <section key={s.h} className="mt-8">
             <h2 className="text-[19px] font-semibold">{s.h}</h2>
             {s.p.map((p, i) => <p key={i} className="mt-2.5 text-[15px] leading-relaxed text-slate-700">{p}</p>)}
+            {s.links?.map((l) => (
+              <p key={l.href} className="mt-2.5 text-[15px]">
+                <a href={l.href} target="_blank" rel="noopener" className="font-medium text-indigo-600 underline underline-offset-2 hover:text-indigo-800" data-track="outbound_link_click" data-track-id="about_creator">{l.label}</a>
+              </p>
+            ))}
           </section>
         ))}
       </main>

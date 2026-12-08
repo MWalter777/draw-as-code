@@ -7,7 +7,6 @@ import { useLocale } from '../store/locale';
 import { useSupport } from '../store/support';
 import { useStore } from '../store/diagram';
 import { supportLinks, type SupportLink } from '../support/config';
-import { AdsToggle } from './AdSlot';
 
 type Vars = Record<string, string | number>;
 
@@ -79,11 +78,6 @@ export function SupportDialog({ locale }: { locale?: Locale }) {
               </div>
             ),
           )}
-        </div>
-
-        <div className="mx-5 mt-4 rounded-xl border border-[var(--border)] bg-[var(--hover)] p-3" data-testid="support-ads">
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">{t('support.or')}</div>
-          <AdsToggle label={t('ads.toggle')} hint={t('ads.toggleHint')} />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-5 py-3">

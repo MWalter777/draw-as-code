@@ -60,8 +60,18 @@ export interface Article {
   references: Reference[];
 }
 
+/**
+ * The translatable part of an article. A translation (src/learn/articles/es/<slug>.ts) keeps the
+ * same section ids and diagram ids as the English original, so anchors, analytics and tests line up.
+ */
+export type ArticleText = Pick<Article, 'title' | 'seoTitle' | 'description' | 'summary' | 'tags' | 'keywords' | 'sections'>;
+
+export type CategoryText = Pick<Category, 'name' | 'seoTitle' | 'description' | 'intro' | 'concepts'>;
+
 export interface Category {
   slug: string;
+  /** Spanish text of the topic page. */
+  es?: CategoryText;
   name: string;
   /** <title> of the topic page. */
   seoTitle: string;

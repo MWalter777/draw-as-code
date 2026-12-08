@@ -4,7 +4,7 @@ import { LOCALES } from '../i18n';
 import { absoluteUrl, localePath } from '../seo/site';
 import { templatePath } from '../seo/templates';
 import { DIAGRAM_TYPES, DIAGRAMS_PATH, diagramTypePath } from '../i18n/diagramTypes';
-import { learnSitemapPaths } from '../learn';
+import { learnSitemapEntries } from '../learn';
 
 /**
  * Every indexable page, with absolute canonical URLs. The studio (/app) is left out on purpose
@@ -24,8 +24,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...DIAGRAM_TYPES.flatMap((t) => localized(diagramTypePath(t.slug))),
     { url: absoluteUrl('/templates') },
     ...TEMPLATES.map((t) => ({ url: absoluteUrl(templatePath(t.id)) })),
-    // Learning hub: English only for now (no hreflang alternates).
-    ...learnSitemapPaths().map((p) => ({ url: absoluteUrl(p) })),
+    // Learning hub: each page in the languages it exists in, with hreflang when there are two.
+    ...learnSitemapEntries().flatMap((e) => (e.locales.length === LOCALES.length
+      ? localized(e.path)
+      : e.locales.map((l) => ({ url: absoluteUrl(localePath(l, e.path)) })))),
     ...localized('/privacy'),
     ...localized('/terms'),
     ...localized('/about'),

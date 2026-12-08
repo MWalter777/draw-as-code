@@ -15,7 +15,6 @@ import { LangLinks, LegalFooterLinks, Logo, localePrefix, studioHref } from './L
 import { LiveDiagram } from './LiveDiagram';
 import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
-import { AdSlot } from '../AdSlot';
 
 /**
  * /diagram-as-code (and /es/diagram-as-code): a guide to writing diagrams as code with
@@ -261,7 +260,6 @@ export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
             </div>
           </section>
         </div>
-        <AdSlot variant="page" locale={locale} />
       </main>
 
       <footer className="border-t border-slate-200" data-track-section="footer">

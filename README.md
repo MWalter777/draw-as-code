@@ -110,7 +110,7 @@ Platform-specific parts to rewrite for mobile: the canvas (`src/canvas/`), the p
   (`NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX`). Both use Google's Consent Mode v2: cookieless by default,
   cookies only after the visitor clicks "Allow cookies" on the banner. With Tag Manager, add a
   "Google tag" (your G- ID, trigger: Initialization - All Pages) inside the container; events
-  arrive as dataLayer custom events. Events sent: `export` (format), `support_click` (provider), `ads_on` / `ads_off`.
+  arrive as dataLayer custom events. Events sent: `export` (format), `support_click` (provider).
 
 ## Support button (donations)
 
@@ -130,23 +130,10 @@ NEXT_PUBLIC_SUPPORT_PATREON=https://patreon.com/your-name
 Unset links appear as disabled placeholders. On Vercel, add the same variables under
 Project → Settings → Environment Variables and redeploy.
 
-## Opt-in ads
+## Ads
 
-Ads are **off for everyone by default**. Visitors can turn on "Show ads to support the project"
-in the support dialog (or the ⋮ menu on phones, or the command palette); one small ad then appears
-at the bottom of the studio's left panel, with a "Hide ads" link. The choice is remembered per browser.
-Ad scripts load only while it is on.
-
-Pick one network in `.env.local` (see `.env.example`):
-
-```
-NEXT_PUBLIC_ADS_PROVIDER=ethicalads      # or carbon, or adsense
-NEXT_PUBLIC_ETHICALADS_PUBLISHER=your-publisher-id
-```
-
-With AdSense, `/ads.txt` and the site-verification meta tag are generated automatically.
-Until a network is set, turning ads on shows a placeholder box. The Content Security Policy allows
-only the chosen network's domains, so restart the dev server (or redeploy) after changing it.
+The website shows no ads (Vercel's terms do not allow them on this plan). The opt-in
+"Show ads to support the project" switch exists only in the mobile app.
 
 ## Mobile app
 

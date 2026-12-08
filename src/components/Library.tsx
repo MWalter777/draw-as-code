@@ -20,7 +20,6 @@ import { DND_MIME } from '../canvas/Canvas';
 import { emptyDiagram, uid, type Diagram } from '../model/types';
 import { useReactFlow } from '@xyflow/react';
 import { addGroup, addNode } from '../store/actions';
-import { AdSlot } from './AdSlot';
 
 type Tab = 'shapes' | 'templates' | 'docs';
 
@@ -40,7 +39,6 @@ export function Library() {
         {tab === 'templates' && <TemplateGallery />}
         {tab === 'docs' && <MyDiagrams />}
       </div>
-      <AdSlot />
     </div>
   );
 }

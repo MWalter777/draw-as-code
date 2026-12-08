@@ -18,7 +18,6 @@ import { LangLinks, LegalFooterLinks, Logo, localePrefix, studioHref } from './L
 import { LiveDiagram } from './LiveDiagram';
 import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
-import { AdSlot } from '../AdSlot';
 import { learnPath, publishedArticles } from '../../learn';
 
 /**
@@ -160,8 +159,8 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
     })),
   ];
   const others = DIAGRAM_TYPES.filter((x) => x.slug !== slug);
-  // Guides are English only, so the Spanish page does not link to them.
-  const guides = locale === 'en' ? publishedArticles().filter((g) => g.status === 'published' && g.diagramTypes.includes(slug)) : [];
+  // Guides that exist in this page's language.
+  const guides = publishedArticles(locale).filter((g) => g.status === 'published' && g.diagramTypes.includes(slug));
 
   return (
     <Shell locale={locale} path={path}>
@@ -179,8 +178,8 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
               </div>
               {guides.length > 0 && (
                 <p className="mt-6 text-[14.5px] text-slate-600" data-testid="dt-guides">
-                  Learn the concepts first:{' '}
-                  {guides.map((g, i) => <span key={g.slug}>{i > 0 && ' · '}<Link href={learnPath(g.slug)} className="font-medium text-indigo-600 hover:text-indigo-800" data-track="related_article_clicked" data-track-id={`dt_guide_${g.slug}`} data-track-cta-location="diagram_type_hero">{g.seoTitle.replace(/, with diagrams$/, '')}</Link></span>)}
+                  {locale === 'es' ? 'Aprende primero los conceptos:' : 'Learn the concepts first:'}{' '}
+                  {guides.map((g, i) => <span key={g.slug}>{i > 0 && ' · '}<Link href={learnPath(locale, g.slug)} className="font-medium text-indigo-600 hover:text-indigo-800" data-track="related_article_clicked" data-track-id={`dt_guide_${g.slug}`} data-track-cta-location="diagram_type_hero">{g.seoTitle.replace(/, (with diagrams|con diagramas)$/, '')}</Link></span>)}
                 </p>
               )}
             </div>
@@ -293,7 +292,6 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
             </div>
           </section>
         </div>
-        <AdSlot variant="page" locale={locale} />
       </main>
     </Shell>
   );
@@ -337,7 +335,6 @@ export function DiagramsHubPage({ locale }: { locale: Locale }) {
             ))}
           </ul>
         </div>
-        <AdSlot variant="page" locale={locale} />
       </main>
     </Shell>
   );

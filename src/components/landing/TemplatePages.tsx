@@ -12,7 +12,6 @@ import { renderToSvg } from '../../render/svg';
 import { LegalFooterLinks, Logo, studioHref } from './LandingPage';
 import { SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
-import { AdSlot } from '../AdSlot';
 
 /**
  * Public, server-rendered template pages (English):
@@ -146,7 +145,6 @@ export function TemplatesIndex() {
           </section>
         ))}
       </main>
-      <AdSlot variant="page" locale="en" />
       <SiteFooter />
     </div>
   );
@@ -175,7 +173,7 @@ export async function TemplateDetail({ t }: { t: Template }) {
   const name = (id: string) => label.get(id) ?? id;
   const related = relatedTemplates(t);
   const types = DIAGRAM_TYPES.filter((x) => x.templates.includes(t.id));
-  const guides = publishedArticles().filter((g) => g.status === 'published' && g.templates.includes(t.id));
+  const guides = publishedArticles('en').filter((g) => g.status === 'published' && g.templates.includes(t.id));
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Templates', path: '/templates' }, { name: t.name, path: templatePath(t.id) }];
   const steps = d.flows.reduce((a, f) => a + f.steps.length, 0);
   const alt = `${title}: ${d.nodes.map((n) => n.label).join(', ')}`;
@@ -205,7 +203,7 @@ export async function TemplateDetail({ t }: { t: Template }) {
             {guides.length > 0 && (
               <p className="mt-2 text-[14px] text-slate-600" data-testid="tpl-guides">
                 Learn the concepts:{' '}
-                {guides.map((g, i) => <span key={g.slug}>{i > 0 && ', '}<Link href={learnPath(g.slug)} className="font-medium text-indigo-600 hover:text-indigo-800" data-track="related_article_clicked" data-track-id={`tpl_guide_${g.slug}`} data-track-cta-location="template_page">{g.seoTitle.replace(/, with diagrams$/, '')}</Link></span>)}
+                {guides.map((g, i) => <span key={g.slug}>{i > 0 && ', '}<Link href={learnPath('en', g.slug)} className="font-medium text-indigo-600 hover:text-indigo-800" data-track="related_article_clicked" data-track-id={`tpl_guide_${g.slug}`} data-track-cta-location="template_page">{g.seoTitle.replace(/, with diagrams$/, '')}</Link></span>)}
               </p>
             )}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -278,7 +276,6 @@ export async function TemplateDetail({ t }: { t: Template }) {
           <p className="mt-6 text-[14px]"><Link href="/templates" className="font-medium text-indigo-600 hover:text-indigo-800">All {TEMPLATES.length} templates →</Link></p>
         </section>
       </main>
-      <AdSlot variant="page" locale="en" />
       <SiteFooter />
     </div>
   );

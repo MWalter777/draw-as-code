@@ -1,31 +1,25 @@
 import type { NextConfig } from 'next';
-import { ADS_CSP, cspProvider } from './src/ads/config';
 import { GA_CSP, googleTag } from './src/analytics/ga';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
 /**
- * Content Security Policy. The browser only talks to this app's own origin (plus an ad network,
- * only if one is configured and the visitor opts in):
+ * Content Security Policy. The browser only talks to this app's own origin (plus Google tag
+ * domains when analytics is configured). The website shows no ads (Vercel does not allow them):
  * AI providers and GitHub are called from the server routes, never from the page.
  * 'unsafe-inline' is needed by Next.js' inline bootstrap scripts and styled SVG;
  * 'unsafe-eval' only in development (React Refresh).
  */
-// Opt-in ads: only the configured network's domains are allowed (none when no network is set).
-// The scripts themselves load only after a visitor turns ads on.
-const ads = cspProvider();
 const ga = googleTag();
-const adSrc = (k: 'script' | 'img' | 'connect' | 'frame') =>
-  (ads ? ' ' + ADS_CSP[ads][k].join(' ') : '') + (ga && k !== 'frame' ? ' ' + GA_CSP[k].join(' ') : '');
+const gaSrc = (k: 'script' | 'img' | 'connect') => (ga ? ' ' + GA_CSP[k].join(' ') : '');
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${adSrc('script')}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${gaSrc('script')}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${adSrc('img')}`,
+  `img-src 'self' data: blob:${gaSrc('img')}`,
   "font-src 'self' data:",
-  `connect-src 'self' data: blob:${isDev ? ' ws: wss:' : ''}${adSrc('connect')}`,
-  ...(ads && ADS_CSP[ads].frame.length ? [`frame-src${adSrc('frame')}`] : []),
+  `connect-src 'self' data: blob:${isDev ? ' ws: wss:' : ''}${gaSrc('connect')}`,
   "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "object-src 'none'",

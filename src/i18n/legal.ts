@@ -69,7 +69,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     updated: 'Last updated: 7 December 2026',
     intro: 'draw-as-code is designed to work without collecting personal data. This policy explains what happens to your information when you use the website, the web studio or the mobile app.',
     sections: [
-      { h: 'Summary', p: ['No accounts. Anonymous visit counting (no cookies unless you allow them). No ads unless you turn them on. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
+      { h: 'Summary', p: ['No accounts. Anonymous visit counting (no cookies unless you allow them). No ads on the website; the Android app shows them only if you turn them on. Your diagrams stay on your device unless you choose a feature that sends them somewhere, which is explained below.'] },
       { h: 'Data stored on your device', p: [
         'Diagrams, your language and theme preferences, and (only if you tick "Remember the key") your AI API key are stored locally: in your browser (IndexedDB and local storage) or in the app\'s private storage on your phone.',
         'This data never leaves your device by itself. You can delete it at any time: in the browser by clearing site data, in the app from Settings › "Delete all my diagrams" or by uninstalling it. The app disables operating-system cloud backups of this data.',
@@ -86,7 +86,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
         'Diagram contents are never sent to either service.',
       ] },
       { h: 'Server logs', p: ['Like any website, the hosting provider that serves the Service may keep short-lived technical logs (such as IP address, time and requested page) to operate and secure the service. They are not used to identify or profile you.'] },
-      { h: 'Cookies', p: ['The Service itself does not use tracking cookies. Local storage is used only for the preferences and data described above. Ads are off by default: if you choose "Show ads to support the project", the ad network serving them loads in your browser and may set its own cookies or receive your IP address and browser details under its own privacy policy. Turning ads off stops it from loading.'] },
+      { h: 'Cookies', p: ['The Service itself does not use tracking cookies. Local storage is used only for the preferences and data described above. The website shows no ads. In the Android app, ads are off by default: if you choose "Show ads to support the project", the ad network serving them may receive your device and usage details under its own privacy policy. Turning ads off stops them.'] },
       { h: 'Children', p: ['The Service is a general-purpose technical tool and is not directed at children under 13 (or the minimum age in your country). It does not knowingly collect personal data from anyone.'] },
       { h: 'Security', p: ['Connections to the Service use HTTPS, the website sends strict security headers (including a Content Security Policy), the app blocks unencrypted network traffic, and API keys are never written to the server. No system is perfectly secure, so avoid putting secrets or personal data in diagrams.'] },
       { h: 'Your rights', p: ['Because we do not hold personal data about you, most requests (access, correction, deletion) can be fulfilled directly on your device as described above. If you believe we process your personal data, contact the operator through the contact details published where you obtained the Service. You may also contact your local data-protection authority.'] },
@@ -98,7 +98,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     updated: 'Última actualización: 7 de diciembre de 2026',
     intro: 'draw-as-code está diseñado para funcionar sin recopilar datos personales. Esta política explica qué ocurre con tu información cuando usas el sitio web, el estudio web o la app móvil.',
     sections: [
-      { h: 'Resumen', p: ['Sin cuentas. Recuento anónimo de visitas (sin cookies salvo que las permitas). Sin anuncios salvo que los actives. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
+      { h: 'Resumen', p: ['Sin cuentas. Recuento anónimo de visitas (sin cookies salvo que las permitas). Sin anuncios en la web; la app de Android solo los muestra si los activas. Tus diagramas se quedan en tu dispositivo salvo que elijas una función que los envíe a algún sitio, como se explica abajo.'] },
       { h: 'Datos guardados en tu dispositivo', p: [
         'Los diagramas, tus preferencias de idioma y tema y (solo si marcas «Recordar la clave») tu clave de API de IA se guardan localmente: en tu navegador (IndexedDB y almacenamiento local) o en el almacenamiento privado de la app en tu teléfono.',
         'Estos datos nunca salen de tu dispositivo por sí solos. Puedes borrarlos cuando quieras: en el navegador, borrando los datos del sitio; en la app, desde Ajustes › «Eliminar todos mis diagramas» o desinstalándola. La app desactiva las copias de seguridad en la nube del sistema operativo para estos datos.',
@@ -115,7 +115,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
         'El contenido de los diagramas nunca se envía a ninguno de los dos servicios.',
       ] },
       { h: 'Registros del servidor', p: ['Como cualquier sitio web, el proveedor de alojamiento que sirve el Servicio puede guardar registros técnicos de corta duración (como la dirección IP, la hora y la página solicitada) para operar y proteger el servicio. No se usan para identificarte ni crear perfiles.'] },
-      { h: 'Cookies', p: ['El Servicio en sí no usa cookies de seguimiento. El almacenamiento local se usa solo para las preferencias y datos descritos arriba. Los anuncios están desactivados por defecto: si eliges «Mostrar anuncios para apoyar el proyecto», la red publicitaria que los sirve se carga en tu navegador y puede guardar sus propias cookies o recibir tu dirección IP y datos del navegador según su propia política de privacidad. Al desactivarlos deja de cargarse.'] },
+      { h: 'Cookies', p: ['El Servicio en sí no usa cookies de seguimiento. El almacenamiento local se usa solo para las preferencias y datos descritos arriba. La web no muestra anuncios. En la app de Android los anuncios están desactivados por defecto: si eliges «Mostrar anuncios para apoyar el proyecto», la red publicitaria que los sirve puede recibir datos de tu dispositivo y de uso según su propia política de privacidad. Al desactivarlos dejan de mostrarse.'] },
       { h: 'Menores', p: ['El Servicio es una herramienta técnica de uso general y no está dirigido a menores de 13 años (o de la edad mínima de tu país). No recopila datos personales de nadie de forma consciente.'] },
       { h: 'Seguridad', p: ['Las conexiones con el Servicio usan HTTPS, el sitio web envía cabeceras de seguridad estrictas (incluida una Content Security Policy), la app bloquea el tráfico de red sin cifrar y las claves de API nunca se guardan en el servidor. Ningún sistema es perfectamente seguro, así que evita incluir secretos o datos personales en los diagramas.'] },
       { h: 'Tus derechos', p: ['Como no guardamos datos personales sobre ti, la mayoría de las solicitudes (acceso, rectificación, supresión) pueden atenderse directamente en tu dispositivo como se explica arriba. Si crees que tratamos datos personales tuyos, contacta con el operador mediante los datos de contacto publicados donde obtuviste el Servicio. También puedes acudir a tu autoridad local de protección de datos.'] },
@@ -142,7 +142,7 @@ export const ABOUT: Record<Locale, LegalDoc> = {
         'draw-as-code is an independent project built and maintained by a single developer. There is no company, no investors and no sales team behind it.',
       ] },
       { h: 'How it is paid for', p: [
-        'The tool is free and has no paid plan. It is supported by voluntary donations, and by ads that are off by default and only appear if you turn them on to support the project. Your diagrams are stored in your browser, not on a server.',
+        'The tool is free and has no paid plan. It is supported by voluntary donations. The website has no ads; the Android app has optional ads that are off by default and only appear if you turn them on. Your diagrams are stored in your browser, not on a server.',
       ] },
       { h: 'Contact', p: [
         'Use the Feedback button in the studio to report a bug, ask a question or suggest a feature; you can attach a screenshot. Every message is read.',
@@ -165,7 +165,7 @@ export const ABOUT: Record<Locale, LegalDoc> = {
         'draw-as-code es un proyecto independiente creado y mantenido por una sola persona desarrolladora. No hay empresa, inversores ni equipo comercial detrás.',
       ] },
       { h: 'Cómo se financia', p: [
-        'La herramienta es gratuita y no tiene plan de pago. Se sostiene con donaciones voluntarias y con anuncios que están desactivados por defecto y solo aparecen si los activas para apoyar el proyecto. Tus diagramas se guardan en tu navegador, no en un servidor.',
+        'La herramienta es gratuita y no tiene plan de pago. Se sostiene con donaciones voluntarias. La web no tiene anuncios; la app de Android tiene anuncios opcionales, desactivados por defecto, que solo aparecen si los activas. Tus diagramas se guardan en tu navegador, no en un servidor.',
       ] },
       { h: 'Contacto', p: [
         'Usa el botón Opinión del estudio para avisar de un error, hacer una pregunta o proponer una función; puedes adjuntar una captura. Se leen todos los mensajes.',

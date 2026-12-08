@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import '@xyflow/react/dist/style.css';
 import './globals.css';
 import { Analytics } from '../components/Analytics';
-import { adsenseClient } from '../ads/config';
 import { SITE_NAME, SITE_URL } from '../seo/site';
 import type { Locale } from '../i18n';
 
@@ -12,7 +11,6 @@ import type { Locale } from '../i18n';
  * engines and screen readers read before any script runs.
  */
 
-const adsense = adsenseClient();
 
 export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -21,8 +19,6 @@ export const rootMetadata: Metadata = {
   applicationName: SITE_NAME,
   // Large previews when a link is shared; the image comes from opengraph-image.tsx.
   twitter: { card: 'summary_large_image' },
-  // AdSense checks this tag to verify the site (only when AdSense is the configured network).
-  ...(adsense ? { other: { 'google-adsense-account': adsense } } : {}),
 };
 
 export const rootViewport: Viewport = { themeColor: '#6366f1' };

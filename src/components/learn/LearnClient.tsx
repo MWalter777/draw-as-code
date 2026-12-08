@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { bucket, trackEvent, trackOnce } from '../../analytics/events';
-import type { SearchEntry } from '../../learn';
+import { fold, type SearchEntry } from '../../learn';
 
 /** Thin bar at the top of the window showing how far the reader is through the article body. */
 export function ReadingProgress({ slug, category }: { slug: string; category: string }) {
@@ -62,10 +62,12 @@ export function HubViewed({ count }: { count: number }) {
  * Client-side search over titles, summaries, tags and headings. The query text never leaves the
  * browser: analytics only receives that a search happened and a bucket of the result count.
  */
-export function HubSearch({ entries, categories }: { entries: SearchEntry[]; categories: Record<string, string> }) {
+type SearchText = { label: string; placeholder: string; results: string; none: string };
+
+export function HubSearch({ entries, categories, text }: { entries: SearchEntry[]; categories: Record<string, string>; text: SearchText }) {
   const [q, setQ] = useState('');
   const results = useMemo(() => {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = fold(q).split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     return entries.filter((e) => words.every((w) => e.text.includes(w)));
   }, [q, entries]);
@@ -78,7 +80,7 @@ export function HubSearch({ entries, categories }: { entries: SearchEntry[]; cat
 
   return (
     <div className="relative">
-      <label htmlFor="learn-search" className="sr-only">Search articles</label>
+      <label htmlFor="learn-search" className="sr-only">{text.label}</label>
       <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 shadow-sm focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100">
         <Search size={17} className="text-slate-400" aria-hidden />
         <input
@@ -86,21 +88,21 @@ export function HubSearch({ entries, categories }: { entries: SearchEntry[]; cat
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search: kafka, saga, consumer groups…"
+          placeholder={text.placeholder}
           className="w-full bg-transparent text-[15px] outline-none placeholder:text-slate-400"
           autoComplete="off"
           data-testid="learn-search"
         />
       </div>
       {q.trim() && (
-        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-2" role="region" aria-live="polite" aria-label="Search results" data-testid="learn-search-results">
+        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-2" role="region" aria-live="polite" aria-label={text.results} data-testid="learn-search-results">
           {results.length === 0 ? (
-            <p className="px-3 py-2 text-[14px] text-slate-500">No article matches yet. Try a broader word such as “events” or “services”.</p>
+            <p className="px-3 py-2 text-[14px] text-slate-500">{text.none}</p>
           ) : (
             <ul>
               {results.map((r) => (
                 <li key={r.slug}>
-                  <Link href={`/learn/${r.slug}`} className="block rounded-lg px-3 py-2 hover:bg-slate-50" data-track="related_article_clicked" data-track-id={`search_${r.slug}`} data-track-cta-location="hub_search">
+                  <Link href={r.href} className="block rounded-lg px-3 py-2 hover:bg-slate-50" data-track="related_article_clicked" data-track-id={`search_${r.slug}`} data-track-cta-location="hub_search">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">{categories[r.category] ?? r.category}</span>
                     <span className="block font-semibold text-slate-900">{r.title}</span>
                     <span className="block text-[13.5px] text-slate-600">{r.summary}</span>

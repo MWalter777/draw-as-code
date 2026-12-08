@@ -16,7 +16,9 @@ import { Boundary } from '../errors/Boundary';
  * and the player controls. Animation starts when the diagram scrolls into view, stops when it
  * leaves, and never autoplays for people who prefer reduced motion.
  */
-type Props = { id: string; slug: string; diagram: Diagram; base: string; frame: Rect; title: string };
+export type PlayerLabels = { controls: string; prev: string; next: string; play: string; pause: string; replay: string; step: string };
+const EN_LABELS: PlayerLabels = { controls: 'Animation controls', prev: 'Previous step', next: 'Next step', play: 'Play animation', pause: 'Pause animation', replay: 'Replay from the start', step: 'Step ' };
+type Props = { id: string; slug: string; diagram: Diagram; base: string; frame: Rect; title: string; labels?: PlayerLabels };
 
 export function ArticleDiagram(props: Props) {
   const still = (
@@ -27,7 +29,7 @@ export function ArticleDiagram(props: Props) {
   return <Boundary name="article diagram" fallback={still}><Player {...props} /></Boundary>;
 }
 
-function Player({ id, slug, diagram, base, frame, title }: Props) {
+function Player({ id, slug, diagram, base, frame, title, labels: L = EN_LABELS }: Props) {
   const flow = diagram.flows[0];
   const tl = useMemo(() => (flow ? buildTimeline(diagram, flow) : undefined), [diagram, flow]);
   const overlay = useRef<SVGGElement>(null);
@@ -124,16 +126,16 @@ function Player({ id, slug, diagram, base, frame, title }: Props) {
         </svg>
       </div>
       <div className="lr-player">
-        <div className="flex items-center gap-1" role="group" aria-label={`Animation controls: ${title}`}>
-          <button type="button" className="lr-ctl" onClick={() => step(-1)} aria-label="Previous step" data-testid="dg-prev"><SkipBack size={15} /></button>
-          <button type="button" className="lr-ctl lr-ctl-main" onClick={toggle} aria-label={playing ? 'Pause animation' : 'Play animation'} aria-pressed={playing} data-testid="dg-play">
+        <div className="flex items-center gap-1" role="group" aria-label={`${L.controls}: ${title}`}>
+          <button type="button" className="lr-ctl" onClick={() => step(-1)} aria-label={L.prev} data-testid="dg-prev"><SkipBack size={15} /></button>
+          <button type="button" className="lr-ctl lr-ctl-main" onClick={toggle} aria-label={playing ? L.pause : L.play} aria-pressed={playing} data-testid="dg-play">
             {playing ? <Pause size={15} /> : <Play size={15} fill="currentColor" />}
           </button>
-          <button type="button" className="lr-ctl" onClick={() => step(1)} aria-label="Next step" data-testid="dg-next"><SkipForward size={15} /></button>
-          <button type="button" className="lr-ctl" onClick={replay} aria-label="Replay from the start" data-testid="dg-replay"><RotateCcw size={15} /></button>
+          <button type="button" className="lr-ctl" onClick={() => step(1)} aria-label={L.next} data-testid="dg-next"><SkipForward size={15} /></button>
+          <button type="button" className="lr-ctl" onClick={replay} aria-label={L.replay} data-testid="dg-replay"><RotateCcw size={15} /></button>
         </div>
         <div className="lp-live-caption !m-0 min-w-0 flex-1" style={{ ['--c' as string]: flow.color }} aria-live="polite">
-          {caption && <span className="lp-live-step">{`Step ${caption.step}/${caption.total}`}</span>}
+          {caption && <span className="lp-live-step">{`${L.step}${caption.step}/${caption.total}`}</span>}
           <span key={caption?.step} className="lp-live-text">{caption?.text || flow.name}</span>
         </div>
       </div>

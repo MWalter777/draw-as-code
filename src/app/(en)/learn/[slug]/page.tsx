@@ -6,19 +6,19 @@ export const dynamicParams = false;
 export const dynamic = 'force-static';
 
 export function generateStaticParams() {
-  return learnSlugs().map((slug) => ({ slug }));
+  return learnSlugs('en').map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return learnPageKind(slug) ? learnPageMetadata(slug) : {};
+  return learnPageKind('en', slug) ? learnPageMetadata('en', slug) : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const a = articleBySlug(slug);
-  if (a) return <ArticlePage a={a} />;
-  const c = categoryBySlug(slug);
-  if (c) return <TopicPage c={c} />;
+  const a = articleBySlug('en', slug);
+  if (a) return <ArticlePage l="en" a={a} />;
+  const c = categoryBySlug('en', slug);
+  if (c) return <TopicPage l="en" c={c} />;
   notFound();
 }

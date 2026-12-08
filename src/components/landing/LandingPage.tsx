@@ -12,7 +12,6 @@ import { contentBounds, renderToSvg, BUBBLE_ROOM } from '../../render/svg';
 import { LiveDiagram, ShareRedirect } from './LiveDiagram';
 import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
-import { AdSlot } from '../AdSlot';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
 import { SITE_NAME, absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
@@ -152,7 +151,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
             <a href="#templates" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_templates">{c.nav.templates}</a>
             <a href="#faq" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_faq">{c.nav.faq}</a>
             <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_diagram_as_code" data-testid="lp-nav-dac">{DAC[locale].footerLink}</Link>
-            {locale === 'en' && <Link href="/learn" className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_learn" data-testid="lp-nav-learn">Learn</Link>}
+            <Link href={`${localePrefix(locale)}/learn`} className="hover:text-slate-900" data-track="navigation_item_clicked" data-track-id="nav_learn" data-testid="lp-nav-learn">{locale === 'es' ? 'Aprender' : 'Learn'}</Link>
           </div>
           <span className="ml-auto"><LangLinks locale={locale} /></span>
           <SupportButton locale={locale} variant="nav" />
@@ -339,7 +338,6 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             </div>
           </div>
         </section>
-        <AdSlot variant="page" locale={locale} />
         {/* Diagram types: one page per kind of diagram */}
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6" aria-labelledby="diagram-types" data-testid="lp-diagram-types">
           <h2 id="diagram-types" className="text-center text-[26px] font-bold tracking-tight sm:text-[32px]">{DT_UI[locale].hubH1}</h2>
@@ -361,7 +359,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
             <a href="#faq" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_faq">{c.nav.faq}</a>
             <Link href={localePath(locale, DIAGRAMS_PATH)} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_diagram_types" data-testid="lp-footer-types">{DT_UI[locale].hub}</Link>
             <Link href={`${localePrefix(locale)}/diagram-as-code`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_diagram_as_code" data-testid="lp-footer-dac">{DAC[locale].footerLink}</Link>
-            {locale === 'en' && <Link href="/learn" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_learn">Learn architecture</Link>}
+            <Link href={`${localePrefix(locale)}/learn`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_learn">{locale === 'es' ? 'Aprende arquitectura' : 'Learn architecture'}</Link>
             <Link href={studioHref(locale)} className="hover:text-slate-800" data-track="primary_cta_clicked" data-track-id="footer_open_studio">{c.footer.studio}</Link>
             <LegalFooterLinks locale={locale} />
             <SupportFooterLink locale={locale} />

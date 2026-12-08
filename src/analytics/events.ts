@@ -34,7 +34,7 @@ export const EVENTS = [
   // learning hub (/learn)
   'learn_hub_viewed', 'article_viewed', 'article_scroll_depth', 'article_toc_clicked', 'article_diagram_interacted',
   'article_diagram_opened_in_editor', 'article_cta_clicked', 'related_article_clicked', 'article_search_used',
-  // support, feedback, ads
+  // support, feedback (ads_toggled: legacy, kept for GTM)
   'support_clicked', 'support_link_clicked', 'feedback_opened', 'feedback_sent', 'ads_toggled', 'consent_updated',
 ] as const;
 export type EventName = (typeof EVENTS)[number];

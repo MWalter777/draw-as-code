@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Code2, Command, Download, FilePlus2, FileText, Heart, MessageSquarePlus, Languages, Megaphone, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Check, Code2, Command, Download, FilePlus2, FileText, Heart, MessageSquarePlus, Languages, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
 import { startTour } from './Tour';
 import { shareUrl } from '../io/share';
 import { useStore } from '../store/diagram';
@@ -9,7 +9,6 @@ import { tr } from '../i18n';
 import { useLocale, useT } from '../store/locale';
 import { LOCALES } from '../i18n';
 import { useSupport } from '../store/support';
-import { useAds } from '../store/ads';
 import { LogoMark } from './LogoMark';
 import { useFeedback } from './FeedbackDialog';
 import { emptyDiagram } from '../model/types';
@@ -60,8 +59,6 @@ export function TopBar() {
   const t = useT();
   const locale = useLocale((s) => s.locale);
   const setLocale = useLocale((s) => s.setLocale);
-  const adsOn = useAds((s) => s.enabled);
-  useEffect(() => useAds.getState().hydrate(), []);
 
   const copyShareLink = async () => {
     const { diagram, toast } = useStore.getState();
@@ -135,9 +132,6 @@ export function TopBar() {
                 <button role="menuitem" className="dac-only-narrow" onClick={run(() => useFeedback.getState().openDialog())} data-track="feedback_opened" data-track-id="more-feedback" data-track-section="top_bar_menu" data-testid="more-feedback"><MessageSquarePlus size={15} /> {t('fb.title')}</button>
                 <button role="menuitem" className="dac-only-narrow" onClick={run(() => useSupport.getState().openDialog())} data-track="support_clicked" data-track-id="more-support" data-track-section="top_bar_menu" data-testid="more-support"><Heart size={15} className="text-rose-500" /> {t('support.button')}</button>
                 <div className="dac-menu-sep" role="separator" />
-                <button role="menuitemcheckbox" aria-checked={adsOn} onClick={run(() => useAds.getState().setEnabled(!adsOn))} data-testid="more-ads">
-                  <Megaphone size={15} /> <span className="flex-1">{t('ads.toggle')}</span>{adsOn && <Check size={14} className="text-[var(--accent)]" />}
-                </button>
                 <a role="menuitem" href={`${locale === 'en' ? '' : `/${locale}`}/terms`} target="_blank" rel="noopener"><FileText size={15} /> {t('common.terms')}</a>
                 <a role="menuitem" href={`${locale === 'en' ? '' : `/${locale}`}/privacy`} target="_blank" rel="noopener"><ShieldCheck size={15} /> {t('common.privacy')}</a>
                 <div className="dac-menu-sep" role="separator" />

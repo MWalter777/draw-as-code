@@ -4,15 +4,18 @@ import { diagramFromDsl } from '../src/library/load';
 import { TEMPLATES } from '../src/library/templates';
 import { DIAGRAM_TYPES } from '../src/i18n/diagramTypes';
 import {
-  ALL_ARTICLES, CATEGORIES, articlesInCategory, blockText, diagramsOf, isTopicIndexable, learnSitemapPaths,
-  learnSlugs, neighbours, readingMinutes, searchIndex, wordCount,
+  ALL_ARTICLES, CATEGORIES, TRANSLATIONS, articlesInCategory, blockText, categoriesFor, diagramsOf, isTopicIndexable,
+  learnSitemapEntries, learnSlugs, neighbours, publishedArticles, readingMinutes, searchIndex, wordCount, type Article,
 } from '../src/learn';
+import { LEARN_UI } from '../src/learn/ui';
 import { EVENTS, pageType, sanitizeParams } from '../src/analytics/events';
 import sitemap from '../src/app/sitemap';
 
 const published = ALL_ARTICLES.filter((a) => a.status === 'published');
+const LOCALES = ['en', 'es'] as const;
+const inLang = (l: 'en' | 'es') => publishedArticles(l);
 const LINK = /\[[^\]]+\]\(([^)\s]+)\)/g;
-const allText = (a: (typeof ALL_ARTICLES)[number]) => a.sections.flatMap((s) => s.blocks.map((b) => {
+const allText = (a: Article) => a.sections.flatMap((s) => s.blocks.map((b) => {
   if (b.type === 'p' || b.type === 'h3') return b.text;
   if (b.type === 'list') return b.items.join('\n');
   if (b.type === 'callout') return b.text;
@@ -26,7 +29,7 @@ describe('learning hub content', () => {
     const slugs = [...ALL_ARTICLES.map((a) => a.slug), ...CATEGORIES.map((c) => c.slug)];
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    expect(learnSlugs()).toEqual(expect.arrayContaining(published.map((a) => a.slug)));
+    expect(learnSlugs('en')).toEqual(expect.arrayContaining(published.map((a) => a.slug)));
   });
 
   it('ships the three flagship articles, complete', () => {
@@ -58,8 +61,8 @@ describe('learning hub content', () => {
     expect(new Set(primaries).size).toBe(primaries.length);
   });
 
-  it('draws every diagram from valid DSL with an animated flow and a text explanation', async () => {
-    for (const a of ALL_ARTICLES) {
+  it.each(LOCALES)('draws every diagram from valid DSL with an animated flow and a text explanation (%s)', async (l) => {
+    for (const a of inLang(l)) {
       const ids = diagramsOf(a).map((d) => d.id);
       expect(new Set(ids).size, a.slug).toBe(ids.length);
       for (const b of diagramsOf(a)) {
@@ -76,12 +79,14 @@ describe('learning hub content', () => {
     }
   });
 
-  it('links only to pages and anchors that exist', () => {
-    const anchors = new Map(published.map((a) => [a.slug, new Set(a.sections.map((s) => s.id))]));
-    for (const a of published) {
+  it.each(LOCALES)('links only to pages and anchors that exist, in the same language (%s)', (l) => {
+    const list = inLang(l);
+    const anchors = new Map(list.map((a) => [a.slug, new Set(a.sections.map((s) => s.id))]));
+    const prefix = l === 'en' ? '' : `/${l}`;
+    for (const a of list) {
       for (const [, href] of allText(a).matchAll(LINK)) {
         if (/^https:\/\//.test(href)) continue;
-        const m = /^\/learn\/([a-z0-9-]+)(?:#([a-z0-9-]+))?$/.exec(href);
+        const m = new RegExp(`^${prefix}/learn/([a-z0-9-]+)(?:#([a-z0-9-]+))?$`).exec(href);
         expect(m, `${a.slug} → ${href}`).not.toBeNull();
         expect(anchors.has(m![1]), `${a.slug} → ${href}`).toBe(true);
         if (m![2]) expect(anchors.get(m![1])!.has(m![2]), `${a.slug} → ${href}`).toBe(true);
@@ -95,23 +100,78 @@ describe('learning hub content', () => {
   });
 
   it('keeps thin topic pages out of the index and lists every published page in the sitemap', () => {
-    for (const c of CATEGORIES) expect(isTopicIndexable(c.slug)).toBe(articlesInCategory(c.slug).length >= 2);
-    const paths = learnSitemapPaths();
+    for (const l of LOCALES) for (const c of CATEGORIES) expect(isTopicIndexable(l, c.slug)).toBe(articlesInCategory(l, c.slug).length >= 2);
+    const paths = learnSitemapEntries().map((e) => e.path);
     expect(paths).toContain('/learn');
     for (const a of published) expect(paths).toContain(`/learn/${a.slug}`);
     for (const a of ALL_ARTICLES.filter((x) => x.status === 'draft')) expect(paths).not.toContain(`/learn/${a.slug}`);
-    const urls = sitemap().map((e) => e.url);
+    const map = sitemap();
+    const urls = map.map((e) => e.url);
     expect(urls).toContain('https://drawascode.com/learn/kafka-explained');
+    expect(urls).toContain('https://drawascode.com/es/learn/kafka-explained');
+    expect(map.find((e) => e.url === 'https://drawascode.com/es/learn')?.alternates?.languages).toEqual({ en: 'https://drawascode.com/learn', es: 'https://drawascode.com/es/learn' });
     expect(new Set(urls).size).toBe(urls.length);
   });
 
   it('builds prev/next and a search index without the article bodies', () => {
-    expect(neighbours(published[0].slug).prev).toBeUndefined();
-    expect(neighbours(published[0].slug).next?.slug).toBe(published[1].slug);
-    const idx = searchIndex();
+    expect(neighbours('en', published[0].slug).prev).toBeUndefined();
+    expect(neighbours('en', published[0].slug).next?.slug).toBe(published[1].slug);
+    const idx = searchIndex('en');
     expect(idx.find((e) => e.slug === 'kafka-explained')?.text).toContain('consumer groups');
+    const es = searchIndex('es');
+    expect(es.find((e) => e.slug === 'kafka-explained')?.href).toBe('/es/learn/kafka-explained');
+    expect(es.find((e) => e.slug === 'kafka-explained')?.text).toContain('grupos de consumidores');
     const body = blockText(published[0].sections[0].blocks[0]);
     expect(idx[0].text.length).toBeLessThan(body.length * 3);
+  });
+});
+
+describe('learning hub in Spanish', () => {
+  const es = TRANSLATIONS.es!;
+
+  it('translates every published article with the same structure', () => {
+    for (const a of published) {
+      const t = es[a.slug];
+      expect(t, a.slug).toBeDefined();
+      expect(t.sections.map((s) => s.id), a.slug).toEqual(a.sections.map((s) => s.id));
+      // Same blocks in the same order, so diagrams, anchors and analytics ids line up.
+      for (const [i, s] of a.sections.entries()) expect(t.sections[i].blocks.map((b) => b.type), `${a.slug}/${s.id}`).toEqual(s.blocks.map((b) => b.type));
+      const ids = (x: Pick<Article, 'sections'>) => x.sections.flatMap((s) => s.blocks.flatMap((b) => (b.type === 'diagram' ? [b.id] : [])));
+      expect(ids(t), a.slug).toEqual(ids(a));
+      expect(wordCount({ ...a, ...t }), a.slug).toBeGreaterThan(1500);
+    }
+  });
+
+  it("keeps each diagram's shape when translating its labels", () => {
+    for (const a of published) {
+      const en = diagramsOf(a);
+      const tr = diagramsOf({ ...a, ...es[a.slug] });
+      for (const [i, b] of en.entries()) {
+        const x = parse(b.dsl).diagram, y = parse(tr[i].dsl).diagram;
+        expect(y.nodes.map((n) => [n.id, n.kind]), b.id).toEqual(x.nodes.map((n) => [n.id, n.kind]));
+        expect(y.edges.length, b.id).toBe(x.edges.length);
+        expect(y.flows.map((f) => f.steps.length), b.id).toEqual(x.flows.map((f) => f.steps.length));
+        expect(tr[i].direction, b.id).toBe(b.direction);
+      }
+    }
+  });
+
+  it('has Spanish search titles and descriptions within the limits', () => {
+    for (const a of inLang('es')) {
+      expect(a.seoTitle.length, a.slug).toBeLessThanOrEqual(60);
+      expect(a.description.length, a.slug).toBeGreaterThanOrEqual(120);
+      expect(a.description.length, a.slug).toBeLessThanOrEqual(165);
+      expect(a.title.length, a.slug).toBeLessThanOrEqual(110);
+    }
+    for (const c of categoriesFor('es')) {
+      expect(c.es, c.slug).toBeDefined();
+      expect(c.seoTitle.length, c.slug).toBeLessThanOrEqual(60);
+      expect(c.description.length, c.slug).toBeLessThanOrEqual(165);
+    }
+    const primaries = inLang('es').map((a) => a.keywords.primary);
+    expect(new Set(primaries).size).toBe(primaries.length);
+    expect(LEARN_UI.es.hubDesc.length).toBeLessThanOrEqual(165);
+    expect(Object.keys(LEARN_UI.es).sort()).toEqual(Object.keys(LEARN_UI.en).sort());
   });
 });
 
@@ -124,5 +184,6 @@ describe('learning hub analytics', () => {
       .toEqual({ article_slug: 'kafka-explained', content_section: 'replication', percent_scrolled: 50 });
     expect(pageType('/learn')).toBe('learn_hub');
     expect(pageType('/learn/kafka-explained')).toBe('learn_page');
+    expect(pageType('/es/learn/kafka-explained')).toBe('learn_page');
   });
 });

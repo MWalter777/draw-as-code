@@ -1,8 +1,8 @@
 import { LearnHub, learnHubMetadata } from '../../../components/learn/LearnPages';
 
 export const dynamic = 'force-static';
-export const metadata = learnHubMetadata();
+export const metadata = learnHubMetadata('en');
 
 export default function Page() {
-  return <LearnHub />;
+  return <LearnHub l="en" />;
 }

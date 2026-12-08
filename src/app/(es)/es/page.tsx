@@ -1,8 +1,10 @@
-import { LandingPage, landingMetadata } from '../../../components/landing/LandingPage';
+import { redirect } from 'next/navigation';
 
-export const metadata = landingMetadata('es');
-export const dynamic = 'force-static';
+// "/" is handled by src/middleware.ts: guests are redirected to the landing page (/es/home),
+// signed-in users see the studio at this address. This page only runs if the middleware
+// did not (it never renders anything itself).
+export const dynamic = 'force-dynamic';
 
 export default function Page() {
-  return <LandingPage locale="es" />;
+  redirect('/es/home');
 }

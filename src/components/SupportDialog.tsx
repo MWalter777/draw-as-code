@@ -1,5 +1,6 @@
 'use client';
-import { useEffect } from 'react';
+import { useRef } from 'react';
+import { useDialog } from './useDialog';
 import { Coffee, ExternalLink, Heart, X } from 'lucide-react';
 import { trackEvent } from '../analytics/events';
 import { translate, type Locale, type MessageKey } from '../i18n';
@@ -28,12 +29,8 @@ export function SupportDialog({ locale }: { locale?: Locale }) {
   const iSupport = useSupport((s) => s.iSupport);
   const t = useTr(locale);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, close]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, close, open);
 
   if (!open) return null;
   const links = supportLinks();
@@ -41,7 +38,7 @@ export function SupportDialog({ locale }: { locale?: Locale }) {
 
   return (
     <div className="dac-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="dac-modal w-[460px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-y-auto text-[var(--text)]" role="dialog" aria-modal="true" aria-labelledby="support-title" data-testid="support-dialog">
+      <div className="dac-modal w-[460px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-y-auto text-[var(--text)]" role="dialog" aria-modal="true" aria-labelledby="support-title" data-testid="support-dialog" ref={dialogRef} tabIndex={-1}>
         <div className="flex items-start justify-between gap-3 px-5 pb-2 pt-5">
           <div className="flex items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 text-white shadow-sm shadow-rose-500/30">
@@ -121,7 +118,7 @@ export function SupportFooterLink({ locale }: { locale: Locale }) {
   const openDialog = useSupport((s) => s.openDialog);
   return (
     <>
-      <button type="button" onClick={openDialog} className="inline-flex items-center gap-1 hover:text-slate-800" data-testid="lp-support">
+      <button type="button" onClick={openDialog} className="inline-flex min-h-6 items-center gap-1 hover:text-slate-800" data-testid="lp-support">
         <Heart size={13} className="text-rose-500" fill="currentColor" /> {translate(locale, 'support.short')}
       </button>
       <SupportDialog locale={locale} />

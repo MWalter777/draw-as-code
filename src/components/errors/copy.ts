@@ -38,7 +38,7 @@ export const ERROR_COPY = {
   },
 } satisfies Record<Locale, Record<string, string>>;
 
-export const homeHref = (l: Locale) => (l === 'en' ? '/' : `/${l}`);
+export const homeHref = (l: Locale) => (l === 'en' ? '/home' : `/${l}/home`);
 export const studioPath = (l: Locale, query = '') => {
   const q = new URLSearchParams(query);
   if (l !== 'en') q.set('lang', l);

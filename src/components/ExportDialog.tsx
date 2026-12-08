@@ -10,6 +10,7 @@ import { serialize } from '../dsl/serializer';
 import type { ThemeName } from '../render/theme';
 import type { MessageKey } from '../i18n';
 import { useT } from '../store/locale';
+import { useDialog } from './useDialog';
 import { useSupport } from '../store/support';
 import { trackEvent } from '../analytics/events';
 import { diagramSize } from '../analytics/studio';
@@ -69,9 +70,11 @@ export function ExportDialog() {
       .replace(/width="\d+" height="\d+"/, 'preserveAspectRatio="xMidYMid meet"');
   }, [open, d, theme, transparent, fmt, flowId, captions]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const close = () => { abort.current?.abort(); set({ exportOpen: false }); setBusy(null); };
+  useDialog(dialogRef, close, open);
   if (!open) return null;
   const base = slug(d.name);
-  const close = () => { abort.current?.abort(); set({ exportOpen: false }); setBusy(null); };
 
   const run = async () => {
     const started = performance.now();
@@ -119,7 +122,7 @@ export function ExportDialog() {
 
   return (
     <div className="dac-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="dac-modal max-h-[calc(100dvh-16px)] w-[860px] max-w-[calc(100vw-16px)] overflow-y-auto" role="dialog" aria-label={t('exp.title')} data-testid="export-dialog">
+      <div className="dac-modal max-h-[calc(100dvh-16px)] w-[860px] max-w-[calc(100vw-16px)] overflow-y-auto" role="dialog" aria-modal="true" aria-label={t('exp.title')} data-testid="export-dialog" ref={dialogRef} tabIndex={-1}>
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
           <div>
             <div className="text-[15px] font-semibold">{t('exp.title')}</div>
@@ -143,13 +146,13 @@ export function ExportDialog() {
             {['png', 'svg', 'gif', 'mp4'].includes(format) && (
               <Row label={t('exp.theme')}>
                 <div className="dac-seg">
-                  {(['light', 'dark'] as const).map((th) => <button key={th} className={theme === th ? 'on' : ''} onClick={() => setTheme(th)}>{th === 'light' ? t('common.light') : t('common.dark')}</button>)}
+                  {(['light', 'dark'] as const).map((th) => <button key={th} className={theme === th ? 'on' : ''} aria-pressed={theme === th} onClick={() => setTheme(th)}>{th === 'light' ? t('common.light') : t('common.dark')}</button>)}
                 </div>
               </Row>
             )}
             {format === 'png' && (
               <Row label={t('exp.resolution')}>
-                <div className="dac-seg">{[1, 2, 3, 4].map((s) => <button key={s} className={scale === s ? 'on' : ''} onClick={() => setScale(s)}>{s}×</button>)}</div>
+                <div className="dac-seg">{[1, 2, 3, 4].map((s) => <button key={s} className={scale === s ? 'on' : ''} aria-pressed={scale === s} onClick={() => setScale(s)}>{s}×</button>)}</div>
               </Row>
             )}
             {(format === 'png' || format === 'svg') && (
@@ -167,10 +170,10 @@ export function ExportDialog() {
                   <label className="mb-3 flex items-center gap-2 text-[12px]"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} data-testid="export-captions" /> {t('exp.captions')}</label>
                 )}
                 <Row label={t('exp.fps')}>
-                  <div className="dac-seg">{(format === 'gif' ? [12, 15, 20, 24] : [24, 30, 60]).map((v) => <button key={v} className={fps === v ? 'on' : ''} onClick={() => setFps(v)}>{v}</button>)}</div>
+                  <div className="dac-seg">{(format === 'gif' ? [12, 15, 20, 24] : [24, 30, 60]).map((v) => <button key={v} className={fps === v ? 'on' : ''} aria-pressed={fps === v} onClick={() => setFps(v)}>{v}</button>)}</div>
                 </Row>
                 <Row label={t('exp.width')}>
-                  <div className="dac-seg">{(format === 'gif' ? [640, 960, 1280] : [960, 1280, 1920]).map((v) => <button key={v} className={width === v ? 'on' : ''} onClick={() => setWidth(v)}>{v}px</button>)}</div>
+                  <div className="dac-seg">{(format === 'gif' ? [640, 960, 1280] : [960, 1280, 1920]).map((v) => <button key={v} className={width === v ? 'on' : ''} aria-pressed={width === v} onClick={() => setWidth(v)}>{v}px</button>)}</div>
                 </Row>
               </>
             )}

@@ -6,6 +6,7 @@ import { installClickTracking, trackPageView } from '../analytics/autotrack';
 import { BarChart3 } from 'lucide-react';
 import { bootstrapScript, googleTag, savedConsent, setConsent, tagScriptUrl } from '../analytics/ga';
 import { isLocale, translate, type Locale } from '../i18n';
+import { isPrivatePath } from '../analytics/events';
 
 /**
  * Visit counting:
@@ -21,18 +22,20 @@ export function Analytics() {
   const [ask, setAsk] = useState(false);
   const [locale, setLocale] = useState<Locale>('en');
   const pathname = usePathname();
+  // Invitation links carry a secret in the path: no analytics at all on those pages.
+  const off = isPrivatePath(pathname ?? '');
 
   // Product analytics: marked clicks and outbound links (installed once), and one page_view per
   // navigation. Wait a tick so the new page's <title> and <html lang> are in place.
-  useEffect(() => installClickTracking(), []);
+  useEffect(() => (off ? undefined : installClickTracking()), [off]);
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || off) return;
     const t = window.setTimeout(() => trackPageView(pathname), 60);
     return () => window.clearTimeout(t);
   }, [pathname]);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || off) return;
     if (savedConsent() === null) setAsk(true);
     // Pages set <html lang> on mount; follow it for the banner text.
     const read = () => { const l = document.documentElement.lang; setLocale(isLocale(l) ? l : 'en'); };
@@ -45,6 +48,7 @@ export function Analytics() {
   const t = (k: 'consent.text' | 'consent.allow' | 'consent.deny' | 'consent.more') => translate(locale, k);
   const choose = (c: 'granted' | 'denied') => { setConsent(c); setAsk(false); };
 
+  if (off) return null;
   return (
     <>
       {onVercel && (

@@ -146,7 +146,7 @@ function DiagramInspector() {
       <Field label={t('insp.direction')}>
         <div className="dac-seg">
           {(['LR', 'TB'] as const).map((dir) => (
-            <button key={dir} className={d.direction === dir ? 'on' : ''} onClick={() => update((x) => ({ ...x, direction: dir }), { origin: 'panel' })}>
+            <button key={dir} className={d.direction === dir ? 'on' : ''} aria-pressed={d.direction === dir} onClick={() => update((x) => ({ ...x, direction: dir }), { origin: 'panel' })}>
               {dir === 'LR' ? t('insp.lr') : t('insp.tb')}
             </button>
           ))}
@@ -274,7 +274,7 @@ function EdgeInspector({ edge }: { edge: DEdge }) {
       <Field label={t('insp.edgeLabel')}><CommitInput value={edge.label ?? ''} placeholder={t('insp.edgeLabelPh')} onCommit={(v) => patch({ label: v || undefined })} testId="edge-label" /></Field>
       <Field label={t('insp.style')}>
         <div className="dac-seg">
-          {styles.map((s) => <button key={s.v} className={edge.style === s.v ? 'on' : ''} onClick={() => patch({ style: s.v })}>{s.t}</button>)}
+          {styles.map((s) => <button key={s.v} className={edge.style === s.v ? 'on' : ''} aria-pressed={edge.style === s.v} onClick={() => patch({ style: s.v })}>{s.t}</button>)}
         </div>
       </Field>
       <button className="dac-btn w-full justify-center" onClick={reverse}><ArrowLeftRight size={14} /> {t('insp.reverse')}</button>

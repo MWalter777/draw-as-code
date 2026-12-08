@@ -103,6 +103,7 @@ function RepoDialogBody() {
         value={repo}
         onChange={(e) => setRepo(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && run()}
+        aria-label={t('repo.urlLabel')}
         data-testid="repo-url"
         autoFocus
       />

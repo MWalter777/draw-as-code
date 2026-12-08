@@ -40,3 +40,6 @@ desktop.ini
 .agents
 .claude
 skills-lock.json
+
+# Local QA reports (never committed)
+docs

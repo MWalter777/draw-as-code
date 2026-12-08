@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useDialog } from './useDialog';
 import { Check, ChevronDown, KeyRound, Loader2, X } from 'lucide-react';
 import { useStore } from '../store/diagram';
 import { renderToSvg } from '../render/svg';
@@ -61,8 +62,8 @@ export function AiSettingsPanel({ ai, open, onToggle }: { ai: ReturnType<typeof 
       {open && (
         <div className="space-y-2.5 border-t border-[var(--border)] p-3 text-[12px]">
           <div className="dac-seg w-full">
-            <button className={settings.provider === 'anthropic' ? 'on' : ''} onClick={() => patch({ provider: 'anthropic', model: 'claude-opus-5-5' })}>Claude</button>
-            <button className={settings.provider === 'openai' ? 'on' : ''} onClick={() => patch({ provider: 'openai', model: '' })} data-testid="ai-provider-openai">{t('ai.other')}</button>
+            <button className={settings.provider === 'anthropic' ? 'on' : ''} aria-pressed={settings.provider === 'anthropic'} onClick={() => patch({ provider: 'anthropic', model: 'claude-opus-5-5' })}>Claude</button>
+            <button className={settings.provider === 'openai' ? 'on' : ''} aria-pressed={settings.provider === 'openai'} onClick={() => patch({ provider: 'openai', model: '' })} data-testid="ai-provider-openai">{t('ai.other')}</button>
           </div>
           {settings.provider === 'anthropic' ? (
             <select className="dac-input w-full" value={settings.model} onChange={(e) => patch({ model: e.target.value })}>
@@ -107,9 +108,11 @@ export function DiagramDialog({
   const theme = useStore((s) => s.theme);
   const t = useT();
   const preview = useMemo(() => (result ? renderToSvg(result.diagram, { theme, padding: 24, idPrefix: 'dlg' }).svg : ''), [result, theme]);
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, onClose);
   return (
     <div className="dac-modal-backdrop p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dac-modal flex max-h-full w-[900px] max-w-full flex-col overflow-hidden" role="dialog" aria-label={title} data-testid={testId}>
+      <div className="dac-modal flex max-h-full w-[900px] max-w-full flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label={title} data-testid={testId} ref={ref} tabIndex={-1}>
         <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
           <div className="flex items-center gap-3">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white" style={{ background: iconBg }}>{icon}</span>
@@ -118,7 +121,7 @@ export function DiagramDialog({
               <div className="text-[12px] text-[var(--muted)]">{subtitle}</div>
             </div>
           </div>
-          <button className="dac-icon-btn" onClick={onClose} aria-label={t('common.close')}><X size={16} /></button>
+          <button className="dac-icon-btn" onClick={onClose} aria-label={t('common.close')} data-dialog-close><X size={16} /></button>
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-2">

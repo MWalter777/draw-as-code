@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('landing page scrolls to the end and the footer links to the legal pages', async ({ page }) => {
-  await page.goto('/?lang=en');
+  await page.goto('/home?lang=en');
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 4000);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 1000);
@@ -9,11 +9,11 @@ test('landing page scrolls to the end and the footer links to the legal pages', 
   await page.getByTestId('lp-terms').click();
   await expect(page.getByTestId('legal-terms')).toContainText('Terms of use');
   await page.goto('/privacy');
-  await expect(page.getByTestId('legal-privacy')).toContainText('No accounts');
+  await expect(page.getByTestId('legal-privacy')).toContainText('Accounts are optional');
 });
 
 test('Spanish landing page, and its links open the studio in Spanish', async ({ page }) => {
-  await page.goto('/es?lang=es');
+  await page.goto('/es/home?lang=es');
   await expect(page.locator('h1')).toContainText('Dibuja tu sistema');
   await expect(page.getByTestId('lp-template-saga')).toContainText('Saga');
   await page.getByTestId('lp-hero-cta').click();
@@ -27,19 +27,21 @@ test('English by default, even in a Spanish browser; a picked language is kept',
   const ctx = await browser.newContext({ locale: 'es-ES' });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page).not.toHaveURL(/\/es/);
+  // The base URL sends guests to the landing page.
+  await expect(page).toHaveURL(/\/home$/);
   await expect(page.locator('h1')).toContainText('Watch the data flow');
   await page.goto('/app');
   await expect(page.getByTestId('export-btn')).toHaveAttribute('aria-label', 'Export', { timeout: 60_000 });
   // Opening the Spanish page is a choice, and it is remembered.
   await page.goto('/es');
+  await expect(page).toHaveURL(/\/es\/home$/);
   await expect(page.locator('h1')).toContainText('Mira fluir los datos');
-  await page.goto('/', { waitUntil: 'commit' }).catch(() => {}); // redirects to /es while loading
-  await expect(page).toHaveURL(/\/es$/);
+  await page.goto('/home', { waitUntil: 'commit' }).catch(() => {}); // redirects to /es/home while loading
+  await expect(page).toHaveURL(/\/es\/home$/);
   // The language links switch back for good.
   await page.getByTestId('lp-lang-en').first().click();
   await expect(page.locator('h1')).toContainText('Watch the data flow');
-  await page.goto('/');
+  await page.goto('/home');
   await expect(page).not.toHaveURL(/\/es/);
   await ctx.close();
 });

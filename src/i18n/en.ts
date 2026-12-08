@@ -316,6 +316,8 @@ export const en = {
   'repo.busy': 'Reading the repository…',
   'repo.reading': 'Reading repo…',
   'repo.analyse': 'Analyse repo',
+  'repo.urlLabel': 'GitHub repository URL',
+  'ai.promptLabel': 'What should the AI draw or change?',
   'repo.urlPh': 'https://github.com/owner/repo  (or …/tree/branch/folder)',
   'repo.quick': 'Quick scan',
   'repo.quickSub': 'No key needed',

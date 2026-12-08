@@ -63,8 +63,9 @@ describe('sitemap and robots', () => {
   const urls = sitemap().map((e) => e.url);
 
   it('lists every indexable page once, with absolute URLs', () => {
-    expect(urls).toContain('https://drawascode.com/');
-    expect(urls).toContain('https://drawascode.com/es');
+    expect(urls).toContain('https://drawascode.com/home');
+    expect(urls).not.toContain('https://drawascode.com/');
+    expect(urls).toContain('https://drawascode.com/es/home');
     expect(urls).toContain('https://drawascode.com/templates');
     expect(urls).toContain('https://drawascode.com/diagram-as-code');
     expect(urls).toContain('https://drawascode.com/es/diagram-as-code');
@@ -81,7 +82,7 @@ describe('sitemap and robots', () => {
   it('allows crawling in production and points at the sitemap', () => {
     const r = robots();
     expect(r.sitemap).toBe('https://drawascode.com/sitemap.xml');
-    expect(r.rules).toEqual({ userAgent: '*', allow: '/', disallow: '/api/' });
+    expect(r.rules).toEqual({ userAgent: '*', allow: '/', disallow: ['/api/', '/admin', '/auth/', '/invite/'] });
   });
 
   it('blocks crawling on preview deployments', () => {

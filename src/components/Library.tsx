@@ -15,7 +15,12 @@ import { PALETTES } from '../render/theme';
 import { iconSvg, GROUP_ICONS } from '../render/icons';
 import { newDiagram } from './TopBar';
 import { useStore } from '../store/diagram';
-import { deleteDocs, listDocs, loadDoc, saveDoc, type DocMeta } from '../store/persist';
+import { deleteDocs, listDocs, loadDoc, type DocMeta } from '../store/persist';
+import { guestPersist, refreshGuestCount } from '../cloud/controller';
+import { useCloud } from '../cloud/store';
+import { GUEST_DIAGRAM_LIMIT } from '../cloud/limits';
+import { ProjectsPanel } from './cloud/ProjectsPanel';
+import { useCT } from './cloud/common';
 import { DND_MIME } from '../canvas/Canvas';
 import { emptyDiagram, uid, type Diagram } from '../model/types';
 import { useReactFlow } from '@xyflow/react';
@@ -27,29 +32,39 @@ export function Library() {
   const tab = useStore((s) => s.leftTab);
   const setTab = (t: Tab) => useStore.getState().set({ leftTab: t });
   const t = useT();
+  const ct = useCT();
+  const signedIn = useCloud((s) => s.auth === 'signed_in');
+  const saved = useCloud((s) => s.workspace?.projects.reduce((n, p) => n + p.diagrams.length, 0) ?? 0);
+  const mine = (
+    <TabBtn active={tab === 'docs'} onClick={() => setTab('docs')} icon={<FolderOpen size={14} />} highlight={signedIn}
+      label={signedIn ? ct('pj.myProjects') : t('lib.mine')} badge={signedIn ? saved : undefined} testId="tab-mine" />
+  );
   return (
     <div className="flex h-full flex-col">
       <div className="flex gap-1 border-b border-[var(--border)] p-2">
+        {signedIn && mine}
         <TabBtn active={tab === 'shapes'} onClick={() => setTab('shapes')} icon={<Shapes size={14} />} label={t('lib.shapes')} />
         <TabBtn active={tab === 'templates'} onClick={() => setTab('templates')} icon={<LayoutTemplate size={14} />} label={t('lib.templates')} />
-        <TabBtn active={tab === 'docs'} onClick={() => setTab('docs')} icon={<FolderOpen size={14} />} label={t('lib.mine')} />
+        {!signedIn && mine}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {tab === 'shapes' && <ShapePalette />}
         {tab === 'templates' && <TemplateGallery />}
-        {tab === 'docs' && <MyDiagrams />}
+        {tab === 'docs' && <MineTab />}
       </div>
     </div>
   );
 }
 
-function TabBtn({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+function TabBtn({ active, onClick, icon, label, highlight, badge, testId }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; highlight?: boolean; badge?: number; testId?: string }) {
   return (
     <button
       onClick={onClick}
-      className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium transition ${active ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--muted)] hover:bg-[var(--hover)]'}`}
+      data-testid={testId}
+      className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium transition ${active ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : highlight ? 'text-[var(--accent)] ring-1 ring-[var(--accent)]/40 hover:bg-[var(--hover)]' : 'text-[var(--muted)] hover:bg-[var(--hover)]'} ${highlight ? 'font-semibold' : ''}`}
     >
-      {icon}{label}
+      {icon}<span className="truncate">{label}</span>
+      {badge !== undefined && <span className="rounded-full bg-[var(--accent)] px-1.5 text-[10px] font-semibold leading-4 text-white tabular-nums">{badge}</span>}
     </button>
   );
 }
@@ -116,9 +131,9 @@ function ShapePalette() {
 
   return (
     <div className="p-3">
-      <label className="mb-1 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5">
-        <Search size={14} className="text-[var(--muted)]" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.searchShapes')} className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[var(--muted)]" />
+      <label className="mb-1 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5 focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
+        <Search size={14} className="text-[var(--muted)]" aria-hidden="true" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.searchShapes')} aria-label={t('lib.searchShapes')} className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[var(--muted)]" />
       </label>
       {cats.map((c) => {
         const items = shapes.filter((s) => s.category === c);
@@ -213,9 +228,9 @@ function TemplateGallery() {
 
   return (
     <div className="grid gap-2 p-3">
-      <label className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5">
-        <Search size={14} className="text-[var(--muted)]" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.searchTemplates', { count: TEMPLATES.length })} className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[var(--muted)]" />
+      <label className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2.5 py-1.5 focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
+        <Search size={14} className="text-[var(--muted)]" aria-hidden="true" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.searchTemplates', { count: TEMPLATES.length })} aria-label={t('lib.searchTemplates', { count: TEMPLATES.length })} className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[var(--muted)]" />
       </label>
       {visible.length === 0 && <p className="py-4 text-center text-[12px] text-[var(--muted)]">{t('lib.noTemplates')}</p>}
       <div>
@@ -254,6 +269,11 @@ function TemplateGallery() {
   );
 }
 
+function MineTab() {
+  const auth = useCloud((s) => s.auth);
+  return auth === 'signed_in' ? <ProjectsPanel /> : <MyDiagrams />;
+}
+
 function MyDiagrams() {
   const [docs, setDocs] = useState<DocMeta[]>([]);
   const currentId = useStore((s) => s.diagram.id);
@@ -280,12 +300,17 @@ function MyDiagrams() {
   const dup = async (id: string) => {
     const d = await loadDoc(id);
     if (!d) return;
-    await saveDoc({ ...d, id: uid(), name: `${d.name} ${tr('lib.copySuffix')}` });
+    // A copy is a new diagram: it counts towards the browser limit.
+    if ((await guestPersist({ ...d, id: uid(), name: `${d.name} ${tr('lib.copySuffix')}` }, 'load')) === 'blocked') {
+      useCloud.getState().set({ dialog: { kind: 'guestLimit' } });
+      return;
+    }
     trackEvent('diagram_duplicated', { source: 'my_diagrams' });
     refresh();
   };
   const remove = async (ids: string[]) => {
     await deleteDocs(ids);
+    void refreshGuestCount();
     trackEvent('diagram_deleted', { count: ids.length });
     // The open diagram was deleted: start a blank one without saving the deleted one again.
     if (ids.includes(currentId)) load(emptyDiagram(tr('app.untitled')));
@@ -317,7 +342,7 @@ function MyDiagrams() {
             </>
           ) : (
             <>
-              <span className="text-[var(--muted)]">{t('lib.savedCount', { n: docs.length })}</span>
+              <span className="text-[var(--muted)]" data-testid="mine-count">{t('lib.savedCount', { n: docs.length })} · {docs.length}/{GUEST_DIAGRAM_LIMIT}</span>
               <button className="dac-btn ml-auto !h-7 !px-2 text-[12px]" onClick={() => { setSelecting(true); setConfirm(null); }} data-testid="mine-select"><ListChecks size={13} /> {t('lib.select')}</button>
             </>
           )}

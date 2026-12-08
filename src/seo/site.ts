@@ -21,6 +21,10 @@ export const localePath = (l: Locale, path = '/') => {
   return l === 'en' ? p || '/' : `/${l}${p}`;
 };
 
+/** The landing page. "/" itself redirects guests here and shows the studio to signed-in users. */
+export const HOME_PATH = '/home';
+export const homePath = (l: Locale) => localePath(l, HOME_PATH);
+
 /**
  * Canonical + hreflang for a page that exists in every locale.
  * `path` is the English path ('/', '/privacy'); x-default points at English.

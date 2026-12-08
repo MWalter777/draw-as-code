@@ -4,8 +4,8 @@ import { ArrowLeft } from 'lucide-react';
 import { ABOUT, PRIVACY, TERMS, type LegalDoc } from '../../i18n/legal';
 import type { Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
-import { localePath, localizedAlternates, ogBase } from '../../seo/site';
-import { LangLinks, LegalFooterLinks, localePrefix, studioHref } from './LandingPage';
+import { localePath, localizedAlternates, ogBase, homePath } from '../../seo/site';
+import { LangLinks, LegalFooterLinks, studioHref } from './LandingPage';
 
 type Kind = 'terms' | 'privacy' | 'about';
 const DOCS: Record<Kind, Record<Locale, LegalDoc>> = { terms: TERMS, privacy: PRIVACY, about: ABOUT };
@@ -24,7 +24,7 @@ export function legalMetadata(kind: Kind, locale: Locale): Metadata {
 export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
   const d = DOCS[kind][locale];
   const c = LANDING[locale];
-  const home = localePrefix(locale) || '/';
+  const home = homePath(locale);
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={locale}>
       <header className="border-b border-slate-200/70 bg-white" data-track-section="header">

@@ -1,0 +1,73 @@
+name: Database backup check
+
+# Weekly: download the latest backup, decrypt it and check its integrity.
+# Monthly (1st of the month) or on demand: also restore it into an empty PostgreSQL and
+# compare row counts and diagram checksums with the values recorded at backup time.
+on:
+  schedule:
+    - cron: '41 4 * * 1' # weekly, Monday 04:41 UTC: integrity
+    - cron: '23 5 1 * *' # monthly, 1st 05:23 UTC: integrity + restore test
+  workflow_dispatch:
+    inputs:
+      restore:
+        description: Also run the restore test
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  PG_MAJOR: '17'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      target:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: target
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL ${{ env.PG_MAJOR }} client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -yq "postgresql-client-$PG_MAJOR"
+          echo "/usr/lib/postgresql/$PG_MAJOR/bin" >> "$GITHUB_PATH"
+      - name: Download the latest backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow db-backup.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          [ -n "$run_id" ] || { echo "::error::No successful backup run found"; exit 1; }
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/dl"
+          file=$(find "$RUNNER_TEMP/dl" -name 'dac-db-*.tar.gz.gpg' | head -n1)
+          [ -n "$file" ] || { echo "::error::The backup run has no backup file"; exit 1; }
+          echo "BACKUP_FILE=$file" >> "$GITHUB_ENV"
+          # A backup older than two days means the daily job has stopped.
+          stamp=$(basename "$file" | sed -E 's/^dac-db-([0-9]{8})T.*/\1/')
+          age=$(( ( $(date -u +%s) - $(date -u -d "$stamp" +%s) ) / 86400 ))
+          echo "Latest backup: $(basename "$file") ($age days old)"
+          [ "$age" -le 2 ] || { echo "::error::The latest backup is $age days old"; exit 1; }
+      - name: Decrypt and check integrity
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          bash scripts/backup/open.sh "$BACKUP_FILE" "$RUNNER_TEMP/opened"
+          bash scripts/backup/verify.sh "$RUNNER_TEMP/opened"
+      - name: Restore test
+        if: github.event.schedule == '23 5 1 * *' || (github.event_name == 'workflow_dispatch' && inputs.restore)
+        env:
+          TARGET_URL: postgres://postgres:target@localhost:5432/postgres
+        run: bash scripts/backup/restore.sh "$RUNNER_TEMP/opened" --target bare
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/dl" "$RUNNER_TEMP/opened"

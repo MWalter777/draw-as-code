@@ -6,10 +6,16 @@ import { Info, Upload, X } from 'lucide-react';
 import { isLocale, shapeTitle, templateText, tr } from '../i18n';
 import { useLocale, useT } from '../store/locale';
 import { useStore } from '../store/diagram';
-import { lastDocId, loadDoc, saveDoc } from '../store/persist';
+import { lastDocId, listDocs, loadDoc } from '../store/persist';
 import { loadTemplate } from '../library/load';
 import { TEMPLATES } from '../library/templates';
-import { emptyDiagram } from '../model/types';
+import { emptyDiagram, uid } from '../model/types';
+import { bootCloud, editorChanged, guestPersist, openCloudDiagram, saveNow, startCloudRuntime } from '../cloud/controller';
+import { cloudApi } from '../cloud/client';
+import { useCloud } from '../cloud/store';
+import { cloudText } from '../i18n/cloud';
+import { CloudBanner } from './cloud/CloudBanner';
+import { CloudDialogs } from './cloud/CloudDialogs';
 import { decodeShare, shareFromHash } from '../io/share';
 import { trackEvent } from '../analytics/events';
 import { diagramSize, installStudioTracking } from '../analytics/studio';
@@ -91,6 +97,51 @@ function StudioInner() {
       // ?lang=es (links from the Spanish landing page) switches the studio language.
       const lang = new URLSearchParams(location.search).get('lang');
       if (isLocale(lang)) useLocale.getState().setLocale(lang);
+      // Guest or signed in: decides where diagrams are kept before anything is opened.
+      const mode = await bootCloud();
+      if (mode === 'signed_in') useStore.getState().set({ leftTab: 'docs' });
+      const ct = (k: Parameters<typeof cloudText>[1]) => cloudText(useLocale.getState().locale, k);
+      {
+        const q = new URLSearchParams(location.search);
+        const flags = ['signed_in', 'linked', 'account_deleted', 'auth_error'];
+        if (flags.some((f) => q.has(f))) {
+          if (q.has('auth_error')) useStore.getState().toast(ct('acc.failed'), 'error');
+          if (q.has('account_deleted')) useStore.getState().toast(ct('acc.deleted'), 'success');
+          if (q.has('linked') && mode === 'signed_in') useStore.getState().toast(ct('acc.linkedOk'), 'success');
+          if (q.has('signed_in') && mode === 'signed_in') {
+            useStore.getState().toast(ct('acc.welcome'), 'success');
+            // Offer to move this browser's diagrams (the terms dialog comes first if pending).
+            if ((await listDocs()).length && !useCloud.getState().dialog) useCloud.getState().set({ dialog: { kind: 'migrate' } });
+          }
+          for (const f of flags) q.delete(f);
+          history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
+        }
+        // /app?project=<id>: show that project in the panel (e.g. after accepting an invitation).
+        const project = q.get('project');
+        if (project && mode === 'signed_in') {
+          useCloud.getState().set({ projectId: project });
+          useStore.getState().set({ leftTab: 'docs' });
+        }
+        // /app?d=<id>: a cloud diagram. Signed in: open it (saving follows your role). Guest: open a copy.
+        const did = q.get('d');
+        if (did) {
+          q.delete('d');
+          q.delete('project');
+          history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : ''));
+          try {
+            if (mode === 'signed_in') await openCloudDiagram(did);
+            else {
+              const { diagram } = await cloudApi.getDiagram(did);
+              useStore.getState().load({ ...diagram.content, id: uid() });
+            }
+            trackEvent('editor_opened', { source: 'cloud_link', ...diagramSize() });
+            setReady(true);
+            return;
+          } catch {
+            useStore.getState().toast(ct('err.not_found'), 'error');
+          }
+        }
+      }
       const shared = shareFromHash(location.hash);
       if (shared) {
         // Drop the fragment so a reload doesn't re-import over later edits.
@@ -133,6 +184,22 @@ function StudioInner() {
         setReady(true);
         return;
       }
+      if (mode === 'signed_in') {
+        // Signed in: reopen the most recently changed cloud diagram (nothing is read from browser storage).
+        const recent = (useCloud.getState().workspace?.projects ?? []).flatMap((p) => p.diagrams).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+        if (recent) {
+          try {
+            await openCloudDiagram(recent.id);
+            trackEvent('editor_opened', { source: 'resume', ...diagramSize() });
+            setReady(true);
+            return;
+          } catch { /* offline: start from a template in memory */ }
+        }
+        useStore.getState().load(await loadTemplate('microservices'));
+        trackEvent('editor_opened', { source: 'first_visit', ...diagramSize() });
+        setReady(true);
+        return;
+      }
       const id = await lastDocId();
       const saved = id ? await loadDoc(id).catch(() => undefined) : undefined;
       useStore.getState().load(saved ?? (await loadTemplate('microservices')));
@@ -141,17 +208,29 @@ function StudioInner() {
     })();
   }, [rf]);
 
-  // Autosave (debounced).
+  // Autosave. Signed in: every change goes to the cloud sync engine (it debounces, keeps
+  // unsaved changes in memory only, retries and detects conflicts). Guest: this browser,
+  // debounced, within the guest limit.
   useEffect(() => {
     if (!ready) return;
     let t: number | undefined;
+    let edited = false;
     const unsub = useStore.subscribe((s, prev) => {
       if (s.diagram === prev.diagram) return;
+      if (useCloud.getState().auth === 'signed_in') { editorChanged(s.diagram, s.origin); return; }
+      if (s.origin !== 'load') edited = true;
       window.clearTimeout(t);
-      t = window.setTimeout(() => saveDoc(useStore.getState().diagram).catch(() => {}), 500);
+      t = window.setTimeout(() => {
+        const how = edited ? 'edit' : 'load';
+        edited = false;
+        guestPersist(useStore.getState().diagram, how).catch(() => {});
+      }, 500);
     });
-    saveDoc(useStore.getState().diagram).catch(() => {});
-    return () => { unsub(); window.clearTimeout(t); };
+    const s = useStore.getState();
+    if (useCloud.getState().auth === 'signed_in') editorChanged(s.diagram, 'load');
+    else guestPersist(s.diagram, 'load').catch(() => {});
+    const stop = startCloudRuntime();
+    return () => { unsub(); window.clearTimeout(t); stop(); };
   }, [ready]);
 
   // Keyboard shortcuts.
@@ -164,7 +243,11 @@ function StudioInner() {
       if (mod && k === 'e') { e.preventDefault(); s.set({ exportOpen: true }); return; }
       if (mod && k === 'i') { e.preventDefault(); s.set({ aiOpen: true }); return; }
       if (mod && k === '/') { e.preventDefault(); s.set({ codeOpen: !s.codeOpen }); return; }
-      if (mod && k === 's') { e.preventDefault(); saveDoc(s.diagram).then(() => s.toast(tr('toast.saved'), 'success')); return; }
+      if (mod && k === 's') {
+        e.preventDefault();
+        void saveNow().then((r) => { if (r === 'saved') s.toast(tr('toast.saved'), 'success'); }).catch(() => {});
+        return;
+      }
       if (isTyping(e)) return;
       if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); s.undo(); return; }
       if ((mod && k === 'y') || (mod && k === 'z' && e.shiftKey)) { e.preventDefault(); s.redo(); return; }
@@ -201,6 +284,7 @@ function StudioInner() {
       }}
     >
       <Boundary name="top bar"><TopBar /></Boundary>
+      <Boundary name="cloud banner" fallback={null}><CloudBanner /></Boundary>
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* On narrow screens the side panels are drawers over the canvas. */}
         {narrow && (leftOpen || rightOpen || codeOpen) && (
@@ -212,6 +296,7 @@ function StudioInner() {
           </aside>
         )}
         <main className="relative min-w-0 flex-1">
+          <StudioHeading />
           <Boundary name="canvas"><Canvas /></Boundary>
           {narrow && !rightOpen && <SelectionChip />}
           <Boundary name="playback bar" fallback={null}><PlaybackBar /></Boundary>
@@ -254,6 +339,7 @@ function StudioInner() {
       {aiOpen && <Boundary name="AI dialog" variant="modal" onClose={() => set({ aiOpen: false })}><AiDialog /></Boundary>}
       {repoOpen && <Boundary name="GitHub dialog" variant="modal" onClose={() => set({ repoOpen: false })}><RepoDialog /></Boundary>}
       <Boundary name="tour" fallback={null}><Tour /></Boundary>
+      <Boundary name="cloud dialog" variant="modal" onClose={() => useCloud.getState().set({ dialog: null })}><CloudDialogs /></Boundary>
       <Toasts />
       <SupportNudge />
       <Boundary name="support dialog" fallback={null}><SupportDialog /></Boundary>
@@ -274,4 +360,10 @@ function SelectionChip() {
       <span className="text-[var(--muted)]">· {shapeTitle(node.kind)} · {t('studio.details')}</span>
     </button>
   );
+}
+
+/** The studio's page heading, for screen readers: the open diagram's name. */
+function StudioHeading() {
+  const name = useStore((s) => s.diagram.name);
+  return <h1 className="sr-only">{name || tr('app.untitled')}</h1>;
 }

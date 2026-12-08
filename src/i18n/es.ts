@@ -303,6 +303,8 @@ export const es: Record<MessageKey, string> = {
   'repo.busy': 'Leyendo el repositorio…',
   'repo.reading': 'Leyendo…',
   'repo.analyse': 'Analizar repositorio',
+  'repo.urlLabel': 'URL del repositorio de GitHub',
+  'ai.promptLabel': '¿Qué debe dibujar o cambiar la IA?',
   'repo.urlPh': 'https://github.com/usuario/repo  (o …/tree/rama/carpeta)',
   'repo.quick': 'Análisis rápido',
   'repo.quickSub': 'Sin clave',

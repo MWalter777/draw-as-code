@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "test:db": "node scripts/test-db.mjs",
+    "test:backup": "bash scripts/backup/test-local.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -20,6 +22,8 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
     "@xyflow/react": "^12.12.1",
     "elkjs": "^0.10.2",
     "gifenc": "^1.0.3",
@@ -40,9 +44,11 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20.19.43",
     "@types/pako": "^2.0.4",
+    "@types/pg": "8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "jsdom": "^26.1.0",
+    "pg": "8.23.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "typescript": "5.8",

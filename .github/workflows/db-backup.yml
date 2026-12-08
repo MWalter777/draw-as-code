@@ -1,0 +1,70 @@
+name: Database backup
+
+# Daily encrypted backup of the Supabase database, kept as a GitHub artifact for 30 days.
+# Every backup is test-restored into a scratch database before it is stored.
+# Setup and recovery: docs/BACKUPS.md. Needs the repository secrets SUPABASE_DB_URL and
+# BACKUP_PASSPHRASE; without them the job stops with a clear error (nothing is uploaded).
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+env:
+  PG_MAJOR: '17' # >= the Supabase server's major version (Settings > Infrastructure)
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      scratch:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: scratch
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          [ -n "$SUPABASE_DB_URL" ] || { echo "::error::Repository secret SUPABASE_DB_URL is not set (docs/BACKUPS.md)"; exit 1; }
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::Repository secret BACKUP_PASSPHRASE is not set (docs/BACKUPS.md)"; exit 1; }
+      - name: Install PostgreSQL ${{ env.PG_MAJOR }} client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -yq "postgresql-client-$PG_MAJOR"
+          echo "/usr/lib/postgresql/$PG_MAJOR/bin" >> "$GITHUB_PATH"
+      - name: Dump and test-restore
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          CHECK_URL: postgres://postgres:scratch@localhost:5432/postgres
+        run: bash scripts/backup/dump.sh "$RUNNER_TEMP/dump"
+      - name: Encrypt
+        id: seal
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          file=$(bash scripts/backup/seal.sh "$RUNNER_TEMP/dump" "$RUNNER_TEMP/out")
+          echo "name=$(basename "$file" .tar.gz.gpg)" >> "$GITHUB_OUTPUT"
+          rm -rf "$RUNNER_TEMP/dump"
+      - name: Store (30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.seal.outputs.name }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

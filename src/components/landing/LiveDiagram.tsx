@@ -95,7 +95,7 @@ export function ShareRedirect({ lang = 'en' }: { lang?: Locale }) {
     const asked = new URLSearchParams(location.search).get('lang');
     // The English home page (/) follows a language picked earlier; opening a translated page
     // (/es) or a ?lang= link is itself a choice and is remembered.
-    if (lang === 'en' && !isLocale(asked) && isLocale(saved) && saved !== 'en') { location.replace(`/${saved}${location.hash}`); return; }
+    if (lang === 'en' && !isLocale(asked) && isLocale(saved) && saved !== 'en') { location.replace(`/${saved}/home${location.hash}`); return; }
     if (lang !== 'en' || isLocale(asked)) { try { localStorage.setItem('dac:lang', lang); } catch { /* storage blocked */ } }
     if (/[#&]share=/.test(location.hash)) { location.replace(`/app${location.hash}`); return; }
     // Warm up the studio while the visitor reads, so "Open the studio" is near-instant.

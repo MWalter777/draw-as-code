@@ -5,13 +5,17 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 /**
  * Content Security Policy. The browser only talks to this app's own origin (plus Google tag
- * domains when analytics is configured). The website shows no ads (Vercel does not allow them):
+ * domains when analytics is configured, and Supabase Auth when cloud storage is configured). The website shows no ads (Vercel does not allow them):
  * AI providers and GitHub are called from the server routes, never from the page.
  * 'unsafe-inline' is needed by Next.js' inline bootstrap scripts and styled SVG;
  * 'unsafe-eval' only in development (React Refresh).
  */
 const ga = googleTag();
 const gaSrc = (k: 'script' | 'img' | 'connect') => (ga ? ' ' + GA_CSP[k].join(' ') : '');
+// Cloud storage: the browser talks to Supabase Auth to refresh the session (data goes through /api/cloud).
+const supabase = (() => {
+  try { return process.env.NEXT_PUBLIC_SUPABASE_URL ? ' ' + new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : ''; } catch { return ''; }
+})();
 
 const csp = [
   "default-src 'self'",
@@ -19,7 +23,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob:${gaSrc('img')}`,
   "font-src 'self' data:",
-  `connect-src 'self' data: blob:${isDev ? ' ws: wss:' : ''}${gaSrc('connect')}`,
+  `connect-src 'self' data: blob:${isDev ? ' ws: wss:' : ''}${gaSrc('connect')}${supabase}`,
   "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "object-src 'none'",

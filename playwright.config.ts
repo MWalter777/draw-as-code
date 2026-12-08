@@ -10,5 +10,7 @@ export default defineConfig({
     NEXT_PUBLIC_GA_ID: '', NEXT_PUBLIC_GTM_ID: '', NEXT_PUBLIC_ADS_PROVIDER: '',
     NEXT_PUBLIC_SUPPORT_KOFI: '', NEXT_PUBLIC_SUPPORT_BMC: '', NEXT_PUBLIC_SUPPORT_PAYPAL: '',
     NEXT_PUBLIC_SUPPORT_PATREON: '', NEXT_PUBLIC_SUPPORT_GITHUB: '',
+    // Guest mode: no accounts or cloud calls in e2e, whatever is configured locally.
+    NEXT_PUBLIC_SUPABASE_URL: '', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '', SUPABASE_SERVICE_ROLE_KEY: '', ADMIN_EMAIL: '',
   }, url: 'http://localhost:5179', reuseExistingServer: true },
 });

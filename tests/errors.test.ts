@@ -63,7 +63,8 @@ describe('error pages', () => {
     expect(en).toContain('This page took a wrong turn');
     expect(en).toContain('href="/app"');
     expect(en).toContain('href="/templates/microservices"');
-    expect(en).toContain('href="/es"');
+    expect(en).toContain('href="/es/home"');
+    expect(en).toContain('href="/home"');
     const es = renderToStaticMarkup(createElement(NotFoundView, { locale: 'es' }));
     expect(es).toContain('Esta página tomó un camino equivocado');
     expect(es).toContain('/app?template=saga&amp;lang=es');

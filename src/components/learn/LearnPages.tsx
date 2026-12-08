@@ -8,14 +8,14 @@ import { contentBounds, renderToSvg, BUBBLE_ROOM } from '../../render/svg';
 import { encodeShare } from '../../io/share';
 import { shapeTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { DIAGRAM_TYPES, DIAGRAMS_PATH, diagramTypePath } from '../../i18n/diagramTypes';
-import { absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase, SITE_NAME } from '../../seo/site';
+import { absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase, SITE_NAME, homePath } from '../../seo/site';
 import { templatePath } from '../../seo/templates';
 import {
   LEARN_PATH, articleBySlug, articlesInCategory, categoriesFor, categoryBySlug, diagramsOf, hasArticle, isTopicIndexable,
   learnPath, neighbours, publishedArticles, readingMinutes, searchIndex, type Article, type Block, type Category,
 } from '../../learn';
 import { LEARN_UI } from '../../learn/ui';
-import { LangLinks, LegalFooterLinks, Logo, localePrefix, studioHref } from '../landing/LandingPage';
+import { LangLinks, LegalFooterLinks, Logo, studioHref } from '../landing/LandingPage';
 import { SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
 import { Rich } from './Rich';
@@ -116,7 +116,7 @@ function articleLd(l: Locale, a: Article) {
 /** `langPath`: the English path of this page when it exists in both languages (shows EN/ES links). */
 function Shell({ l, langPath, children }: { l: Locale; langPath?: string; children: ReactNode }) {
   const u = LEARN_UI[l];
-  const home = localePrefix(l) || '/';
+  const home = homePath(l);
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={l}>
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md" data-track-section="header">
@@ -190,7 +190,7 @@ export function LearnHub({ l }: { l: Locale }) {
   const u = LEARN_UI[l];
   const articles = publishedArticles(l);
   const cats = categoriesFor(l);
-  const home = localePrefix(l) || '/';
+  const home = homePath(l);
   const crumbs = [{ name: u.home, path: home }, { name: u.nav, path: learnPath(l) }];
   const itemList = {
     '@context': 'https://schema.org',
@@ -250,7 +250,7 @@ export function LearnHub({ l }: { l: Locale }) {
 
 export function TopicPage({ l, c }: { l: Locale; c: Category }) {
   const u = LEARN_UI[l];
-  const home = localePrefix(l) || '/';
+  const home = homePath(l);
   const crumbs = [{ name: u.home, path: home }, { name: u.nav, path: learnPath(l) }, { name: c.name, path: learnPath(l, c.slug) }];
   const both = isTopicIndexable('en', c.slug) && isTopicIndexable('es', c.slug);
   return (
@@ -395,7 +395,7 @@ async function BlockView({ l, b, a }: { l: Locale; b: Block; a: Article }) {
 export async function ArticlePage({ l, a }: { l: Locale; a: Article }) {
   const u = LEARN_UI[l];
   const c = categoryBySlug(l, a.category)!;
-  const home = localePrefix(l) || '/';
+  const home = homePath(l);
   const crumbs = [
     { name: u.home, path: home }, { name: u.nav, path: learnPath(l) },
     { name: c.name, path: learnPath(l, c.slug) }, { name: shortTitle(a), path: learnPath(l, a.slug) },

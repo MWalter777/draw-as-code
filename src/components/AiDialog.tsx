@@ -136,8 +136,8 @@ function AiDialogBody() {
     >
       {current.nodes.length > 0 && (
         <div className="dac-seg">
-          <button className={mode === 'new' ? 'on' : ''} onClick={() => setMode('new')}>{t('ai.modeNew')}</button>
-          <button className={mode === 'edit' ? 'on' : ''} onClick={() => setMode('edit')} data-testid="ai-mode-edit">{t('ai.modeEdit')}</button>
+          <button className={mode === 'new' ? 'on' : ''} aria-pressed={mode === 'new'} onClick={() => setMode('new')}>{t('ai.modeNew')}</button>
+          <button className={mode === 'edit' ? 'on' : ''} aria-pressed={mode === 'edit'} onClick={() => setMode('edit')} data-testid="ai-mode-edit">{t('ai.modeEdit')}</button>
         </div>
       )}
       <textarea
@@ -146,6 +146,7 @@ function AiDialogBody() {
         value={instruction}
         onChange={(e) => setInstruction(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(); }}
+        aria-label={t('ai.promptLabel')}
         data-testid="ai-prompt"
         autoFocus
       />

@@ -18,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x.id, absoluteUrl(localePath(x.id, path))])) },
     }));
   return [
-    ...localized('/'),
+    ...localized('/home'),
     ...localized('/diagram-as-code'),
     ...localized(DIAGRAMS_PATH),
     ...DIAGRAM_TYPES.flatMap((t) => localized(diagramTypePath(t.slug))),

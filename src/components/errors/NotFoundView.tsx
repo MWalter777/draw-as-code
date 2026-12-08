@@ -29,7 +29,7 @@ export function NotFoundView({ locale, offerSpanish = false }: { locale: Locale;
               </li>
             ))}
           </ul>
-          {offerSpanish && <p className="mt-6 text-[13px] text-slate-500" lang="es">¿Buscabas la versión en español? <a href="/es" className="font-medium text-indigo-600 hover:underline" data-testid="nf-es">Ir al inicio</a></p>}
+          {offerSpanish && <p className="mt-6 text-[13px] text-slate-500" lang="es">¿Buscabas la versión en español? <a href="/es/home" className="font-medium text-indigo-600 hover:underline" data-testid="nf-es">Ir al inicio</a></p>}
         </nav>
       )}
     >

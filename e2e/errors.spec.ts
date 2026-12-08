@@ -15,13 +15,13 @@ test('an unknown template is a 404 inside the English site', async ({ page }) =>
   const res = await page.goto('/templates/no-such-template');
   expect(res?.status()).toBe(404);
   await expect(page.getByTestId('error-title')).toHaveText('This page took a wrong turn');
-  await expect(page.getByTestId('nf-home')).toHaveAttribute('href', '/');
+  await expect(page.getByTestId('nf-home')).toHaveAttribute('href', '/home');
 });
 
 test('Spanish visitors can get back to the Spanish home page', async ({ page }) => {
   const res = await page.goto('/es/no-existe');
   expect(res?.status()).toBe(404);
   await page.getByTestId('nf-es').click();
-  await expect(page).toHaveURL(/\/es$/);
+  await expect(page).toHaveURL(/\/es\/home$/);
   await expect(page.locator('h1')).toContainText('Dibuja tu sistema');
 });

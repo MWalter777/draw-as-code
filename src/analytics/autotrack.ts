@@ -1,4 +1,4 @@
-import { EVENTS, pageType, stripUrl, trackEvent, type EventName, type Params } from './events';
+import { EVENTS, pageType, reportPath, stripUrl, trackEvent, type EventName, type Params } from './events';
 
 /**
  * Page views and declarative click tracking.
@@ -15,7 +15,8 @@ let lastPath: string | undefined;
 let lastUrl: string | undefined;
 
 /** One page_view per real navigation (first load included); a repeat of the same path is ignored. */
-export function trackPageView(path: string) {
+export function trackPageView(rawPath: string) {
+  const path = reportPath(rawPath);
   if (typeof window === 'undefined' || path === lastPath) return;
   const referrer = lastUrl ?? (document.referrer ? stripUrl(document.referrer) : undefined);
   lastPath = path;

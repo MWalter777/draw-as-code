@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('template pages: index → detail → open in the studio', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/home');
   await page.getByTestId('lp-all-templates').click();
   await expect(page).toHaveURL(/\/templates$/, { timeout: 60_000 }); // first visit may compile the route
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Architecture diagram templates');
@@ -20,11 +20,15 @@ test('template pages: index → detail → open in the studio', async ({ page })
 });
 
 test('each language is served with its own <html lang>, canonical and hreflang', async ({ request }) => {
-  const es = await (await request.get('/es', { timeout: 60_000 })).text();
+  const es = await (await request.get('/es/home', { timeout: 60_000 })).text();
   expect(es).toContain('<html lang="es"');
-  expect(es).toContain('<link rel="canonical" href="https://drawascode.com/es"/>');
-  expect(es).toContain('hrefLang="x-default" href="https://drawascode.com"');
-  const en = await (await request.get('/')).text();
+  expect(es).toContain('<link rel="canonical" href="https://drawascode.com/es/home"/>');
+  expect(es).toContain('hrefLang="x-default" href="https://drawascode.com/home"');
+  // The base URL is not a page of its own: guests are redirected to the landing page.
+  const root = await request.get('/', { maxRedirects: 0 });
+  expect(root.status()).toBe(307);
+  expect(root.headers()['location']).toBe('/home');
+  const en = await (await request.get('/home')).text();
   expect(en).toContain('<html lang="en"');
   const studio = await (await request.get('/app', { timeout: 60_000 })).text();
   expect(studio).toContain('<meta name="robots" content="noindex, follow"/>');

@@ -14,7 +14,7 @@ import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
-import { SITE_NAME, absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
+import { HOME_PATH, SITE_NAME, absoluteUrl, homePath, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
 import { LogoMark } from '../LogoMark';
 import { DAC } from '../../i18n/diagramAsCode';
 
@@ -42,14 +42,14 @@ export function landingMetadata(l: Locale): Metadata {
     description: fill(c.metaDesc),
     openGraph: { ...ogBase(l, localePath(l)), title: c.metaTitle, description: c.ogDesc },
     twitter: { card: 'summary_large_image', title: c.metaTitle, description: c.ogDesc },
-    alternates: localizedAlternates(l, '/'),
+    alternates: localizedAlternates(l, HOME_PATH),
   };
 }
 
 /** Structured data for the home page: the site itself and the free web app it offers. */
 function landingJsonLd(l: Locale) {
   const c = LANDING[l];
-  const home = absoluteUrl(localePath(l));
+  const home = absoluteUrl(homePath(l));
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -111,7 +111,7 @@ export function LangLinks({ locale, path = '' }: { locale: Locale; path?: string
   return (
     <span className="lp-lang" aria-label={LANDING[locale].footer.language}>
       {LOCALES.map((l) => (
-        <Link key={l.id} href={`${localePrefix(l.id)}${path || (l.id === 'en' ? '/' : '')}?lang=${l.id}`} hrefLang={l.id} lang={l.id} aria-current={l.id === locale ? 'page' : undefined} className={l.id === locale ? 'on' : ''} data-track="language_changed" data-track-id={`lang_${l.id}`} data-testid={`lp-lang-${l.id}`}>
+        <Link key={l.id} href={`${path ? `${localePrefix(l.id)}${path}` : homePath(l.id)}?lang=${l.id}`} hrefLang={l.id} lang={l.id} aria-current={l.id === locale ? 'page' : undefined} className={l.id === locale ? 'on' : ''} data-track="language_changed" data-track-id={`lang_${l.id}`} data-testid={`lp-lang-${l.id}`}>
           {l.flag}
         </Link>
       ))}
@@ -135,7 +135,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
   const c = LANDING[locale];
   // Wide screens get the left-to-right layout, phones a top-to-bottom one that stays readable.
   const [hero, heroTall, thumbs] = await Promise.all([heroData(locale, 'LR'), heroData(locale, 'TB'), thumbnails(locale)]);
-  const home = localePrefix(locale) || '/';
+  const home = homePath(locale);
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={locale}>
       <ShareRedirect lang={locale} />
@@ -257,7 +257,7 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
               const Icon = STEP_ICONS[i] ?? Play;
               return (
                 <li key={title} className="lp-card relative">
-                  <span className="lp-step-num">{i + 1}</span>
+                  <span className="lp-step-num" aria-hidden="true">{i + 1}</span>
                   <span className="lp-icon"><Icon size={20} /></span>
                   <h3 className="mt-4 text-[16.5px] font-semibold">{title}</h3>
                   <p className="mt-1.5 text-[14.5px] leading-relaxed text-slate-600">{fill(text)}</p>

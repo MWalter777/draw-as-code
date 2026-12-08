@@ -9,9 +9,9 @@ import { encodeShare } from '../../io/share';
 import { templateText, withContentLocale, type Locale } from '../../i18n';
 import { DAC, DAC_EXAMPLE, DAC_TEMPLATES } from '../../i18n/diagramAsCode';
 import { LANDING } from '../../i18n/landing';
-import { absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
+import { absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase, homePath } from '../../seo/site';
 import { templatePath } from '../../seo/templates';
-import { LangLinks, LegalFooterLinks, Logo, localePrefix, studioHref } from './LandingPage';
+import { LangLinks, LegalFooterLinks, Logo, studioHref } from './LandingPage';
 import { LiveDiagram } from './LiveDiagram';
 import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
@@ -77,7 +77,7 @@ function H2({ id, children }: { id?: string; children: ReactNode }) {
 export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
   const c = DAC[locale];
   const nav = LANDING[locale];
-  const home = localePrefix(locale) || '/';
+  const home = homePath(locale);
   // Wide screens get the left-to-right layout, phones a top-to-bottom one that stays readable.
   const [wide, tall] = await Promise.all([exampleData(locale, 'LR'), exampleData(locale, 'TB')]);
   // The example opens in the studio through a share link: the diagram travels in the URL fragment.

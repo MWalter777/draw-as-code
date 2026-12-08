@@ -10,14 +10,14 @@ const named = async (page: Page, name: string) => (await events(page)).filter((e
 
 test('landing: one page_view, tracked CTA, FAQ opening, then the editor', async ({ page }) => {
   // A new browser context: an empty tab session, so this is the visit's landing page.
-  await page.goto('/?utm_source=test&utm_medium=e2e');
+  await page.goto('/home?utm_source=test&utm_medium=e2e');
   await expect.poll(async () => (await named(page, 'page_view')).length).toBe(1);
   await page.waitForTimeout(300);
   const views = await named(page, 'page_view');
   expect(views).toHaveLength(1); // no duplicate page_view (Strict Mode, re-renders)
-  expect(views[0]).toMatchObject({ page_type: 'landing', page_path: '/' });
+  expect(views[0]).toMatchObject({ page_type: 'landing', page_path: '/home' });
   expect(String(views[0].page_location)).not.toContain('utm_'); // query strings are dropped
-  expect(await named(page, 'landing_page_view')).toEqual([expect.objectContaining({ utm_source: 'test', utm_medium: 'e2e', landing_page: '/' })]);
+  expect(await named(page, 'landing_page_view')).toEqual([expect.objectContaining({ utm_source: 'test', utm_medium: 'e2e', landing_page: '/home' })]);
 
   // FAQ: opening counts, closing does not.
   const q = page.locator('#faq summary').first();

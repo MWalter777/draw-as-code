@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Code2, Command, Download, FilePlus2, FileText, Heart, MessageSquarePlus, Languages, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
 import { startTour } from './Tour';
 import { shareUrl } from '../io/share';
@@ -12,14 +12,17 @@ import { useSupport } from '../store/support';
 import { LogoMark } from './LogoMark';
 import { useFeedback } from './FeedbackDialog';
 import { emptyDiagram } from '../model/types';
-import { saveDoc } from '../store/persist';
+import { persistBeforeSwitch } from '../cloud/controller';
+import { CloudStatus } from './cloud/CloudStatus';
+import { AccountButton } from './cloud/Account';
+import { MyProjectsButton } from './cloud/MyProjectsButton';
 import { trackEvent } from '../analytics/events';
 import { diagramSize } from '../analytics/studio';
 
 /** Saves the current diagram (it stays in "Mine") and opens an empty one. */
 export async function newDiagram() {
-  const { diagram, load, toast } = useStore.getState();
-  if (diagram.nodes.length || diagram.edges.length) await saveDoc(diagram).catch(() => {});
+  const { load, toast } = useStore.getState();
+  await persistBeforeSwitch();
   load(emptyDiagram(tr('app.untitled')));
   toast(tr('toast.newDiagram'), 'success');
   trackEvent('diagram_created', { source: 'new_button' });
@@ -56,6 +59,25 @@ export function TopBar() {
   const leftOpen = useStore((s) => s.leftOpen);
   const rightOpen = useStore((s) => s.rightOpen);
   const [more, setMore] = useState(false);
+  const moreBtn = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!more) return;
+    const items = () => [...(menuRef.current?.querySelectorAll<HTMLElement>('[role^=menuitem]') ?? [])].filter((el) => el.getClientRects().length > 0);
+    items()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      const list = items();
+      const i = list.indexOf(document.activeElement as HTMLElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setMore(false); moreBtn.current?.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length]?.focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length]?.focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0]?.focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1]?.focus(); }
+      else if (e.key === 'Tab') setMore(false);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [more]);
   const t = useT();
   const locale = useLocale((s) => s.locale);
   const setLocale = useLocale((s) => s.setLocale);
@@ -76,15 +98,16 @@ export function TopBar() {
   };
 
   const L = ({ children }: { children: React.ReactNode }) => <span className="dac-label">{children}</span>;
-  const run = (f: () => void) => () => { setMore(false); f(); };
+  // Focus goes back to the menu button first, so a dialog opened from the menu returns focus there.
+  const run = (f: () => void) => () => { setMore(false); moreBtn.current?.focus(); f(); };
   const toggleTheme = () => set({ theme: theme === 'dark' ? 'light' : 'dark' });
 
   return (
-    <header className="relative flex h-12 shrink-0 items-center gap-1.5 border-b border-[var(--border)] bg-[var(--panel)] px-2 sm:gap-2 sm:px-3">
+    <header className="relative flex h-12 shrink-0 items-center gap-1 border-b border-[var(--border)] bg-[var(--panel)] px-2 sm:gap-2 sm:px-3">
       <button className="dac-icon-btn dac-only-narrow" onClick={() => set({ leftOpen: !leftOpen, rightOpen: false, codeOpen: false })} title={t('top.library')} aria-label={t('top.library')} aria-pressed={leftOpen} data-testid="toggle-library">
         <PanelLeft size={17} />
       </button>
-      <a href={locale === 'en' ? '/?lang=en' : `/${locale}?lang=${locale}`} className="flex items-center gap-2 rounded-lg pr-1" title={t('common.home')} aria-label={t('common.home')} data-testid="home-link">
+      <a href={locale === 'en' ? '/home?lang=en' : `/${locale}/home?lang=${locale}`} className="flex items-center gap-2 rounded-lg pr-1" title={t('common.home')} aria-label={t('common.home')} data-testid="home-link">
         <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 shadow-sm shadow-indigo-500/30">
           <LogoMark size={23} />
         </div>
@@ -94,6 +117,9 @@ export function TopBar() {
       <span className="dac-hide-narrow min-w-0 max-w-[280px] truncate text-[13px] text-[var(--muted)]" data-testid="doc-title">{name}</span>
 
       <div className="ml-auto flex items-center gap-1">
+        <CloudStatus />
+        <MyProjectsButton />
+        <AccountButton />
         <button className="dac-icon-btn" disabled={!canUndo} onClick={undo} title={t('top.undo')} aria-label={t('top.undo')}><Undo2 size={16} /></button>
         <button className="dac-icon-btn" disabled={!canRedo} onClick={redo} title={t('top.redo')} aria-label={t('top.redo')}><Redo2 size={16} /></button>
         <div className="mx-1 h-5 w-px bg-[var(--border)]" />
@@ -115,11 +141,11 @@ export function TopBar() {
         <button className="dac-btn dac-hide-narrow" onClick={() => useFeedback.getState().openDialog()} title={t('fb.title')} aria-label={t('fb.button')} data-track="feedback_opened" data-track-id="feedback-btn" data-track-section="top_bar" data-testid="feedback-btn"><MessageSquarePlus size={14} /> <L>{t('fb.button')}</L></button>
         <button className="dac-btn dac-hide-narrow dac-support-pill" onClick={() => useSupport.getState().openDialog()} title={t('support.button')} aria-label={t('support.button')} data-track="support_clicked" data-track-id="support-btn" data-track-section="top_bar" data-testid="support-btn"><Heart size={14} fill="currentColor" /> <L>{t('support.short')}</L></button>
         <div className="relative">
-          <button className="dac-icon-btn" onClick={() => setMore(!more)} title={t('top.more')} aria-label={t('top.more')} aria-expanded={more} data-testid="more-btn"><MoreVertical size={17} /></button>
+          <button ref={moreBtn} className="dac-icon-btn" onClick={() => setMore(!more)} title={t('top.more')} aria-label={t('top.more')} aria-haspopup="menu" aria-expanded={more} data-testid="more-btn"><MoreVertical size={17} /></button>
           {more && (
             <>
               <div className="fixed inset-0 z-[69]" onClick={() => setMore(false)} />
-              <div className="dac-menu max-h-[calc(100dvh-64px)] overflow-y-auto" role="menu" data-testid="more-menu">
+              <div ref={menuRef} className="dac-menu max-h-[calc(100dvh-64px)] overflow-y-auto" role="menu" aria-label={t('top.more')} data-testid="more-menu">
                 <button role="menuitem" onClick={run(() => fileRef.current?.click())} data-testid="import-btn"><Upload size={15} /> {t('top.menu.import')}</button>
                 <button role="menuitem" onClick={run(() => set({ repoOpen: true }))} data-testid="repo-btn"><Github size={15} /> {t('top.github')}</button>
                 <button role="menuitem" onClick={run(copyShareLink)} data-testid="share-btn"><Link2 size={15} /> {t('top.menu.share')}</button>

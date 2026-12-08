@@ -51,7 +51,7 @@ test('Spanish studio, phone menu and landing footer open the dialog too', async 
   await page.getByTestId('support-already').click();
   await expect(page.getByTestId('support-dialog')).toBeHidden();
 
-  await page.goto('/es?lang=es');
+  await page.goto('/es/home?lang=es');
   await page.getByTestId('lp-support').scrollIntoViewIfNeeded();
   await page.getByTestId('lp-support').click();
   await expect(page.getByTestId('support-dialog')).toContainText('Apoya draw-as-code');

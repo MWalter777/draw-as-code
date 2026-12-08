@@ -11,10 +11,10 @@ import { encodeShare } from '../../io/share';
 import { groupDoc, groupTitle, shapeDoc, shapeTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { DIAGRAM_TYPES, DIAGRAMS_PATH, DT_UI, diagramTypePath, type DiagramType } from '../../i18n/diagramTypes';
 import { LANDING } from '../../i18n/landing';
-import { absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
+import { absoluteUrl, jsonLd, localePath, localizedAlternates, ogBase, homePath } from '../../seo/site';
 import { templatePath } from '../../seo/templates';
 import { highlight } from './DiagramAsCodePage';
-import { LangLinks, LegalFooterLinks, Logo, localePrefix, studioHref } from './LandingPage';
+import { LangLinks, LegalFooterLinks, Logo, studioHref } from './LandingPage';
 import { LiveDiagram } from './LiveDiagram';
 import { SupportButton, SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
@@ -78,7 +78,7 @@ async function exampleData(l: Locale, dsl: string, direction: 'LR' | 'TB', slug:
 function Shell({ locale, path, children }: { locale: Locale; path: string; children: ReactNode }) {
   const nav = LANDING[locale];
   const u = DT_UI[locale];
-  const home = localePrefix(locale) || '/';
+  const home = homePath(locale);
   return (
     <div className="lp min-h-screen bg-white text-slate-900" lang={locale}>
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md" data-track-section="header">
@@ -142,7 +142,7 @@ export async function DiagramTypePage({ locale, slug }: { locale: Locale; slug: 
   const t = typeBySlug(slug)!;
   const c = t[locale];
   const u = DT_UI[locale];
-  const home = localePrefix(locale) || '/';
+  const home = homePath(locale);
   const path = diagramTypePath(slug);
   const tpl = TEMPLATES.find((x) => x.id === t.example)!;
   const [wide, tall] = await Promise.all([exampleData(locale, tpl.dsl, 'LR', slug), exampleData(locale, tpl.dsl, 'TB', slug)]);
@@ -307,7 +307,7 @@ function cardIcons(t: DiagramType) {
 
 export function DiagramsHubPage({ locale }: { locale: Locale }) {
   const u = DT_UI[locale];
-  const home = localePrefix(locale) || '/';
+  const home = homePath(locale);
   const crumbs = [{ name: u.home, path: home }, { name: u.hub, path: localePath(locale, DIAGRAMS_PATH) }];
   return (
     <Shell locale={locale} path={DIAGRAMS_PATH}>

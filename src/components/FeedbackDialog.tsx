@@ -7,6 +7,7 @@ import { translate, type Locale, type MessageKey } from '../i18n';
 import { useLocale } from '../store/locale';
 import { FEEDBACK_KINDS, FEEDBACK_LIMITS, validateFeedback, type FeedbackKind } from '../feedback/validate';
 import { canCaptureScreen, captureScreen } from '../feedback/capture';
+import { useDialog } from './useDialog';
 
 type Prefill = { kind: FeedbackKind; message: string };
 
@@ -49,10 +50,9 @@ export function FeedbackDialog({ locale }: { locale?: Locale }) {
     setStatus({ s: 'idle' });
     const prefill = useFeedback.getState().prefill;
     if (prefill) { setKind(prefill.kind); setMessage(prefill.message); }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, close]);
+  }, [open]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, close, open);
 
   if (!open) return null;
 
@@ -97,7 +97,7 @@ export function FeedbackDialog({ locale }: { locale?: Locale }) {
 
   return (
     <div className="dac-modal-backdrop" style={hidden ? { visibility: 'hidden' } : undefined} onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="dac-modal w-[480px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-y-auto text-[var(--text)]" role="dialog" aria-modal="true" aria-labelledby="fb-title" data-testid="feedback-dialog">
+      <div className="dac-modal w-[480px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-y-auto text-[var(--text)]" role="dialog" aria-modal="true" aria-labelledby="fb-title" data-testid="feedback-dialog" ref={dialogRef} tabIndex={-1}>
         <div className="flex items-start justify-between gap-3 px-5 pb-2 pt-5">
           <div className="flex items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-sm shadow-indigo-500/30">
@@ -172,7 +172,7 @@ export function FeedbackFooterLink({ locale }: { locale: Locale }) {
   const openDialog = useFeedback((s) => s.openDialog);
   return (
     <>
-      <button type="button" onClick={() => openDialog()} className="inline-flex items-center gap-1 hover:text-slate-800" data-testid="lp-feedback">
+      <button type="button" onClick={() => openDialog()} className="inline-flex min-h-6 items-center gap-1 hover:text-slate-800" data-testid="lp-feedback">
         <MessageSquarePlus size={13} /> {translate(locale, 'fb.button')}
       </button>
       <FeedbackDialog locale={locale} />

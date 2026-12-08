@@ -10,6 +10,7 @@ import { toggleFollow, togglePlay } from './PlaybackBar';
 import { startTour } from './Tour';
 import { uid } from '../model/types';
 import { newDiagram } from './TopBar';
+import { useDialog } from './useDialog';
 import { LOCALES, shapeTitle, templateText } from '../i18n';
 import { useLocale, useT } from '../store/locale';
 import { useSupport } from '../store/support';
@@ -64,12 +65,14 @@ export function CommandPalette() {
   useEffect(() => { if (open) { setQ(''); setIdx(0); setTimeout(() => input.current?.focus(), 10); } }, [open]);
   useEffect(() => setIdx(0), [q]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, () => set({ paletteOpen: false }), open);
   if (!open) return null;
   const run = (c?: Cmd) => { if (!c) return; set({ paletteOpen: false }); c.run(); };
 
   return (
     <div className="dac-modal-backdrop !items-start pt-[14vh]" onMouseDown={(e) => e.target === e.currentTarget && set({ paletteOpen: false })}>
-      <div className="dac-modal w-[560px] max-w-[92vw] overflow-hidden" role="dialog" aria-label={t('top.palette')}>
+      <div className="dac-modal w-[560px] max-w-[92vw] overflow-hidden" role="dialog" aria-modal="true" aria-label={t('top.palette')} ref={dialogRef} tabIndex={-1}>
         <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
           <Search size={16} className="text-[var(--muted)]" />
           <input
@@ -77,6 +80,7 @@ export function CommandPalette() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('cmd.placeholder')}
+            aria-label={t('cmd.placeholder')}
             className="w-full bg-transparent text-[14px] outline-none placeholder:text-[var(--muted)]"
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(i + 1, results.length - 1)); }

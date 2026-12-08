@@ -56,8 +56,10 @@ describe('trackEvent', () => {
 
 describe('page views', () => {
   it('classifies pages in both languages', () => {
-    expect(pageType('/')).toBe('landing');
-    expect(pageType('/es')).toBe('landing');
+    expect(pageType('/home')).toBe('landing');
+    expect(pageType('/es/home')).toBe('landing');
+    // The base URL is the studio for signed-in users (guests are redirected to /home).
+    expect(pageType('/')).toBe('editor');
     expect(pageType('/es/diagrams/bpmn')).toBe('diagram_type');
     expect(pageType('/templates/saga')).toBe('template');
     expect(pageType('/app')).toBe('editor');

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('landing page explains the product and leads into the studio', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/home');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Watch the data flow');
   // The hero diagram is animated: captions change as the flow plays.
   const caption = page.locator('.lp-live-caption').first();
@@ -19,7 +19,7 @@ test('landing page explains the product and leads into the studio', async ({ pag
 
 test('landing page on a phone has no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/home');
   await expect(page.locator('.lp-live-caption:visible')).toContainText('Step', { timeout: 8000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.locator('.lp-window').scrollIntoViewIfNeeded();
@@ -36,7 +36,7 @@ test('old share links on / still open in the studio', async ({ page }) => {
 });
 
 test('landing footer opens the feedback form', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/home');
   await page.getByTestId('lp-feedback').click();
   await expect(page.getByTestId('feedback-dialog')).toBeVisible();
   await page.getByTestId('fb-message').fill('Love it');
@@ -44,7 +44,7 @@ test('landing footer opens the feedback form', async ({ page }) => {
 });
 
 test('landing shows Support in the sticky nav and in a band', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/home');
   await page.getByTestId('lp-support-nav').click();
   await expect(page.getByTestId('support-dialog')).toBeVisible();
   await page.keyboard.press('Escape');

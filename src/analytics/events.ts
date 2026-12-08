@@ -82,11 +82,21 @@ export function stripUrl(url: string): string {
   try { const u = new URL(url); return u.origin + u.pathname; } catch { return url.split(/[?#]/)[0]; }
 }
 
+/** Pages whose address holds a secret (invitation links): analytics is not loaded there at all. */
+export function isPrivatePath(path: string): boolean {
+  return /^\/(invite|auth)(\/|$)/.test(path);
+}
+
+/** Addresses with ids (cloud projects) are reported without the id. */
+export function reportPath(path: string): string {
+  return path.replace(/^\/p\/[^/]+/, '/p/[id]').replace(/^\/invite\/[^/]+/, '/invite/[token]');
+}
+
 /** Kind of page, for grouping reports: landing, template, diagram_type, guide, legal, editor, other. */
 export function pageType(path: string): string {
   const p = path.replace(/^\/es(?=\/|$)/, '') || '/';
-  if (p === '/') return 'landing';
-  if (p === '/app') return 'editor';
+  if (p === '/home') return 'landing';
+  if (p === '/' || p === '/app') return 'editor';
   if (p === '/templates') return 'template_gallery';
   if (p.startsWith('/templates/')) return 'template';
   if (p === '/diagrams') return 'diagram_types';
@@ -96,6 +106,8 @@ export function pageType(path: string): string {
   if (p === '/learn') return 'learn_hub';
   if (p.startsWith('/learn/')) return 'learn_page';
   if (p === '/privacy' || p === '/terms') return 'legal';
+  if (p.startsWith('/p/')) return 'public_project';
+  if (p === '/admin') return 'admin';
   return 'other';
 }
 
@@ -127,7 +139,7 @@ export type TrackStatus = 'sent' | 'no-tag' | 'duplicate' | 'unknown-event' | 's
 export function trackEvent(name: EventName, params: Params = {}): TrackStatus {
   if (typeof window === 'undefined') return 'server';
   if (!EVENT_SET.has(name)) { log(name, params, 'unknown-event'); return 'unknown-event'; }
-  const clean = sanitizeParams({ page_path: location.pathname, locale: document.documentElement.lang || undefined, ...params });
+  const clean = sanitizeParams({ page_path: reportPath(location.pathname), locale: document.documentElement.lang || undefined, ...params });
   const key = name + JSON.stringify(clean);
   const now = Date.now();
   const last = recent.get(key);

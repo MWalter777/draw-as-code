@@ -60,7 +60,7 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md" data-track-section="header">
       <nav className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6" aria-label="Main">
-        <Link href="/" aria-label="draw-as-code home"><Logo /></Link>
+        <Link href="/home" aria-label="draw-as-code home"><Logo /></Link>
         <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 sm:inline">Templates</Link>
         <Link href="/diagram-as-code" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Diagram as code</Link>
         <Link href="/learn" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Learn</Link>
@@ -76,7 +76,7 @@ function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-[13.5px] text-slate-500 sm:flex-row sm:px-6">
         <Logo />
         <div className="flex flex-wrap justify-center gap-5">
-          <Link href="/" className="hover:text-slate-800">Home</Link>
+          <Link href="/home" className="hover:text-slate-800">Home</Link>
           <Link href="/templates" className="hover:text-slate-800">Templates</Link>
           <Link href="/diagram-as-code" className="hover:text-slate-800">Diagram as code</Link>
           <Link href="/learn" className="hover:text-slate-800">Learn</Link>

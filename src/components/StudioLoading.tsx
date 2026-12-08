@@ -8,7 +8,7 @@ export function StudioLoading() {
   return (
     <div className="dac-studio flex h-[100dvh] flex-col bg-[var(--bg)]" aria-busy="true" aria-label={t('common.loadingStudio')} suppressHydrationWarning>
       <div className="flex h-12 items-center gap-2 border-b border-[var(--border)] bg-[var(--panel)] px-3">
-        <a href="/" className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500" aria-label={t('common.home')} suppressHydrationWarning>
+        <a href="/home" className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500" aria-label={t('common.home')} suppressHydrationWarning>
           <LogoMark size={23} />
         </a>
         <span className="text-[14px] font-bold">draw<span className="text-[var(--accent)]">-as-</span>code</span>

@@ -23,6 +23,21 @@ GITHUB_TOKEN=ghp_...           # optional: higher GitHub rate limits / private r
 
 In production (`next build && next start`) the server's own `ANTHROPIC_API_KEY` is **not** shared with visitors unless you set `AI_SERVER_KEY_PUBLIC=1`; otherwise each user pastes their own key. AI routes are rate-limited per IP (`AI_RATE_LIMIT`, default 10 requests/minute), and custom provider URLs must be public `https` addresses (local models such as Ollama work in development only).
 
+## Accounts and cloud storage (optional)
+
+Without configuration the studio runs in guest mode: up to 5 diagrams kept in the browser.
+With Supabase configured, people can sign in with Google or GitHub and save diagrams to
+projects (Free plan: 3 projects, 5 diagrams in Default and 3 in each other project, 2 MB per
+diagram, up to 3 collaborators per project), share public projects read-only, and keep editing
+offline (unsaved changes stay in memory and sync when the connection returns).
+
+* Setup, environment variables and OAuth: [docs/CLOUD_SETUP.md](docs/CLOUD_SETUP.md)
+* Backups and recovery: [docs/BACKUPS.md](docs/BACKUPS.md)
+* Database: `supabase/migrations/`; tests: `npm run test:db` and `npm run test:backup` (Docker)
+* Admin dashboard: `/admin`, only for the account in `ADMIN_EMAIL`
+* Routing: `/` shows the studio to signed-in users and redirects guests to the landing page at `/home`
+* Backend architecture (modular monolith, ready for a NestJS API later): [docs/architecture/future-nestjs-migration.md](docs/architecture/future-nestjs-migration.md); API contract: [docs/architecture/api.md](docs/architecture/api.md)
+
 ## Pages
 
 - `/`: landing page (static, server-rendered; template previews and the animated hero use the same renderer as the app). Old `/#share=...` links are forwarded to the studio.
@@ -43,7 +58,7 @@ In production (`next build && next start`) the server's own `ANTHROPIC_API_KEY` 
 - **Share links:** "Share" copies a link that contains the whole diagram (compressed in the `#` part of the URL, so nothing is uploaded). Whoever opens it gets their own copy.
 - **Export:** PNG (1–4×, transparent), SVG, animated GIF, MP4 (WebM fallback), project JSON, Mermaid, DSL.
 - **Import:** `.dac.json`, draw.io (`.drawio`, compressed or not, multi-page, AWS/Azure/GCP shapes mapped), Mermaid flowcharts, DSL. You can also drop a file anywhere on the window.
-- **Saving:** diagrams autosave to your browser (IndexedDB). See the "Mine" tab.
+- **Saving:** without an account, up to 5 diagrams autosave to your browser (IndexedDB); see the "Mine" tab. With an account (optional), diagrams save to your cloud projects.
 - **Works on tablets and phones:** below 900 px the side panels become drawers (buttons at both ends of the top bar), secondary actions move into a "⋮" menu, the play bar stacks, tapping a node shows a chip that opens its details, and "follow the flow" is on by default on phones.
 
 ## DSL

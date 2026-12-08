@@ -81,7 +81,29 @@ test('choosing which 5 to keep removes only the unticked one, after confirmation
   expect(ids.filter((i) => i.startsWith('seed-'))).toEqual(['seed-0', 'seed-1', 'seed-2', 'seed-3']);
 });
 
+test('"Remove all" in the limit dialog deletes every saved diagram, after confirmation', async ({ page }) => {
+  await seed(page, 5);
+  await page.getByTestId('new-btn').click();
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\nservice web "Web"\n');
+  await expect(page.getByTestId('guest-limit-list')).toBeVisible();
+  await page.getByTestId('guest-keep-none').click();
+  await expect(page.locator('[data-testid="guest-keep"]:checked')).toHaveCount(0);
+  // "Keep the first 5" puts the default choice back.
+  await page.getByTestId('guest-keep-first').click();
+  await expect(page.locator('[data-testid="guest-keep"]:checked')).toHaveCount(5);
+  await page.getByTestId('guest-keep-none').click();
+  await expect(page.getByTestId('guest-limit-apply')).toBeDisabled();
+  await page.getByTestId('guest-limit-confirm').check();
+  await page.getByTestId('guest-limit-apply').click();
+  await expect(page.getByTestId('guest-limit-done')).toBeVisible();
+  expect(await stored(page)).toEqual([]);
+});
+
 test('account pages are hidden without configuration', async ({ page }) => {
+  expect((await page.goto('/projects'))?.status()).toBe(404);
+  expect((await page.goto('/reports/123e4567-e89b-42d3-a456-426614174000'))?.status()).toBe(404);
   expect((await page.goto('/admin'))?.status()).toBe(404);
   expect((await page.goto('/p/123e4567-e89b-42d3-a456-426614174000'))?.status()).toBe(404);
   expect((await page.goto('/invite/abcdefghijklmnopqrstuvwxyz'))?.status()).toBe(404);

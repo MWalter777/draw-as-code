@@ -70,10 +70,55 @@ export interface Collaborator {
   expiresAt: string | null;
 }
 
+/** One part of a report: a subtitle, a short description, free text and an optional diagram. */
+export interface ReportSection {
+  id: string;
+  heading: string;
+  description: string;
+  /** Plain text: blank lines split paragraphs, lines starting with "- " are bullets. */
+  body: string;
+  /** A copy of a diagram taken when it was added (readers need no access to its project). */
+  diagram: Diagram | null;
+  /** The cloud diagram it was copied from, to refresh the copy later; null for none. */
+  diagramSourceId: string | null;
+}
+
+export interface ReportContent {
+  subtitle: string;
+  sections: ReportSection[];
+  footer: string;
+}
+
+/** 'reader' = someone else's public report. */
+export type ReportRole = 'owner' | 'editor' | 'viewer' | 'reader';
+
+export interface ReportMeta {
+  id: string;
+  title: string;
+  visibility: Visibility;
+  role: ReportRole;
+  ownerEmail: string | null;
+  sizeBytes: number;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CloudReport extends ReportMeta {
+  content: ReportContent;
+}
+
+/** Same as InvitationCheck, for a report invitation. */
+export interface ReportInvitationCheck {
+  status: InvitationCheck['status'];
+  invitedEmail: string | null;
+  reportTitle: string | null;
+}
+
 /** Error codes the API returns in `{ error }`. */
 export type CloudErrorCode =
   | 'unauthenticated' | 'forbidden' | 'not_found' | 'invalid' | 'too_large'
-  | 'project_limit' | 'diagram_limit' | 'collaborator_limit' | 'default_project'
+  | 'project_limit' | 'diagram_limit' | 'collaborator_limit' | 'default_project' | 'report_limit'
   | 'invitation_invalid' | 'id_taken' | 'conflict' | 'terms_required'
   | 'db_unavailable' | 'not_configured' | 'server_error';
 

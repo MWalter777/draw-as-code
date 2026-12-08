@@ -20,14 +20,14 @@ export interface BackgroundDoc { id: string; name: string; status: SyncStatus }
 
 export type CloudDialog =
   | null
-  | { kind: 'signin'; reason?: 'save' | 'migrate' }
+  | { kind: 'signin'; reason?: 'save' | 'migrate'; next?: string }
   | { kind: 'terms' }
   | { kind: 'migrate' }
   | { kind: 'guestLimit' }
   | { kind: 'projects' }
   | { kind: 'collaborators'; projectId: string }
   | { kind: 'account' }
-  | { kind: 'move'; reason: 'full' };
+  | { kind: 'move'; reason: 'full' | 'copy' };
 
 interface CloudState {
   auth: AuthState;

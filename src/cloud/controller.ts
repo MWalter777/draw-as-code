@@ -5,6 +5,7 @@
  *  - signed-in users: the cloud, through /api/cloud. Their unsaved changes live only in memory
  *    (SyncEngine): never in browser storage, so the guest storage is not an offline cache.
  */
+import { isPrivateSource } from './shareLink';
 import { createBrowserClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cloudEnabled, SUPABASE_KEY, SUPABASE_URL, TERMS_VERSION, type AuthProvider } from './config';
@@ -15,6 +16,8 @@ import { hasRoom, projectById, useCloud, writableProjects, type BackgroundDoc } 
 import { GUEST_DIAGRAM_LIMIT } from './limits';
 import { listDocs, saveDoc } from '../store/persist';
 import { useStore, type Origin } from '../store/diagram';
+import { cloudText } from '../i18n/cloud';
+import { useLocale } from '../store/locale';
 import type { Diagram } from '../model/types';
 
 let client: SupabaseClient | null = null;
@@ -128,12 +131,22 @@ export async function acceptTerms() {
 /* ------------------------------------------------------------------ health and tabs */
 
 /** Starts health polling and cross-tab messages for signed-in users. Returns a cleanup function. */
+/** Viewers and readers of someone else's public diagram cannot change it at all. */
+function syncReadOnly() {
+  const role = useCloud.getState().active?.role;
+  const on = role === 'viewer' || role === 'reader';
+  const st = useStore.getState();
+  if (st.readOnly !== on) st.setReadOnly(on, cloudText(useLocale.getState().locale, 'ro.blocked'));
+}
+
 export function startCloudRuntime(): () => void {
+  syncReadOnly();
+  const unsubReadOnly = useCloud.subscribe(syncReadOnly);
   const onBeforeUnload = (e: BeforeUnloadEvent) => {
     if (anyUnsynced() || (useCloud.getState().guestBlocked && guestEdited)) { e.preventDefault(); e.returnValue = ''; }
   };
   window.addEventListener('beforeunload', onBeforeUnload);
-  if (!signedIn()) return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  if (!signedIn()) return () => { unsubReadOnly(); window.removeEventListener('beforeunload', onBeforeUnload); };
 
   monitor = new HealthMonitor({
     fetch: (...a) => fetch(...a),
@@ -368,6 +381,12 @@ export function retrySaving() {
 
 /** The open diagram, as a new copy in a project the user can edit (from view-only or a conflict). */
 export function saveAsCopy(projectId?: string) {
+  const a = useCloud.getState().active;
+  // A copy of a private diagram goes only where the user chooses: never silently into a public project.
+  if (!projectId && isPrivateSource(a, projectById(a?.projectId ?? '')?.visibility)) {
+    set({ dialog: { kind: 'move', reason: 'copy' } });
+    return;
+  }
   const d = useStore.getState().diagram;
   if (projectId) set({ projectId });
   adoptAsNew({ ...d, name: d.name }, true);

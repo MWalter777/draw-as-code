@@ -5,10 +5,10 @@
  * to core records here: nothing outside this folder sees a Supabase type or column name.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Collaborator, DiagramMeta, InvitationCheck, ProjectRole } from '../../contracts/dto';
+import type { Collaborator, DiagramMeta, InvitationCheck, ProjectRole, ReportInvitationCheck, ReportMeta, ReportRole } from '../../contracts/dto';
 import type {
   AccountAdmin, AccountRepository, DatabaseProbe, DiagramRecord, DiagramRepository, MembershipRepository,
-  ProjectRecord, ProjectRepository, SaveStatus,
+  ProjectRecord, ProjectRepository, ReportRecord, ReportRepository, SaveStatus,
 } from '../../modules/ports';
 import { fail } from '../../modules/shared/errors';
 import { fromDb, must } from './errors';
@@ -137,6 +137,96 @@ export class SupabaseMembershipRepository implements MembershipRepository {
     const rows = must(await this.sb.rpc('check_project_invitation', { p_token: token })) as { status: InvitationCheck['status']; invited_email: string | null; project_name: string | null }[];
     const r = rows?.[0];
     return r ? { status: r.status, invitedEmail: r.invited_email, projectName: r.project_name } : { status: 'invalid', invitedEmail: null, projectName: null };
+  }
+}
+
+const toCollaborator = (r: Record<string, string | null>): Collaborator => ({
+  kind: r.kind as Collaborator['kind'], userId: r.user_id, invitationId: r.invitation_id, email: r.email ?? '',
+  role: r.role as Collaborator['role'], createdAt: r.created_at ?? '', expiresAt: r.expires_at,
+});
+
+interface ReportRow { id: string; title: string; visibility: 'public' | 'private'; owner_id: string; content: unknown; version: number; created_at: string; updated_at: string }
+
+export class SupabaseReportRepository implements ReportRepository {
+  constructor(private sb: SupabaseClient) {}
+
+  async listMine(): Promise<ReportMeta[]> {
+    const rows = (must(await this.sb.rpc('my_reports')) ?? []) as { id: string; title: string; visibility: 'public' | 'private'; role: ReportRole; owner_email: string | null; size_bytes: number; version: number; created_at: string; updated_at: string }[];
+    return rows.map((r) => ({ id: r.id, title: r.title, visibility: r.visibility, role: r.role, ownerEmail: r.owner_email, sizeBytes: r.size_bytes, version: r.version, createdAt: r.created_at, updatedAt: r.updated_at }));
+  }
+
+  async find(id: string): Promise<ReportRecord | null> {
+    const r = must(await this.sb.from('reports').select('id, title, visibility, owner_id, content, version, created_at, updated_at').eq('id', id).maybeSingle()) as ReportRow | null;
+    if (!r) return null;
+    const role = (must(await this.sb.rpc('report_role', { p_report: id })) as ReportRole | null) ?? 'reader';
+    return {
+      id: r.id, title: r.title, visibility: r.visibility, role, ownerId: r.owner_id, ownerEmail: null,
+      sizeBytes: new TextEncoder().encode(JSON.stringify(r.content)).length, version: r.version, createdAt: r.created_at, updatedAt: r.updated_at, content: r.content,
+    };
+  }
+
+  async create(input: Parameters<ReportRepository['create']>[0]) {
+    const { error } = await this.sb.from('reports').insert({ id: input.id, owner_id: input.ownerId, title: input.title, visibility: input.visibility, content: input.content });
+    if (!error) return { created: true };
+    if (error.code === '23505') {
+      // A retry of the same request: fine if that report is the caller's.
+      const existing = await this.find(input.id);
+      if (existing?.ownerId === input.ownerId) return { created: false };
+      throw fail('id_taken');
+    }
+    throw fromDb(error);
+  }
+
+  async save(input: Parameters<ReportRepository['save']>[0]) {
+    const r = must(await this.sb.rpc('save_report', { p_id: input.id, p_base_version: input.baseVersion, p_mutation_id: input.mutationId, p_title: input.title, p_content: input.content }).single()) as
+      { status: string; version: number | null; updated_at: string | null };
+    const known: SaveStatus[] = ['saved', 'duplicate', 'conflict', 'not_found', 'forbidden'];
+    return { status: known.includes(r.status as SaveStatus) ? (r.status as SaveStatus) : 'forbidden', version: r.version, updatedAt: r.updated_at };
+  }
+
+  async setVisibility(id: string, visibility: 'public' | 'private') {
+    return !!must(await this.sb.from('reports').update({ visibility }).eq('id', id).select('id'))?.length;
+  }
+
+  async remove(id: string) {
+    return !!must(await this.sb.from('reports').delete().eq('id', id).select('id'))?.length;
+  }
+
+  async collaborators(id: string) {
+    return ((must(await this.sb.rpc('report_collaborators', { p_report: id })) ?? []) as Record<string, string | null>[]).map(toCollaborator);
+  }
+
+  async createInvitation(input: Parameters<ReportRepository['createInvitation']>[0]) {
+    const { error } = await this.sb.from('report_invitations').insert({ report_id: input.reportId, email: input.email, role: input.role, token_hash: input.tokenHash, invited_by: input.invitedBy });
+    if (error?.code === '23505') return 'already_invited' as const;
+    if (error) throw fromDb(error);
+    return 'created' as const;
+  }
+
+  async changeRole(reportId: string, userId: string, role: 'viewer' | 'editor') {
+    return !!must(await this.sb.from('report_members').update({ role }).eq('report_id', reportId).eq('user_id', userId).select('user_id'))?.length;
+  }
+
+  async removeMember(reportId: string, userId: string) {
+    return !!must(await this.sb.from('report_members').delete().eq('report_id', reportId).eq('user_id', userId).select('user_id'))?.length;
+  }
+
+  async revokeInvitation(reportId: string, invitationId: string, at: Date) {
+    return !!must(await this.sb.from('report_invitations').update({ revoked_at: at.toISOString() }).eq('report_id', reportId).eq('id', invitationId).is('accepted_at', null).select('id'))?.length;
+  }
+
+  async renewInvitation(reportId: string, invitationId: string, tokenHash: string) {
+    return (must(await this.sb.rpc('renew_report_invitation', { p_report: reportId, p_invitation: invitationId, p_token_hash: tokenHash })) as string | null) ?? null;
+  }
+
+  async accept(token: string) {
+    return must(await this.sb.rpc('accept_report_invitation', { p_token: token })) as string;
+  }
+
+  async check(token: string): Promise<ReportInvitationCheck> {
+    const rows = must(await this.sb.rpc('check_report_invitation', { p_token: token })) as { status: ReportInvitationCheck['status']; invited_email: string | null; report_title: string | null }[];
+    const r = rows?.[0];
+    return r ? { status: r.status, invitedEmail: r.invited_email, reportTitle: r.report_title } : { status: 'invalid', invitedEmail: null, reportTitle: null };
   }
 }
 

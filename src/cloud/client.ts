@@ -1,5 +1,5 @@
 /** Browser-side calls to /api/cloud. Every failure becomes a CloudError with a kind the UI can act on. */
-import type { CloudDiagram, CloudErrorCode, CloudProject, Collaborator, InvitationCheck, Visibility, Workspace } from './types';
+import type { CloudDiagram, CloudErrorCode, CloudProject, CloudReport, Collaborator, InvitationCheck, ReportContent, ReportInvitationCheck, ReportMeta, Visibility, Workspace } from './types';
 import type { Diagram } from '../model/types';
 
 /**
@@ -69,5 +69,25 @@ export const cloudApi = {
     call<{ status: 'saved' | 'duplicate'; version: number; updatedAt: string; sizeBytes: number }>('PUT', `/api/cloud/diagrams/${req.id}`, req),
   deleteDiagram: (id: string) => call<{ ok: true }>('DELETE', `/api/cloud/diagrams/${id}`),
   deleteAccount: () => call<{ ok: true }>('DELETE', '/api/cloud/account?confirm=DELETE'),
+};
+
+const R = '/api/cloud/reports';
+export const reportApi = {
+  list: () => call<{ reports: ReportMeta[] }>('GET', R),
+  get: (id: string) => call<{ report: CloudReport }>('GET', `${R}/${id}`),
+  create: (req: { id: string; title: string; visibility: Visibility; content: ReportContent }) => call<{ report: CloudReport }>('POST', R, req),
+  save: (id: string, req: { baseVersion: number; mutationId: string; title: string; content: ReportContent }) =>
+    call<{ status: 'saved' | 'duplicate'; version: number; updatedAt: string; sizeBytes: number }>('PUT', `${R}/${id}`, req),
+  setVisibility: (id: string, visibility: Visibility) => call<{ ok: true }>('PATCH', `${R}/${id}`, { visibility }),
+  remove: (id: string) => call<{ ok: true }>('DELETE', `${R}/${id}`),
+  collaborators: (id: string) => call<{ collaborators: Collaborator[] }>('GET', `${R}/${id}/collaborators`),
+  invite: (id: string, email: string, role: 'viewer' | 'editor') => call<{ inviteUrl: string }>('POST', `${R}/${id}/collaborators`, { email, role }),
+  setRole: (id: string, userId: string, role: 'viewer' | 'editor') => call<{ ok: true }>('PATCH', `${R}/${id}/collaborators`, { userId, role }),
+  removeMember: (id: string, userId: string) => call<{ ok: true }>('DELETE', `${R}/${id}/collaborators?member=${userId}`),
+  leave: (id: string) => call<{ ok: true }>('DELETE', `${R}/${id}/collaborators?leave=1`),
+  renewInvitation: (id: string, invitationId: string) => call<{ inviteUrl: string; email: string }>('PUT', `${R}/${id}/collaborators`, { invitationId }),
+  revokeInvitation: (id: string, invitationId: string) => call<{ ok: true }>('DELETE', `${R}/${id}/collaborators?invitation=${invitationId}`),
+  checkInvitation: (token: string) => call<ReportInvitationCheck>('POST', '/api/cloud/report-invitations/check', { token }),
+  acceptInvitation: (token: string) => call<{ reportId: string }>('POST', '/api/cloud/report-invitations/accept', { token }),
 };
 export type CloudApi = typeof cloudApi;

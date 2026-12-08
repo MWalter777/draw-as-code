@@ -19,7 +19,7 @@ export const fail = (code: CloudErrorCode, extra: Record<string, unknown> = {}) 
 /** Part of the API contract: which HTTP status each error code is sent with. */
 export const HTTP_STATUS: Readonly<Record<CloudErrorCode, number>> = {
   unauthenticated: 401, forbidden: 403, not_found: 404, invalid: 400, too_large: 413,
-  project_limit: 409, diagram_limit: 409, collaborator_limit: 409, default_project: 409,
+  project_limit: 409, diagram_limit: 409, report_limit: 409, collaborator_limit: 409, default_project: 409,
   invitation_invalid: 400, id_taken: 409, conflict: 409, terms_required: 428,
   db_unavailable: 503, not_configured: 503, server_error: 500,
 };

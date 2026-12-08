@@ -54,6 +54,8 @@ export function GuestLimitDialog({ onClose }: { onClose: () => void }) {
     setConfirmed(false);
     return n;
   });
+  const keepFirst = () => { setKeep(new Set(rows.slice(0, GUEST_DIAGRAM_LIMIT).map((r) => r.id))); setConfirmed(false); };
+  const keepNone = () => { setKeep(new Set()); setConfirmed(false); };
   const download = async (id: string) => {
     if (id === CURRENT) return downloadDiagram(current);
     const d = await loadDoc(id);
@@ -82,6 +84,10 @@ export function GuestLimitDialog({ onClose }: { onClose: () => void }) {
       ) : (
         <>
           <p className="mb-3 text-[13px] leading-relaxed text-[var(--muted)]">{ct('gl.body', { max: GUEST_DIAGRAM_LIMIT })}</p>
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            <button className="dac-btn !h-8 text-[12px]" onClick={keepFirst} data-testid="guest-keep-first">{ct('gl.keepFirst', { max: GUEST_DIAGRAM_LIMIT })}</button>
+            <button className="dac-btn !h-8 text-[12px] hover:!text-rose-600" onClick={keepNone} data-testid="guest-keep-none">{ct('gl.removeAll')}</button>
+          </div>
           <ul className="mb-3 grid gap-1.5" data-testid="guest-limit-list">
             {rows.map((r) => {
               const on = keep.has(r.id);

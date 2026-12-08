@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Code2, Command, Download, FilePlus2, FileText, Heart, MessageSquarePlus, Languages, ShieldCheck, Github, GraduationCap, Link2, Moon, MoreVertical, PanelLeft, PanelRight, Redo2, Sparkles, Sun, Undo2, Upload, Wand2 } from 'lucide-react';
 import { startTour } from './Tour';
 import { shareUrl } from '../io/share';
+import { useCloud } from '../cloud/store';
+import { shareLinkFor } from '../cloud/shareLink';
 import { useStore } from '../store/diagram';
 import { runAutoLayout } from '../store/actions';
 import { importAny } from '../io/importAny';
@@ -15,7 +17,6 @@ import { emptyDiagram } from '../model/types';
 import { persistBeforeSwitch } from '../cloud/controller';
 import { CloudStatus } from './cloud/CloudStatus';
 import { AccountButton } from './cloud/Account';
-import { MyProjectsButton } from './cloud/MyProjectsButton';
 import { trackEvent } from '../analytics/events';
 import { diagramSize } from '../analytics/studio';
 
@@ -85,6 +86,21 @@ export function TopBar() {
   const copyShareLink = async () => {
     const { diagram, toast } = useStore.getState();
     trackEvent('share_button_clicked', { section: 'top_bar' });
+    const { active, workspace } = useCloud.getState();
+    const project = workspace?.projects.find((p) => p.id === active?.projectId);
+    const link = shareLinkFor(active, project?.visibility, location.origin);
+    if (link.kind === 'not_saved') { toast(t('toast.linkNotSaved'), 'info'); return; }
+    if (link.kind === 'cloud') {
+      // A link to the saved diagram: access is checked when it is opened (no content in the URL).
+      try {
+        await navigator.clipboard.writeText(link.url);
+        trackEvent('share_link_copied', { method: 'clipboard' });
+        toast(link.visibility === 'private' ? t('toast.linkPrivate') : t('toast.linkPublic', { name: project?.name ?? '' }), link.visibility === 'private' ? 'success' : 'info');
+      } catch {
+        toast(t('toast.clipboardFail'), 'error');
+      }
+      return;
+    }
     const url = shareUrl(diagram);
     trackEvent('share_link_created', { size_kb: Math.round(url.length / 100) / 10, ...diagramSize() });
     try {
@@ -118,7 +134,6 @@ export function TopBar() {
 
       <div className="ml-auto flex items-center gap-1">
         <CloudStatus />
-        <MyProjectsButton />
         <AccountButton />
         <button className="dac-icon-btn" disabled={!canUndo} onClick={undo} title={t('top.undo')} aria-label={t('top.undo')}><Undo2 size={16} /></button>
         <button className="dac-icon-btn" disabled={!canRedo} onClick={redo} title={t('top.redo')} aria-label={t('top.redo')}><Redo2 size={16} /></button>

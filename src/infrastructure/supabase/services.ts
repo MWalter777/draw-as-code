@@ -3,7 +3,7 @@ import type { CloudServices } from '../../modules/ports';
 import { authFromClaims, type AuthContext } from '../../modules/shared/auth';
 import { entitlementsFor } from '../../modules/plans/entitlements';
 import {
-  SupabaseAccountAdmin, SupabaseAccountRepository, SupabaseDiagramRepository, SupabaseMembershipRepository, SupabaseProjectRepository,
+  SupabaseAccountAdmin, SupabaseAccountRepository, SupabaseDiagramRepository, SupabaseMembershipRepository, SupabaseProjectRepository, SupabaseReportRepository,
 } from './repositories';
 
 /**
@@ -16,6 +16,7 @@ export function createSupabaseServices(sb: SupabaseClient, opts: { service: Supa
     projects: new SupabaseProjectRepository(sb),
     diagrams: new SupabaseDiagramRepository(sb),
     memberships: new SupabaseMembershipRepository(sb),
+    reports: new SupabaseReportRepository(sb),
     accounts: new SupabaseAccountRepository(sb),
     accountAdmin: opts.service ? new SupabaseAccountAdmin(opts.service) : null,
     termsVersion: opts.termsVersion,

@@ -92,6 +92,24 @@ export function parseRemoveCollaborator(q: { member?: string | null; invitation?
   throw fail('invalid');
 }
 
+/** POST /api/cloud/reports. `id` is chosen by the client so retries are idempotent; `content` is validated by the reports module. */
+export interface CreateReportRequest { id: string; title: string; visibility: Visibility; content: unknown }
+export const parseCreateReport = (b: Json): CreateReportRequest => ({
+  id: uuid(b.id), title: text(b.title, 200, 'title'), visibility: visibility(b.visibility ?? 'private'), content: b.content,
+});
+
+/** PUT /api/cloud/reports/:id */
+export interface SaveReportRequest { baseVersion: number; mutationId: string; title: string; content: unknown }
+export function parseSaveReport(b: Json): SaveReportRequest {
+  const base = Number(b.baseVersion);
+  if (!Number.isInteger(base) || base < 1) throw fail('invalid', { field: 'baseVersion' });
+  return { baseVersion: base, mutationId: uuid(b.mutationId, 'mutationId'), title: text(b.title, 200, 'title'), content: b.content };
+}
+
+/** PATCH /api/cloud/reports/:id (owner) */
+export interface UpdateReportRequest { visibility: Visibility }
+export const parseUpdateReport = (b: Json): UpdateReportRequest => ({ visibility: visibility(b.visibility) });
+
 /** POST /api/cloud/invitations/accept */
 export interface AcceptInvitationRequest { token: string }
 export function parseAcceptInvitation(b: Json): AcceptInvitationRequest {

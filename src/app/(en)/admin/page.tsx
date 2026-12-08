@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } };
 
 const PER_PAGE = 25;
-const TABS = ['overview', 'users', 'projects', 'teams', 'diagrams'] as const;
+const TABS = ['overview', 'users', 'projects', 'teams', 'diagrams', 'reports'] as const;
 type Tab = (typeof TABS)[number];
 
 const fmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
@@ -80,7 +80,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </>
     );
   } else {
-    const fn = tab === 'projects' ? 'admin_projects' : tab === 'teams' ? 'admin_teams' : 'admin_diagrams';
+    const fn = tab === 'projects' ? 'admin_projects' : tab === 'teams' ? 'admin_teams' : tab === 'reports' ? 'admin_reports' : 'admin_diagrams';
     const { data, error } = await sb.rpc(fn, { p_limit: PER_PAGE, p_offset: (page - 1) * PER_PAGE });
     const rows = (data ?? []) as Record<string, string | number | boolean | null>[];
     const total = Number(rows[0]?.total ?? 0);
@@ -104,6 +104,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 : r.status === 'pending'
                   ? <span key="rm" className="inline-flex flex-wrap items-start gap-1.5"><CopyInviteButton id={String(r.invitation_id)} /><RemoveButton target={{ kind: 'invitation', id: String(r.invitation_id) }} removed={false} label="Revoke" confirmText="Revoke this invitation?" /></span>
                   : <RemoveButton key="rm" target={{ kind: 'invitation', id: String(r.invitation_id) }} removed={false} label="Revoke" confirmText="Revoke this invitation?" disabledReason="Only pending invitations can be revoked." />])} />
+        ) : tab === 'reports' ? (
+          <Table head={['Report', 'Owner', 'Visibility', 'JSON size', 'Team', 'Created', 'Updated', 'Status', '', '']}
+            removed={rows.map((r) => !!r.deleted_at)}
+            rows={rows.map((r) => [String(r.title), String(r.owner_email ?? '—'), String(r.visibility), formatBytes(Number(r.size_bytes)), String(r.members), when(r.created_at as string), when(r.updated_at as string),
+              r.deleted_at ? `removed ${when(r.deleted_at as string)}` : 'active',
+              <a key="open" className="text-indigo-700 underline" href={`/admin/reports/${r.id}`} target="_blank" rel="noopener">Read</a>,
+              <RemoveButton key="rm" target={{ kind: 'report', id: String(r.id) }} removed={!!r.deleted_at} label="Remove report" confirmText="Remove this report for its owner and team?" />])} />
         ) : (
           <Table head={['Diagram', 'Project', 'Project owner', 'Visibility (from project)', 'JSON size', 'Created', 'Updated', 'Status', '', '']}
             removed={rows.map((r) => !!r.deleted_at)}

@@ -15,6 +15,7 @@ export type AdminTarget =
   | { kind: 'user'; id: string }
   | { kind: 'project'; id: string }
   | { kind: 'diagram'; id: string }
+  | { kind: 'report'; id: string }
   | { kind: 'member'; projectId: string; userId: string }
   | { kind: 'invitation'; id: string };
 
@@ -30,6 +31,7 @@ const MESSAGES: Record<string, string> = {
   DQ003: 'That project already has 3 collaborators.',
   DQ004: 'A Default project is removed only together with its user.',
   DQ008: 'Restore the project or the user it belongs to first.',
+  DQ009: 'The owner already has 5 reports. Remove one first.',
   P0002: 'Not found.',
 };
 
@@ -84,6 +86,9 @@ export async function setRemoved(target: AdminTarget, removed: boolean): Promise
       break;
     case 'diagram':
       ({ error } = await sb.rpc('admin_set_diagram_deleted', { p_id: target.id, p_deleted: removed }));
+      break;
+    case 'report':
+      ({ error } = await sb.rpc('admin_set_report_deleted', { p_id: target.id, p_deleted: removed }));
       break;
     case 'member':
       ({ error } = await sb.rpc('admin_set_member_deleted', { p_project: target.projectId, p_user: target.userId, p_deleted: removed }));

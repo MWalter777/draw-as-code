@@ -35,7 +35,7 @@ describe('architecture', () => {
   });
 
   it('only infrastructure and the server adapter import the Supabase SDK', () => {
-    const allowed = /^src[\\/](infrastructure|server)[\\/]|^src[\\/]middleware\.ts$|^src[\\/]cloud[\\/]controller\.ts$|^src[\\/]app[\\/]\(en\)[\\/](admin|p)[\\/]/;
+    const allowed = /^src[\\/](infrastructure|server)[\\/]|^src[\\/]middleware\.ts$|^src[\\/]cloud[\\/](controller|session)\.ts$|^src[\\/]app[\\/]\(en\)[\\/](admin|p)[\\/]/;
     const bad = files('src').filter((f) => imports(f).some((i) => i.startsWith('@supabase/')) && !allowed.test(f));
     expect(bad).toEqual([]);
   });

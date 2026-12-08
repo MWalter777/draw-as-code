@@ -11,7 +11,8 @@ const KEY = 'dac:lang';
  * <html lang> comes from the server. Null in the studio (/app), which follows the saved choice.
  */
 function pageLocale(): Locale | null {
-  if (typeof location === 'undefined' || location.pathname.startsWith('/app')) return null;
+  // The studio and the signed-in pages (workspace, reports, invitations) follow the saved choice.
+  if (typeof location === 'undefined' || /^\/(app|projects|reports|invite)(\/|$)/.test(location.pathname)) return null;
   return /^\/es(\/|$)/.test(location.pathname) ? 'es' : 'en';
 }
 

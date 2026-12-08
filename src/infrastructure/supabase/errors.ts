@@ -18,7 +18,10 @@ export function fromDb(e: PgError | null | undefined): AppError {
     case 'DQ005': return fail('invalid');
     case 'DQ006': return fail('invitation_invalid');
     case 'DQ007': return fail('id_taken');
-    case '23514': return msg.includes('diagram_max_size') ? fail('too_large', { limit: PLANS.free.maxDiagramBytes }) : fail('invalid');
+    case 'DQ009': return fail('report_limit');
+    case '23514':
+      if (msg.includes('report_max_size')) return fail('too_large', { limit: PLANS.free.maxReportBytes });
+      return msg.includes('diagram_max_size') ? fail('too_large', { limit: PLANS.free.maxDiagramBytes }) : fail('invalid');
     case '23503': return fail('not_found');
     case '22P02': case '23502': case '22001': return fail('invalid');
     case '42501': return fail('forbidden');

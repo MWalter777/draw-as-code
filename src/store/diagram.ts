@@ -41,8 +41,16 @@ interface State {
   /** Small screens: the shapes/templates drawer and the inspector/flows drawer. */
   leftOpen: boolean;
   rightOpen: boolean;
+  /**
+   * View-only document (a project shared with the "viewer" role, or someone else's public
+   * diagram): every edit is refused, so nothing can change on screen that could not be saved.
+   */
+  readOnly: boolean;
+  /** Shown (at most every few seconds) when an edit is refused. */
+  readOnlyNotice: string;
 
   load: (d: Diagram, origin?: Origin) => void;
+  setReadOnly: (on: boolean, notice?: string) => void;
   update: (fn: (d: Diagram) => Diagram, opts?: UpdateOpts) => void;
   checkpoint: () => void;
   undo: () => void;
@@ -94,6 +102,8 @@ export const useStore = create<State>((set, get) => ({
   repoOpen: false,
   leftOpen: false,
   rightOpen: false,
+  readOnly: false,
+  readOnlyNotice: 'This diagram is view only.',
 
   load: (d, origin = 'load') =>
     set((s) => ({
@@ -107,8 +117,11 @@ export const useStore = create<State>((set, get) => ({
       recording: false,
     })),
 
+  setReadOnly: (on, notice) => set((s) => ({ readOnly: on, readOnlyNotice: notice ?? s.readOnlyNotice, ...(on ? { recording: false, selection: s.selection } : {}) })),
+
   update: (fn, opts = {}) => {
     const s = get();
+    if (s.readOnly) { refuse(s); return; }
     const next = normalize(fn(s.diagram));
     if (next === s.diagram) return;
     let past = s.past;
@@ -131,12 +144,14 @@ export const useStore = create<State>((set, get) => ({
 
   undo: () => {
     const s = get();
+    if (s.readOnly) return;
     const prev = s.past[s.past.length - 1];
     if (!prev) return;
     set({ diagram: prev, past: s.past.slice(0, -1), future: [s.diagram, ...s.future], origin: 'panel', revision: s.revision + 1 });
   },
   redo: () => {
     const s = get();
+    if (s.readOnly) return;
     const next = s.future[0];
     if (!next) return;
     set({ diagram: next, past: [...s.past, s.diagram], future: s.future.slice(1), origin: 'panel', revision: s.revision + 1 });
@@ -164,6 +179,15 @@ export const useStore = create<State>((set, get) => ({
     setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), kind === 'error' ? 6000 : 3200);
   },
 }));
+
+let lastRefusal = 0;
+/** One notice per few seconds, however many edits are refused (a drag makes dozens). */
+function refuse(s: State) {
+  const now = Date.now();
+  if (now - lastRefusal < 4000) return;
+  lastRefusal = now;
+  s.toast(s.readOnlyNotice, 'info');
+}
 
 function safeGet(k: string): string | null {
   try { return localStorage.getItem(k); } catch { return null; }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { AccountNav } from '../site/AccountNav';
 import { ABOUT, PRIVACY, TERMS, type LegalDoc } from '../../i18n/legal';
 import type { Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
@@ -31,6 +32,7 @@ export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
         <nav className="mx-auto flex h-14 max-w-3xl items-center gap-4 px-4 sm:px-6">
           <Link href={home} className="flex items-center gap-1.5 text-[14px] text-slate-600 hover:text-slate-900"><ArrowLeft size={16} /> draw-as-code</Link>
           <span className="ml-auto"><LangLinks locale={locale} path={`/${kind}`} /></span>
+          <AccountNav locale={locale} />
           <Link href={studioHref(locale)} className="lp-btn lp-btn-primary !h-9" data-track="primary_cta_clicked" data-track-id="nav_open_studio">{c.footer.studio}</Link>
         </nav>
       </header>

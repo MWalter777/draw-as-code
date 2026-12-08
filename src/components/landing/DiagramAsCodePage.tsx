@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AccountNav } from '../site/AccountNav';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight, ChevronRight, Play } from 'lucide-react';
@@ -99,6 +100,7 @@ export async function DiagramAsCodePage({ locale }: { locale: Locale }) {
           {locale === 'en' && <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">{nav.nav.templates}</Link>}
           <span className="ml-auto"><LangLinks locale={locale} path={DAC_PATH} /></span>
           <SupportButton locale={locale} variant="nav" />
+          <AccountNav locale={locale} />
           <Link href={studioHref(locale)} className="lp-btn lp-btn-primary" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">{nav.nav.open}</span><span className="sm:hidden">{nav.footer.studio}</span> <ArrowRight size={16} /></Link>
         </nav>
       </header>

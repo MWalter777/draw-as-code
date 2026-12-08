@@ -12,6 +12,7 @@ import { renderToSvg } from '../../render/svg';
 import { LegalFooterLinks, Logo, studioHref } from './LandingPage';
 import { SupportFooterLink } from '../SupportDialog';
 import { FeedbackFooterLink } from '../FeedbackDialog';
+import { AccountNav } from '../site/AccountNav';
 
 /**
  * Public, server-rendered template pages (English):
@@ -64,7 +65,8 @@ function SiteHeader() {
         <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 sm:inline">Templates</Link>
         <Link href="/diagram-as-code" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Diagram as code</Link>
         <Link href="/learn" className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">Learn</Link>
-        <Link href={studioHref('en')} className="lp-btn lp-btn-primary ml-auto" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">Open the studio</span><span className="sm:hidden">Studio</span> <ArrowRight size={16} /></Link>
+        <span className="ml-auto"><AccountNav locale="en" /></span>
+        <Link href={studioHref('en')} className="lp-btn lp-btn-primary" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">Open the studio</span><span className="sm:hidden">Studio</span> <ArrowRight size={16} /></Link>
       </nav>
     </header>
   );

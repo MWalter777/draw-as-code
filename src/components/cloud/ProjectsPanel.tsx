@@ -22,6 +22,8 @@ export function ProjectsPanel() {
   const set = useCloud((s) => s.set);
   const [creating, setCreating] = useState(false);
   const [localCount, setLocalCount] = useState(0);
+  // The current project can be folded away; choosing another project opens that one.
+  const [collapsed, setCollapsed] = useState<string | null>(null);
 
   useEffect(() => { void listDocs().then((d) => setLocalCount(d.length)); }, []);
 
@@ -36,6 +38,10 @@ export function ProjectsPanel() {
   const own = ws.projects.filter((p) => p.role === 'owner');
   const shared = ws.projects.filter((p) => p.role !== 'owner');
   const currentId = (ws.projects.find((p) => p.id === projectId) ?? ws.projects[0])?.id;
+  const header = (id: string) => {
+    if (id === currentId) setCollapsed((c) => (c === id ? null : id));
+    else { setCollapsed(null); chooseProject(id); }
+  };
 
   return (
     <div className="grid gap-3 p-3" data-testid="projects-panel">
@@ -45,18 +51,19 @@ export function ProjectsPanel() {
           <button className="dac-btn !h-7 !px-2 text-[12px]" disabled={own.length >= MAX_PROJECTS} title={own.length >= MAX_PROJECTS ? ct('pj.limit') : ct('pj.newProject')} onClick={() => setCreating(!creating)} data-testid="project-new"><FolderPlus size={13} /> {ct('pj.newProject')}</button>
         </div>
         <p className="text-[11.5px] text-[var(--muted)]">{ct('pj.myProjectsHint')} <span className="tabular-nums">{ct('pj.title')}: {own.length}/{MAX_PROJECTS}</span></p>
+        <a className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent)] underline" href="/projects" data-testid="projects-page-link"><ExternalLink size={12} aria-hidden="true" /> {ct('mp.viewAll')}</a>
         {own.length >= MAX_PROJECTS && <p className="text-[11px] text-[var(--muted)]">{ct('pj.limit')}</p>}
         {creating && <NewProjectForm onDone={(p) => { setCreating(false); if (p) chooseProject(p.id); }} />}
       </div>
 
       <ul className="grid gap-2" data-testid="project-list">
-        {own.map((p) => <ProjectSection key={p.id} project={p} open={p.id === currentId} />)}
+        {own.map((p) => <ProjectSection key={p.id} project={p} open={p.id === currentId && collapsed !== p.id} onHeader={() => header(p.id)} />)}
       </ul>
       {shared.length > 0 && (
         <>
           <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--muted)]">{ct('pj.shared')}</div>
           <ul className="grid gap-2">
-            {shared.map((p) => <ProjectSection key={p.id} project={p} open={p.id === currentId} />)}
+            {shared.map((p) => <ProjectSection key={p.id} project={p} open={p.id === currentId && collapsed !== p.id} onHeader={() => header(p.id)} />)}
           </ul>
         </>
       )}
@@ -73,7 +80,7 @@ export function ProjectsPanel() {
 }
 
 /** One project: a header that selects it and, when selected, its settings and diagrams. */
-function ProjectSection({ project: p, open }: { project: CloudProject; open: boolean }) {
+function ProjectSection({ project: p, open, onHeader }: { project: CloudProject; open: boolean; onHeader: () => void }) {
   const active = useCloud((s) => s.active);
   const ct = useCT();
   const locale = useLocale((s) => s.locale);
@@ -100,7 +107,7 @@ function ProjectSection({ project: p, open }: { project: CloudProject; open: boo
 
   return (
     <li className={`grid gap-2 rounded-xl border p-1.5 ${open ? 'border-[var(--accent)]' : 'border-[var(--border)]'}`} data-testid={`project-${p.isDefault ? 'default' : p.id}`} data-open={open}>
-      <button className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[var(--hover)] ${open ? 'bg-[var(--accent-soft)]' : ''}`} onClick={() => chooseProject(p.id)} aria-expanded={open} title={ct('pj.selectProject', { name: p.name })}>
+      <button className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[var(--hover)] ${open ? 'bg-[var(--accent-soft)]' : ''}`} onClick={onHeader} aria-expanded={open} title={ct('pj.selectProject', { name: p.name })} data-testid="project-header">
         {p.visibility === 'public' ? <Globe2 size={14} className="shrink-0 text-sky-600" /> : <Lock size={14} className="shrink-0 text-violet-600" />}
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{p.name}</span>
         <span className="shrink-0 text-[11px] tabular-nums text-[var(--muted)]">{p.diagrams.length}/{p.diagramLimit}</span>

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, CircleAlert, Download, FolderInput, Globe2, Loader2, Lock } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Download, FolderInput, Globe2, Loader2, Lock, Trash2 } from 'lucide-react';
+import { tr } from '../../i18n';
 import { deleteDocs, listDocs, loadDoc } from '../../store/persist';
 import { cloudApi } from '../../cloud/client';
 import { refreshWorkspace } from '../../cloud/controller';
@@ -35,6 +36,9 @@ export function MigrationDialog({ onClose }: { onClose: () => void }) {
   const [finished, setFinished] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [removed, setRemoved] = useState(false);
+  /** Deleting diagrams from this browser (not moved anywhere): one id, or 'all'. */
+  const [discard, setDiscard] = useState<string | null>(null);
+  const [discarded, setDiscarded] = useState(0);
 
   const projects = useMemo(() => writableProjects(), [ws]); // eslint-disable-line react-hooks/exhaustive-deps
   const project = projects.find((p) => p.id === dest);
@@ -101,6 +105,17 @@ export function MigrationDialog({ onClose }: { onClose: () => void }) {
     setConfirmRemove(false);
   };
 
+  const discardNow = async () => {
+    if (!items || !discard) return;
+    const ids = discard === 'all' ? items.map((i) => i.localId) : [discard];
+    await deleteDocs(ids);
+    setItems(items.filter((i) => !ids.includes(i.localId)));
+    setSelected((s) => new Set([...s].filter((id) => !ids.includes(id))));
+    setDiscarded((n) => n + ids.length);
+    setDiscard(null);
+  };
+  const discardName = discard && discard !== 'all' ? items?.find((i) => i.localId === discard)?.diagram.name ?? '' : '';
+
   const label = (it: Item) => {
     switch (it.state) {
       case 'copying': return <span className="flex items-center gap-1 text-sky-600"><Loader2 size={12} className="animate-spin" />{ct('mg.copying')}</span>;
@@ -120,6 +135,16 @@ export function MigrationDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={ct('mg.title')} onClose={() => { if (!running) onClose(); }} width={560} testId="migrate-dialog" icon={<FolderInput size={18} className="text-[var(--accent)]" />}>
       <p className="mb-3 text-[13px] leading-relaxed text-[var(--muted)]">{ct('mg.body')}</p>
+      {discarded > 0 && <p className="mb-2 text-[12.5px] text-emerald-700 dark:text-emerald-400" role="status" data-testid="migrate-discarded">{ct('mg.deleted', { n: discarded })}</p>}
+      {discard && (
+        <Modal title={discard === 'all' ? ct('mg.deleteAll', { n: items?.length ?? 0 }) : ct('mg.deleteOne')} onClose={() => setDiscard(null)} width={420} testId="migrate-delete-dialog" icon={<Trash2 size={18} className="text-rose-600" />}>
+          <p className="mb-4 text-[13.5px] leading-relaxed">{discard === 'all' ? ct('mg.deleteAllConfirm', { n: items?.length ?? 0 }) : ct('mg.deleteOneConfirm', { name: discardName })}</p>
+          <div className="flex justify-end gap-2">
+            <button className="dac-btn h-10" onClick={() => setDiscard(null)}>{tr('common.cancel')}</button>
+            <button className="dac-btn h-10 !border-rose-500 !bg-rose-600 !text-white" onClick={() => void discardNow()} data-testid="migrate-delete-yes"><Trash2 size={14} /> {tr('common.delete')}</button>
+          </div>
+        </Modal>
+      )}
       {!items ? <Loader2 className="animate-spin" /> : items.length === 0 ? <p className="text-[13px]">{ct('mg.none')}</p> : (
         <>
           {!finished && (
@@ -142,11 +167,16 @@ export function MigrationDialog({ onClose }: { onClose: () => void }) {
                   <span className="block truncate font-medium">{it.diagram.name}</span>
                   <span className="block text-[11px]">{label(it)}</span>
                 </span>
-                <button className="dac-icon-btn !h-7 !w-7" title={ct('gl.download')} aria-label={ct('gl.download')} onClick={() => downloadDiagram(it.diagram)}><Download size={13} /></button>
+                <button className="dac-icon-btn !h-7 !w-7" title={ct('gl.download')} aria-label={`${ct('gl.download')}: ${it.diagram.name}`} onClick={() => downloadDiagram(it.diagram)}><Download size={13} /></button>
+                {!running && <button className="dac-icon-btn !h-7 !w-7 hover:!text-rose-600" title={ct('mg.deleteOne')} aria-label={`${ct('mg.deleteOne')}: ${it.diagram.name}`} onClick={() => setDiscard(it.localId)} data-testid="migrate-delete"><Trash2 size={13} /></button>}
               </li>
             ))}
           </ul>
           {!finished && selected.size >= free && free > 0 && <p className="mb-2 text-[11.5px] text-[var(--muted)]">{ct('mg.full', { free })}</p>}
+          {!finished && items.length > free && <p className="mb-2 text-[11.5px] text-[var(--muted)]" data-testid="migrate-over">{ct('mg.over', { n: items.length, free })}</p>}
+          {!running && items.length > 0 && (
+            <button className="dac-btn mb-3 !h-8 text-[12px] hover:!text-rose-600" onClick={() => setDiscard('all')} data-testid="migrate-delete-all"><Trash2 size={13} /> {ct('mg.deleteAll', { n: items.length })}</button>
+          )}
           {!finished && needsConsent && (
             <label className="mb-3 flex cursor-pointer items-start gap-2 text-[12.5px] font-medium">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-rose-600" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="migrate-consent" />

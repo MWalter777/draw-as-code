@@ -20,6 +20,12 @@ export interface Entitlements {
   maxCollaborators: number;
   /** Size of one diagram as compact UTF-8 JSON. */
   maxDiagramBytes: number;
+  /** Reports per account. */
+  maxReports: number;
+  /** Size of one report (its diagrams included) as compact UTF-8 JSON. */
+  maxReportBytes: number;
+  /** Collaborators (members + pending invitations) per report. */
+  maxReportCollaborators: number;
 }
 
 export const PLANS: Readonly<Record<PlanId, Readonly<Entitlements>>> = {
@@ -30,6 +36,9 @@ export const PLANS: Readonly<Record<PlanId, Readonly<Entitlements>>> = {
     projectDiagrams: 3,
     maxCollaborators: 3,
     maxDiagramBytes: 2 * 1024 * 1024,
+    maxReports: 5,
+    maxReportBytes: 1024 * 1024,
+    maxReportCollaborators: 3,
   },
 };
 

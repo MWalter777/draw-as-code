@@ -454,3 +454,23 @@ button.dac-card:hover { border-color: var(--accent); box-shadow: var(--shadow); 
 .lr-toc-mobile { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; }
 .lr-toc-mobile > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #334155; }
 @media (prefers-reduced-motion: reduce) { .lr-progress { display: none; } }
+
+/* Account and other menus (website header and studio) */
+.dac-menu-item { color: inherit; }
+.dac-menu-item:hover, .dac-menu-item:focus-visible { background: var(--accent-soft); color: var(--accent); }
+.lp-menu .dac-menu-item:hover, .lp-menu .dac-menu-item:focus-visible { background: #eef2ff; color: #4338ca; }
+
+/* Reports: inputs that look like the text they edit, and the read view of section text */
+.rp-input { width: 100%; border: 1px solid transparent; border-radius: 10px; background: transparent; padding: 4px 8px; margin: 0 -8px; color: inherit; outline: none; }
+.rp-input:hover { border-color: #e2e8f0; }
+.rp-input:focus { border-color: #818cf8; background: #fff; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+.rp-input::placeholder { color: #94a3b8; font-weight: 400; font-style: normal; }
+.rp-text { font-size: 15.5px; line-height: 1.7; color: #334155; }
+.rp-text > * + * { margin-top: .75em; }
+.rp-text ul { list-style: disc; padding-left: 1.4em; }
+.rp-text ol { list-style: decimal; padding-left: 1.4em; }
+.rp-text li + li { margin-top: .25em; }
+@media print {
+  @page { margin: 18mm 16mm; }
+  .rp-paper h2 { break-after: avoid; }
+}

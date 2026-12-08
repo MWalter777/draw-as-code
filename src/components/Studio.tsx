@@ -138,7 +138,15 @@ function StudioInner() {
             setReady(true);
             return;
           } catch {
-            useStore.getState().toast(ct('err.not_found'), 'error');
+            // Private (or deleted) diagram: the server answers as if it did not exist. Show a
+            // blank canvas, never another diagram that could be mistaken for the private one.
+            // Guests are offered sign-in, which comes back to this same link.
+            useStore.getState().toast(ct(mode === 'signed_in' ? 'err.privateLink' : 'err.privateLinkGuest'), 'error');
+            if (mode === 'guest') useCloud.getState().set({ dialog: { kind: 'signin', next: `/app?d=${encodeURIComponent(did)}` } });
+            useStore.getState().load({ ...emptyDiagram(), name: ct('err.privateTitle') });
+            trackEvent('editor_opened', { source: 'cloud_link_blocked' });
+            setReady(true);
+            return;
           }
         }
       }
@@ -321,7 +329,7 @@ function StudioInner() {
             ))}
             {narrow && <button className="dac-icon-btn" onClick={() => set({ rightOpen: false })} aria-label={tt('studio.closeDetails')} data-testid="close-details"><X size={16} /></button>}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto"><Boundary key={rightTab} name={rightTab === 'inspect' ? 'inspector' : 'flow panel'}>{rightTab === 'inspect' ? <Inspector /> : <FlowPanel />}</Boundary></div>
+          <div className="min-h-0 flex-1 overflow-y-auto"><Boundary key={rightTab} name={rightTab === 'inspect' ? 'inspector' : 'flow panel'}>{rightTab === 'inspect' ? <ReadOnlyFieldset><Inspector /></ReadOnlyFieldset> : <FlowPanel />}</Boundary></div>
         </aside>
         )}
       </div>
@@ -366,4 +374,10 @@ function SelectionChip() {
 function StudioHeading() {
   const name = useStore((s) => s.diagram.name);
   return <h1 className="sr-only">{name || tr('app.untitled')}</h1>;
+}
+
+/** Disables every field and button inside while the open diagram is view only. */
+function ReadOnlyFieldset({ children }: { children: React.ReactNode }) {
+  const readOnly = useStore((s) => s.readOnly);
+  return <fieldset disabled={readOnly} className="contents" data-readonly={readOnly || undefined}>{children}</fieldset>;
 }

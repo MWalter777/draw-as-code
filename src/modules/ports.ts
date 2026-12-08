@@ -9,7 +9,7 @@
  * Quotas are enforced atomically by the database (triggers with row locks) inside create
  * operations; the core never tries to simulate a transaction.
  */
-import type { Collaborator, DiagramMeta, InvitationCheck, ProjectRole, Visibility } from '../contracts/dto';
+import type { Collaborator, DiagramMeta, InvitationCheck, ProjectRole, ReportInvitationCheck, ReportMeta, Visibility } from '../contracts/dto';
 import type { Diagram } from '../model/types';
 import type { Entitlements } from './plans/entitlements';
 
@@ -77,6 +77,36 @@ export interface MembershipRepository {
   check(token: string): Promise<InvitationCheck>;
 }
 
+export interface ReportRecord extends ReportMeta {
+  ownerId: string;
+  /** Stored JSON as-is; the core sanitizes it before returning it. */
+  content: unknown;
+}
+
+/** Reports and their teams. Acts as the caller: the database decides who reads and writes. */
+export interface ReportRepository {
+  /** Reports the caller owns or was invited to (metadata only), newest first. */
+  listMine(): Promise<ReportMeta[]>;
+  /** A report the caller may read (its own, shared with it, or public), or null. */
+  find(id: string): Promise<ReportRecord | null>;
+  /** Atomic report limit (`report_limit`); idempotent on the id (created=false when it existed). */
+  create(input: { id: string; ownerId: string; title: string; visibility: Visibility; content: unknown }): Promise<{ created: boolean }>;
+  /** Compare-and-set on the version; a repeated mutationId answers `duplicate`. */
+  save(input: { id: string; baseVersion: number; mutationId: string; title: string; content: unknown }): Promise<{ status: SaveStatus; version: number | null; updatedAt: string | null }>;
+  /** Owner only; false when nothing changed. */
+  setVisibility(id: string, visibility: Visibility): Promise<boolean>;
+  /** Owner only; false when nothing was deleted. */
+  remove(id: string): Promise<boolean>;
+  collaborators(id: string): Promise<Collaborator[]>;
+  createInvitation(input: { reportId: string; email: string; role: 'viewer' | 'editor'; tokenHash: string; invitedBy: string }): Promise<'created' | 'already_invited'>;
+  changeRole(reportId: string, userId: string, role: 'viewer' | 'editor'): Promise<boolean>;
+  removeMember(reportId: string, userId: string): Promise<boolean>;
+  revokeInvitation(reportId: string, invitationId: string, at: Date): Promise<boolean>;
+  renewInvitation(reportId: string, invitationId: string, tokenHash: string): Promise<string | null>;
+  accept(token: string): Promise<string>;
+  check(token: string): Promise<ReportInvitationCheck>;
+}
+
 export interface AccountIdentity { id: string; email: string | null; providers: string[] }
 
 export interface AccountRepository {
@@ -104,6 +134,7 @@ export interface CloudServices {
   projects: ProjectRepository;
   diagrams: DiagramRepository;
   memberships: MembershipRepository;
+  reports: ReportRepository;
   accounts: AccountRepository;
   accountAdmin: AccountAdmin | null;
   /** Version of the terms that must be accepted before writing. */

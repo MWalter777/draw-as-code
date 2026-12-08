@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AccountNav } from '../site/AccountNav';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Clock, ExternalLink, Lightbulb, Pencil, Play, TriangleAlert, Info } from 'lucide-react';
@@ -126,6 +127,7 @@ function Shell({ l, langPath, children }: { l: Locale; langPath?: string; childr
           {l === 'en' && <Link href="/templates" className="hidden text-[14px] text-slate-600 hover:text-slate-900 sm:inline">{u.templates}</Link>}
           <Link href={localePath(l, DIAGRAMS_PATH)} className="hidden text-[14px] text-slate-600 hover:text-slate-900 md:inline">{u.diagramTypes}</Link>
           <span className="ml-auto">{langPath && <LangLinks locale={l} path={langPath} />}</span>
+          <AccountNav locale={l} />
           <Link href={studioHref(l)} className="lp-btn lp-btn-primary" data-track="primary_cta_clicked" data-track-id="nav_open_studio"><span className="hidden sm:inline">{u.openStudio}</span><span className="sm:hidden">{u.studio}</span> <ArrowRight size={16} /></Link>
         </nav>
       </header>

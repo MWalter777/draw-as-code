@@ -17,6 +17,7 @@ import { LANDING } from '../../i18n/landing';
 import { HOME_PATH, SITE_NAME, absoluteUrl, homePath, jsonLd, localePath, localizedAlternates, ogBase } from '../../seo/site';
 import { LogoMark } from '../LogoMark';
 import { DAC } from '../../i18n/diagramAsCode';
+import { AccountNav } from '../site/AccountNav';
 
 const FEATURED = ['microservices', 'request-in-code', 'tls-handshake', 'saga', 'kubernetes', 'observer', 'oauth', 'order-state-machine'];
 const FEATURE_ICONS = [Play, MessageSquareText, ScanEye, Code2, Sparkles, Github, BookOpen, Download, Link2];
@@ -155,6 +156,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
           </div>
           <span className="ml-auto"><LangLinks locale={locale} /></span>
           <SupportButton locale={locale} variant="nav" />
+          <AccountNav locale={locale} />
           <Link href={studioHref(locale)} className="lp-btn lp-btn-primary" data-track="primary_cta_clicked" data-track-id="nav_open_studio" data-testid="lp-nav-cta"><span className="hidden sm:inline">{c.nav.open}</span><span className="sm:hidden">{c.footer.studio}</span> <ArrowRight size={16} /></Link>
         </nav>
       </header>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { tr } from '../i18n';
 import { useT } from '../store/locale';
-import { EditorState } from '@codemirror/state';
+import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { StreamLanguage, HighlightStyle, syntaxHighlighting, bracketMatching, indentOnInput } from '@codemirror/language';
@@ -102,9 +102,12 @@ export function CodePanel() {
       lastRevision.current = useStore.getState().revision;
     };
 
+    const editable = new Compartment();
+    const lock = (ro: boolean) => [EditorState.readOnly.of(ro), EditorView.editable.of(!ro)];
     const state = EditorState.create({
       doc: serialize(useStore.getState().diagram),
       extensions: [
+        editable.of(lock(useStore.getState().readOnly)),
         lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), drawSelection(), history(), bracketMatching(), indentOnInput(),
         keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
         dslLanguage, syntaxHighlighting(highlight), cmTheme, lintGutter(),
@@ -134,7 +137,14 @@ export function CodePanel() {
       applying.current = false;
       setStatus({ errors: 0, warnings: 0 });
     });
-    return () => { unsub(); view.current?.destroy(); window.clearTimeout(timer.current); };
+    // View-only documents: the code can be read and copied, not typed into.
+    let ro = useStore.getState().readOnly;
+    const unsubRo = useStore.subscribe((s) => {
+      if (s.readOnly === ro) return;
+      ro = s.readOnly;
+      view.current?.dispatch({ effects: editable.reconfigure(lock(ro)) });
+    });
+    return () => { unsub(); unsubRo(); view.current?.destroy(); window.clearTimeout(timer.current); };
   }, []);
 
   const copy = () => {

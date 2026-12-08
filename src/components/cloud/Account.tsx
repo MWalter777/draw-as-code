@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { FolderInput, Github, LogIn, LogOut, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { FilePlus2, FileText, FolderInput, FolderOpen, Github, LayoutDashboard, LogIn, LogOut, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
+import { MenuButton } from '../site/Menu';
+import { reportText } from '../../i18n/reports';
 import { useCloud, hasRoom, writableProjects } from '../../cloud/store';
-import { acceptTerms, anyUnsynced, deleteAccount, linkProvider, moveUnsavedTo, signIn, signOut } from '../../cloud/controller';
+import { acceptTerms, anyUnsynced, deleteAccount, linkProvider, moveUnsavedTo, saveAsCopy, signIn, signOut } from '../../cloud/controller';
 import { AUTH_PROVIDERS, TERMS_VERSION, type AuthProvider } from '../../cloud/config';
 import { useLocale } from '../../store/locale';
 import { useStore } from '../../store/diagram';
@@ -29,7 +31,6 @@ function GoogleIcon() {
 /** "Sign in" for guests; the account menu for signed-in users. Hidden when cloud storage is not configured. */
 export function AccountButton() {
   const auth = useCloud((s) => s.auth);
-  const ws = useCloud((s) => s.workspace);
   const set = useCloud((s) => s.set);
   const ct = useCT();
   if (auth === 'disabled' && process.env.NODE_ENV === 'development') {
@@ -49,15 +50,54 @@ export function AccountButton() {
       </button>
     );
   }
+  return <StudioAccountMenu />;
+}
+
+/**
+ * Account menu of the studio, the same entries as on the website: the projects panel, the
+ * workspace page (projects, reports, teams), account settings and sign out.
+ */
+function StudioAccountMenu() {
+  const ws = useCloud((s) => s.workspace);
+  const set = useCloud((s) => s.set);
+  const locale = useLocale((s) => s.locale);
+  const ct = useCT();
+  const t = (k: Parameters<typeof reportText>[1]) => reportText(locale, k);
   const initial = (ws?.user.firstName || ws?.user.email || '?').slice(0, 1).toUpperCase();
+  const icon = (I: typeof FolderOpen) => <I size={15} aria-hidden="true" className="opacity-70" />;
+  const openPanel = () => useStore.getState().set({ leftTab: 'docs', leftOpen: true, rightOpen: false, codeOpen: false });
+  const out = () => {
+    // Unsaved cloud changes: the account dialog explains them before signing out.
+    if (anyUnsynced()) set({ dialog: { kind: 'account' } });
+    else void signOut();
+  };
   return (
-    <button className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-[13px] font-semibold text-white" onClick={() => set({ dialog: { kind: 'account' } })} title={ct('acc.menu')} aria-label={ct('acc.menu')} data-testid="account-btn">
-      {ws ? initial : <UserRound size={15} />}
-    </button>
+    <MenuButton
+      label={ct('acc.menu')}
+      testId="account-btn"
+      buttonClass="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-[13px] font-semibold text-white"
+      button={ws ? initial : <UserRound size={15} />}
+      menuClass="dac-menu text-[var(--text)]"
+      header={ws?.user.email ? (
+        <div className="mb-1 border-b border-[var(--border)] px-3 pb-2 pt-1.5">
+          <div className="text-[11.5px] text-[var(--muted)]">{t('nav.signedInAs')}</div>
+          <div className="max-w-[240px] truncate text-[13px] font-semibold">{ws.user.email}</div>
+        </div>
+      ) : undefined}
+      items={[
+        { label: t('nav.panel'), icon: icon(FolderOpen), onSelect: openPanel, testId: 'my-projects-btn' },
+        { label: t('nav.workspace'), href: '/projects', icon: icon(LayoutDashboard), testId: 'studio-workspace' },
+        { label: t('nav.reports'), href: '/reports', icon: icon(FileText) },
+        { label: t('nav.newReport'), href: '/reports/new', icon: icon(FilePlus2) },
+        { label: t('nav.teams'), href: '/projects#teams', icon: icon(Users) },
+        { label: t('nav.settings'), icon: icon(ShieldCheck), separated: true, onSelect: () => set({ dialog: { kind: 'account' } }), testId: 'account-settings' },
+        { label: t('nav.signOut'), icon: icon(LogOut), onSelect: out, testId: 'menu-signout' },
+      ]}
+    />
   );
 }
 
-export function SignInDialog({ onClose }: { onClose: () => void }) {
+export function SignInDialog({ next, onClose }: { next?: string; onClose: () => void }) {
   const ct = useCT();
   const locale = useLocale((s) => s.locale);
   const [busy, setBusy] = useState<string | null>(null);
@@ -66,7 +106,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
   const go = async (p: AuthProvider, name: string) => {
     setBusy(name);
     setError(false);
-    try { await signIn(p); } catch { setBusy(null); setError(true); }
+    try { await signIn(p, next); } catch { setBusy(null); setError(true); }
   };
   return (
     <Modal title={ct('acc.signInTitle')} onClose={onClose} width={420} testId="signin-dialog" icon={<ShieldCheck size={18} className="text-[var(--accent)]" />}>
@@ -174,18 +214,21 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** The project chosen for a new diagram is full: pick another one with room. */
-export function MoveDialog({ onClose }: { onClose: () => void }) {
+export function MoveDialog({ reason = 'full', onClose }: { reason?: 'full' | 'copy'; onClose: () => void }) {
   const ct = useCT();
   useCloud((s) => s.workspace);
-  const options = writableProjects();
+  const copy = reason === 'copy';
+  // Copying a private diagram: private projects first, public ones flagged.
+  const options = copy ? [...writableProjects()].sort((a, b) => Number(a.visibility === 'public') - Number(b.visibility === 'public')) : writableProjects();
   return (
-    <Modal title={ct('pj.moveTitle')} onClose={onClose} width={400} testId="move-dialog">
+    <Modal title={ct(copy ? 'pj.copyTitle' : 'pj.moveTitle')} onClose={onClose} width={420} testId="move-dialog">
+      {copy && <p className="mb-3 text-[12.5px] text-[var(--muted)]">{ct(options.some((p) => p.visibility === 'private') ? 'pj.copyHint' : 'pj.copyNoPrivate')}</p>}
       <div className="grid gap-2">
         {options.map((p) => (
-          <button key={p.id} className="dac-card flex items-center gap-2 p-2.5 text-left disabled:opacity-50" disabled={!hasRoom(p)} onClick={() => { moveUnsavedTo(p.id); onClose(); }} data-testid={`move-to-${p.id}`}>
+          <button key={p.id} className="dac-card flex items-center gap-2 p-2.5 text-left disabled:opacity-50" disabled={!hasRoom(p)} onClick={() => { if (copy) saveAsCopy(p.id); else moveUnsavedTo(p.id); onClose(); }} data-testid={`move-to-${p.id}`}>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] font-medium">{p.name}</span>
-              <span className="block text-[11.5px] text-[var(--muted)]">{ct(p.visibility === 'public' ? 'pj.public' : 'pj.private')} · {ct('pj.count', { n: p.diagrams.length, max: p.diagramLimit })}</span>
+              <span className={`block text-[11.5px] ${copy && p.visibility === 'public' ? 'font-medium text-amber-600' : 'text-[var(--muted)]'}`}>{ct(p.visibility === 'public' ? (copy ? 'pj.publicWarn' : 'pj.public') : 'pj.private')} · {ct('pj.count', { n: p.diagrams.length, max: p.diagramLimit })}</span>
             </span>
             {!hasRoom(p) && <span className="text-[11px] text-[var(--muted)]">{ct('pj.full', { max: p.diagramLimit })}</span>}
           </button>

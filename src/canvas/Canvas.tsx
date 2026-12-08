@@ -128,6 +128,7 @@ export function Canvas() {
   }, [rf]);
 
   const pal = PALETTES[theme];
+  const readOnly = useStore((s) => s.readOnly);
 
   return (
     <div className={`dac-canvas relative h-full w-full ${recording ? 'dac-recording' : ''}`} onDragOver={onDragOver} onDrop={onDrop}>
@@ -170,6 +171,9 @@ export function Canvas() {
             useStore.getState().toast(tr('toast.followStopped'), 'info');
           }
         }}
+        nodesDraggable={!readOnly}
+        nodesConnectable={!readOnly}
+        edgesReconnectable={!readOnly}
         connectionMode={ConnectionMode.Loose}
         deleteKeyCode={null}
         selectionKeyCode="Shift"

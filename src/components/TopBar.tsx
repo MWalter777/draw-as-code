@@ -11,6 +11,7 @@ import { tr } from '../i18n';
 import { useLocale, useT } from '../store/locale';
 import { LOCALES } from '../i18n';
 import { useSupport } from '../store/support';
+import { SUPPORT_ENABLED } from '../support/config';
 import { LogoMark } from './LogoMark';
 import { useFeedback } from './FeedbackDialog';
 import { emptyDiagram } from '../model/types';
@@ -154,7 +155,7 @@ export function TopBar() {
         />
         <div className="dac-hide-narrow mx-1 h-5 w-px bg-[var(--border)]" />
         <button className="dac-btn dac-hide-narrow" onClick={() => useFeedback.getState().openDialog()} title={t('fb.title')} aria-label={t('fb.button')} data-track="feedback_opened" data-track-id="feedback-btn" data-track-section="top_bar" data-testid="feedback-btn"><MessageSquarePlus size={14} /> <L>{t('fb.button')}</L></button>
-        <button className="dac-btn dac-hide-narrow dac-support-pill" onClick={() => useSupport.getState().openDialog()} title={t('support.button')} aria-label={t('support.button')} data-track="support_clicked" data-track-id="support-btn" data-track-section="top_bar" data-testid="support-btn"><Heart size={14} fill="currentColor" /> <L>{t('support.short')}</L></button>
+        {SUPPORT_ENABLED && <button className="dac-btn dac-hide-narrow dac-support-pill" onClick={() => useSupport.getState().openDialog()} title={t('support.button')} aria-label={t('support.button')} data-track="support_clicked" data-track-id="support-btn" data-track-section="top_bar" data-testid="support-btn"><Heart size={14} fill="currentColor" /> <L>{t('support.short')}</L></button>}
         <div className="relative">
           <button ref={moreBtn} className="dac-icon-btn" onClick={() => setMore(!more)} title={t('top.more')} aria-label={t('top.more')} aria-haspopup="menu" aria-expanded={more} data-testid="more-btn"><MoreVertical size={17} /></button>
           {more && (
@@ -171,7 +172,7 @@ export function TopBar() {
                 <button role="menuitem" onClick={run(toggleTheme)} data-testid="theme-toggle">{theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? t('top.menu.light') : t('top.menu.dark')}</button>
                 <div className="dac-menu-sep dac-only-narrow" role="separator" />
                 <button role="menuitem" className="dac-only-narrow" onClick={run(() => useFeedback.getState().openDialog())} data-track="feedback_opened" data-track-id="more-feedback" data-track-section="top_bar_menu" data-testid="more-feedback"><MessageSquarePlus size={15} /> {t('fb.title')}</button>
-                <button role="menuitem" className="dac-only-narrow" onClick={run(() => useSupport.getState().openDialog())} data-track="support_clicked" data-track-id="more-support" data-track-section="top_bar_menu" data-testid="more-support"><Heart size={15} className="text-rose-500" /> {t('support.button')}</button>
+                {SUPPORT_ENABLED && <button role="menuitem" className="dac-only-narrow" onClick={run(() => useSupport.getState().openDialog())} data-track="support_clicked" data-track-id="more-support" data-track-section="top_bar_menu" data-testid="more-support"><Heart size={15} className="text-rose-500" /> {t('support.button')}</button>}
                 <div className="dac-menu-sep" role="separator" />
                 <a role="menuitem" href={`${locale === 'en' ? '' : `/${locale}`}/terms`} target="_blank" rel="noopener"><FileText size={15} /> {t('common.terms')}</a>
                 <a role="menuitem" href={`${locale === 'en' ? '' : `/${locale}`}/privacy`} target="_blank" rel="noopener"><ShieldCheck size={15} /> {t('common.privacy')}</a>

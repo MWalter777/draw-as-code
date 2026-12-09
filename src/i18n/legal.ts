@@ -206,6 +206,11 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
   },
 };
 
+/** Hidden for now: the creator's name and link are left out of the About page and the homepage data. */
+export const SHOW_CREATOR = false;
+/** Hidden while the support/donation links are hidden (see SUPPORT_ENABLED in src/support/config.ts). */
+const SHOW_DONATIONS = false;
+
 /** About page (website only): what the project is, who runs it, how it is paid for, how to get in touch. */
 export const ABOUT: Record<Locale, LegalDoc> = {
   en: {
@@ -220,11 +225,11 @@ export const ABOUT: Record<Locale, LegalDoc> = {
       { h: 'What you can do with it', p: [
         'Draw on a canvas or write the diagram as code, with both views in sync. Start from 81 templates (system design, cloud, Kubernetes, BPMN, UML, ER, algorithms). Record flows by clicking, run steps in parallel, and export PNG, SVG, an animated GIF or MP4, or a link that opens the live diagram. Diagrams can also be generated with AI from a description or a GitHub repository.',
       ] },
-      { h: 'Who makes it', p: [
+      ...(SHOW_CREATOR ? [{ h: 'Who makes it', p: [
         'draw-as-code is an independent project designed, built and maintained by Walter Marroquin, a software engineer in San Salvador, El Salvador. There is no company, no investors and no sales team behind it.',
-      ], links: [{ label: 'About the creator: waltermarroquin.com', href: 'https://waltermarroquin.com/projects/draw-as-code' }] },
+      ], links: [{ label: 'About the creator: waltermarroquin.com', href: 'https://waltermarroquin.com/projects/draw-as-code' }] }] : []),
       { h: 'How it is paid for', p: [
-        'The tool is free and has no paid plan. It is supported by voluntary donations. The website has no ads; the Android app has optional ads that are off by default and only appear if you turn them on. Without an account your diagrams stay in your browser; with a free account they are saved in your account so you can open them anywhere and share them.',
+        `The tool is free and has no paid plan. ${SHOW_DONATIONS ? 'It is supported by voluntary donations. ' : ''}The website has no ads; the Android app has optional ads that are off by default and only appear if you turn them on. Without an account your diagrams stay in your browser; with a free account they are saved in your account so you can open them anywhere and share them.`,
       ] },
       { h: 'Contact', p: [
         'Use the Feedback button in the studio to report a bug, ask a question or suggest a feature; you can attach a screenshot. Every message is read.',
@@ -243,11 +248,11 @@ export const ABOUT: Record<Locale, LegalDoc> = {
       { h: 'Qué puedes hacer', p: [
         'Dibuja en un lienzo o escribe el diagrama como código, con ambas vistas sincronizadas. Empieza desde 81 plantillas (diseño de sistemas, nube, Kubernetes, BPMN, UML, ER, algoritmos). Graba flujos con clics, ejecuta pasos en paralelo y exporta PNG, SVG, GIF animado o MP4, o un enlace que abre el diagrama en vivo. También se pueden generar diagramas con IA desde una descripción o un repositorio de GitHub.',
       ] },
-      { h: 'Quién lo hace', p: [
+      ...(SHOW_CREATOR ? [{ h: 'Quién lo hace', p: [
         'draw-as-code es un proyecto independiente diseñado, creado y mantenido por Walter Marroquin, ingeniero de software en San Salvador, El Salvador. No hay empresa, inversores ni equipo comercial detrás.',
-      ], links: [{ label: 'Sobre el creador: waltermarroquin.com', href: 'https://waltermarroquin.com/projects/draw-as-code' }] },
+      ], links: [{ label: 'Sobre el creador: waltermarroquin.com', href: 'https://waltermarroquin.com/projects/draw-as-code' }] }] : []),
       { h: 'Cómo se financia', p: [
-        'La herramienta es gratuita y no tiene plan de pago. Se sostiene con donaciones voluntarias. La web no tiene anuncios; la app de Android tiene anuncios opcionales, desactivados por defecto, que solo aparecen si los activas. Sin cuenta tus diagramas se quedan en tu navegador; con una cuenta gratuita se guardan en tu cuenta para abrirlos en cualquier sitio y compartirlos.',
+        `La herramienta es gratuita y no tiene plan de pago. ${SHOW_DONATIONS ? 'Se sostiene con donaciones voluntarias. ' : ''}La web no tiene anuncios; la app de Android tiene anuncios opcionales, desactivados por defecto, que solo aparecen si los activas. Sin cuenta tus diagramas se quedan en tu navegador; con una cuenta gratuita se guardan en tu cuenta para abrirlos en cualquier sitio y compartirlos.`,
       ] },
       { h: 'Contacto', p: [
         'Usa el botón Opinión del estudio para avisar de un error, hacer una pregunta o proponer una función; puedes adjuntar una captura. Se leen todos los mensajes.',

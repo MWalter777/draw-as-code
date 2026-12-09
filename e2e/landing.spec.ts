@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { SUPPORT_ENABLED } from '../src/support/config';
 
 test('landing page explains the product and leads into the studio', async ({ page }) => {
   await page.goto('/home');
@@ -43,7 +44,16 @@ test('landing footer opens the feedback form', async ({ page }) => {
   await page.screenshot({ path: 'e2e-shots/feedback-landing.png' });
 });
 
+test('support is hidden on the landing page while SUPPORT_ENABLED is false', async ({ page }) => {
+  test.skip(SUPPORT_ENABLED);
+  await page.goto('/home');
+  await expect(page.getByTestId('lp-hero-cta')).toBeVisible();
+  for (const id of ['lp-support-nav', 'lp-support-band', 'lp-support']) await expect(page.getByTestId(id)).toHaveCount(0);
+  await expect(page.getByText('Walter Marroquin')).toHaveCount(0);
+});
+
 test('landing shows Support in the sticky nav and in a band', async ({ page }) => {
+  test.skip(!SUPPORT_ENABLED, 'support UI is hidden');
   await page.goto('/home');
   await page.getByTestId('lp-support-nav').click();
   await expect(page.getByTestId('support-dialog')).toBeVisible();

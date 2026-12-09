@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { SUPPORT_ENABLED } from '../src/support/config';
+
+// Support is hidden for now; these run again once SUPPORT_ENABLED is true.
+test.skip(!SUPPORT_ENABLED, 'support UI is hidden');
 
 test('the heart button opens the support dialog with placeholder links', async ({ page }) => {
   await page.goto('/app');

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { SUPPORT_ENABLED } from '../src/support/config';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -513,11 +514,12 @@ test('feedback dialog sends a message', async ({ page }) => {
 
 test('the top bar keeps only the essentials; the rest is in the ⋮ menu', async ({ page }) => {
   await fresh(page);
-  for (const id of ['new-btn', 'toggle-code', 'ai-btn', 'export-btn', 'feedback-btn', 'support-btn', 'more-btn']) await expect(page.getByTestId(id)).toBeVisible();
+  for (const id of ['new-btn', 'toggle-code', 'ai-btn', 'export-btn', 'feedback-btn', 'more-btn']) await expect(page.getByTestId(id)).toBeVisible();
+  await expect(page.getByTestId('support-btn')).toHaveCount(SUPPORT_ENABLED ? 1 : 0);
   for (const id of ['tour-btn', 'repo-btn', 'share-btn', 'import-btn', 'theme-toggle']) await expect(page.getByTestId(id)).toHaveCount(0);
   await page.getByTestId('more-btn').click();
   for (const id of ['tour-btn', 'repo-btn', 'share-btn', 'import-btn', 'theme-toggle', 'more-lang-es']) await expect(page.getByTestId(id)).toBeVisible();
-  await expect(page.getByTestId('more-support')).toBeHidden(); // already in the bar on wide screens
+  await expect(page.getByTestId('more-support')).toBeHidden(); // in the bar on wide screens, or hidden
   await page.screenshot({ path: 'e2e-shots/topbar-menu.png' });
 });
 

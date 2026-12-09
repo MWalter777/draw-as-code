@@ -11,6 +11,8 @@ import { SHAPES } from '../../library/shapes';
 import { contentBounds, renderToSvg, BUBBLE_ROOM } from '../../render/svg';
 import { LiveDiagram, ShareRedirect } from './LiveDiagram';
 import { SupportButton, SupportFooterLink } from '../SupportDialog';
+import { SUPPORT_ENABLED } from '../../support/config';
+import { SHOW_CREATOR } from '../../i18n/legal';
 import { FeedbackFooterLink } from '../FeedbackDialog';
 import { LOCALES, templateCategoryTitle, templateText, withContentLocale, type Locale } from '../../i18n';
 import { LANDING } from '../../i18n/landing';
@@ -71,7 +73,7 @@ function landingJsonLd(l: Locale) {
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         publisher: { '@id': `${absoluteUrl('/')}#organization` },
-        creator: { '@type': 'Person', name: 'Walter Marroquin', url: CREATOR_URL, jobTitle: 'Software Engineer' },
+        ...(SHOW_CREATOR ? { creator: { '@type': 'Person', name: 'Walter Marroquin', url: CREATOR_URL, jobTitle: 'Software Engineer' } } : {}),
       },
     ],
   };
@@ -328,10 +330,12 @@ orders <span className="o">~&gt;</span> q : <span className="c">enqueue</span>{'
           </div>
         </section>
 
-        {/* Support */}
-        <section className="px-4 pb-10 sm:px-6">
-          <SupportButton locale={locale} variant="band" />
-        </section>
+        {/* Support (hidden while SUPPORT_ENABLED is false) */}
+        {SUPPORT_ENABLED && (
+          <section className="px-4 pb-10 sm:px-6">
+            <SupportButton locale={locale} variant="band" />
+          </section>
+        )}
 
         {/* CTA */}
         <section className="px-4 pb-20 sm:px-6">

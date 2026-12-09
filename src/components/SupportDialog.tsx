@@ -7,7 +7,7 @@ import { translate, type Locale, type MessageKey } from '../i18n';
 import { useLocale } from '../store/locale';
 import { useSupport } from '../store/support';
 import { useStore } from '../store/diagram';
-import { supportLinks, type SupportLink } from '../support/config';
+import { SUPPORT_ENABLED, supportLinks, type SupportLink } from '../support/config';
 
 type Vars = Record<string, string | number>;
 
@@ -32,7 +32,7 @@ export function SupportDialog({ locale }: { locale?: Locale }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, close, open);
 
-  if (!open) return null;
+  if (!open || !SUPPORT_ENABLED) return null;
   const links = supportLinks();
   const dev = process.env.NODE_ENV === 'development';
 
@@ -94,7 +94,7 @@ export function SupportNudge() {
   // Wait until the export dialog is closed, so the reminder isn't hidden behind it.
   const exportOpen = useStore((s) => s.exportOpen);
   const t = useTr();
-  if (!nudge || exportOpen) return null;
+  if (!nudge || exportOpen || !SUPPORT_ENABLED) return null;
   return (
     <div className="dac-support-nudge" role="status" data-testid="support-nudge">
       <div className="flex items-start gap-2.5">
@@ -116,6 +116,7 @@ export function SupportNudge() {
 /** Footer link for the (server-rendered) landing page: opens the same dialog. */
 export function SupportFooterLink({ locale }: { locale: Locale }) {
   const openDialog = useSupport((s) => s.openDialog);
+  if (!SUPPORT_ENABLED) return null;
   return (
     <>
       <button type="button" onClick={openDialog} className="inline-flex min-h-6 items-center gap-1 hover:text-slate-800" data-testid="lp-support">
@@ -133,6 +134,7 @@ export function SupportFooterLink({ locale }: { locale: Locale }) {
 export function SupportButton({ locale, variant }: { locale: Locale; variant: 'nav' | 'band' }) {
   const openDialog = useSupport((s) => s.openDialog);
   const onClick = () => { trackEvent('support_clicked', { section: `landing_${variant}` }); openDialog(); };
+  if (!SUPPORT_ENABLED) return null;
   if (variant === 'nav') {
     return (
       <button type="button" onClick={onClick} className="lp-btn lp-btn-support" aria-label={translate(locale, 'support.button')} data-testid="lp-support-nav">

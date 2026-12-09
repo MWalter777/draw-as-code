@@ -11,6 +11,12 @@
  * be tried out before any account exists. Restart `npm run dev` after editing `.env.local`.
  */
 
+/**
+ * Hidden for now: every support button, link, menu item, reminder and the dialog render nothing
+ * while this is false. Set it to true to show them again (nothing else was removed).
+ */
+export const SUPPORT_ENABLED = false;
+
 export type SupportProvider = 'patreon' | 'kofi' | 'bmc' | 'paypal' | 'github';
 
 export interface SupportLink {

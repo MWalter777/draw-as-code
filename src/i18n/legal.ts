@@ -218,7 +218,7 @@ export const ABOUT: Record<Locale, LegalDoc> = {
         'The same diagram is both a picture and plain text, so it can live next to the code, in a pull request or in documentation, and stay up to date.',
       ] },
       { h: 'What you can do with it', p: [
-        'Draw on a canvas or write the diagram as code, with both views in sync. Start from 80 templates (system design, cloud, Kubernetes, BPMN, UML, ER, algorithms). Record flows by clicking, run steps in parallel, and export PNG, SVG, an animated GIF or MP4, or a link that opens the live diagram. Diagrams can also be generated with AI from a description or a GitHub repository.',
+        'Draw on a canvas or write the diagram as code, with both views in sync. Start from 81 templates (system design, cloud, Kubernetes, BPMN, UML, ER, algorithms). Record flows by clicking, run steps in parallel, and export PNG, SVG, an animated GIF or MP4, or a link that opens the live diagram. Diagrams can also be generated with AI from a description or a GitHub repository.',
       ] },
       { h: 'Who makes it', p: [
         'draw-as-code is an independent project designed, built and maintained by Walter Marroquin, a software engineer in San Salvador, El Salvador. There is no company, no investors and no sales team behind it.',
@@ -241,7 +241,7 @@ export const ABOUT: Record<Locale, LegalDoc> = {
         'El mismo diagrama es a la vez una imagen y texto plano, así que puede vivir junto al código, en un pull request o en la documentación, y mantenerse al día.',
       ] },
       { h: 'Qué puedes hacer', p: [
-        'Dibuja en un lienzo o escribe el diagrama como código, con ambas vistas sincronizadas. Empieza desde 80 plantillas (diseño de sistemas, nube, Kubernetes, BPMN, UML, ER, algoritmos). Graba flujos con clics, ejecuta pasos en paralelo y exporta PNG, SVG, GIF animado o MP4, o un enlace que abre el diagrama en vivo. También se pueden generar diagramas con IA desde una descripción o un repositorio de GitHub.',
+        'Dibuja en un lienzo o escribe el diagrama como código, con ambas vistas sincronizadas. Empieza desde 81 plantillas (diseño de sistemas, nube, Kubernetes, BPMN, UML, ER, algoritmos). Graba flujos con clics, ejecuta pasos en paralelo y exporta PNG, SVG, GIF animado o MP4, o un enlace que abre el diagrama en vivo. También se pueden generar diagramas con IA desde una descripción o un repositorio de GitHub.',
       ] },
       { h: 'Quién lo hace', p: [
         'draw-as-code es un proyecto independiente diseñado, creado y mantenido por Walter Marroquin, ingeniero de software en San Salvador, El Salvador. No hay empresa, inversores ni equipo comercial detrás.',

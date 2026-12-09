@@ -71,6 +71,7 @@ export const TEMPLATE_SEO_TITLES: Record<string, string> = {
   'k8s-cluster': 'Kubernetes cluster architecture diagram',
   'cicd-monorepo': 'Monorepo CI/CD pipeline diagram',
   'canary-release': 'Canary release deployment pipeline diagram',
+  gitflow: 'Gitflow branching strategy diagram',
   'uml-class-library': 'UML class diagram example: library system',
   'uml-activity-checkout': 'UML activity diagram example: checkout',
   'usecase-atm': 'ATM use case diagram (UML)',

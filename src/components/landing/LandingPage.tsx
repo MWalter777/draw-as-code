@@ -132,7 +132,6 @@ export function LegalFooterLinks({ locale }: { locale: Locale }) {
       <Link href={`${p}/about`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_about" data-testid="lp-about">{c.about}</Link>
       <Link href={`${p}/terms`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_terms" data-testid="lp-terms">{c.terms}</Link>
       <Link href={`${p}/privacy`} className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_privacy" data-testid="lp-privacy">{c.privacy}</Link>
-      <a href={CREATOR_URL} target="_blank" rel="noopener" className="hover:text-slate-800" data-track="footer_link_clicked" data-track-id="footer_creator" data-testid="lp-creator">{locale === 'es' ? 'Creado por Walter Marroquin' : 'Made by Walter Marroquin'}</a>
     </>
   );
 }

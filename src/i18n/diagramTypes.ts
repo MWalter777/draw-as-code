@@ -490,7 +490,7 @@ export const DIAGRAM_TYPES: DiagramType[] = [
     slug: 'cloud-architecture-diagram',
     symbols: { nodes: ['loadbalancer', 'container', 'image', 'registry', 'volume', 'database', 'storage', 'function'], groups: ['region', 'vpc', 'subnet', 'cluster', 'host'] },
     example: 'cloud-aws-vpc',
-    templates: ['cloud-aws-vpc', 'cloud-hybrid', 'docker-compose', 'docker-build-run', 'k8s-cluster', 'kubernetes', 'multi-region', 'cicd-monorepo', 'canary-release'],
+    templates: ['cloud-aws-vpc', 'cloud-hybrid', 'docker-compose', 'docker-build-run', 'k8s-cluster', 'kubernetes', 'multi-region', 'cicd-monorepo', 'canary-release', 'gitflow'],
     en: {
       metaTitle: 'Cloud architecture diagram tool: AWS, Docker, Kubernetes',
       metaDesc: 'Draw cloud architecture diagrams online for free: AWS VPCs and subnets, Docker Compose stacks, Kubernetes clusters and CI/CD pipelines, animated request by request.',

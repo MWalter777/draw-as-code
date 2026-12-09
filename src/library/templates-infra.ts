@@ -415,4 +415,106 @@ flow "Errors: roll back" color=#f43f5e {
   rollback -> lb "100% to v1"
 }`,
   },
+  {
+    id: 'gitflow',
+    name: 'Gitflow branching strategy',
+    category: 'DevOps',
+    description: 'Feature, bugfix and hotfix branches around develop, a release branch tested on qa and stable, and tagged versions on main.',
+    dsl: `title "Gitflow branching strategy"
+direction LR
+
+lane main "main" {
+  vertex m_init "v0.1" color=#0ea5e9 comment="main holds only released code. Every commit here is a tagged version"
+  vertex m_hot "v0.1.1" color=#0ea5e9 comment="Patch version with the hotfix, deployed to production"
+  vertex m_rel "v1.0" color=#0ea5e9 comment="The tested release is merged and tagged v1.0"
+}
+lane hotfix "hotfix/*" {
+  vertex hot "hotfix/0.1.1" color=#ef4444 comment="An urgent production bug is fixed on a branch from main, without waiting for develop"
+}
+lane stable "stable" {
+  vertex st "Release candidate" color=#64748b comment="Pre-production: the build that passed QA gets a final check with production-like data"
+}
+lane qa "qa" {
+  vertex qa1 "QA: rc1" color=#8b5cf6 comment="The release is deployed to the QA environment for testers and automated tests"
+  vertex qa2 "QA: rc2" color=#8b5cf6 comment="The fixed release is tested again and signed off"
+}
+lane release "release/*" {
+  vertex r_cut "release/1.0" color=#22c55e comment="Cut from develop: the scope of 1.0 is frozen, only fixes from now on"
+  vertex r_fix "Fix merged" color=#22c55e comment="The release branch collects the fixes found in testing"
+}
+lane bugfix "bugfix/*" {
+  vertex bf "bugfix/cart-total" color=#f97316 comment="A bug found in QA is fixed on its own branch, created from the release branch"
+}
+lane develop "develop" {
+  vertex d0 "develop" color=#eab308 comment="The integration branch, created from main. Finished work lands here first"
+  vertex d1 "commit" color=#eab308 comment="Day-to-day commits"
+  vertex d_hot "Merge hotfix" color=#eab308 comment="The hotfix also goes to develop, so the next release keeps it"
+  vertex d_feat "Merge login" color=#eab308 comment="A finished feature is merged after review and a green CI build"
+  vertex d_rel "Merge fixes" color=#eab308 comment="Fixes made on the release branch flow back to develop"
+  vertex d_cart "Merge cart" color=#eab308 comment="A longer feature lands after 1.0, so it ships in the next release"
+}
+lane features "feature/*" {
+  vertex fl "feature/login" color=#ec4899 comment="One short-lived branch per feature, created from develop"
+  vertex fc "feature/cart" color=#ec4899 comment="Features run in parallel: this one takes longer and misses the 1.0 release"
+}
+
+m_init -> m_hot
+m_hot -> m_rel
+m_init -> d0 : create develop
+d0 -> d1
+d1 -> fl : branch
+m_init -> hot : branch
+hot -> m_hot : merge + tag
+hot -> d_hot : merge
+d1 -> d_hot
+d_hot -> fc : branch
+fl -> d_feat : merge
+d_hot -> d_feat
+d_feat -> r_cut : branch
+r_cut -> qa1 : deploy
+qa1 -> bf : bug found
+bf -> r_fix : merge fix
+r_fix -> qa2 : deploy
+r_fix -> d_rel : merge back
+d_feat -> d_rel
+qa2 -> st : promote
+st -> m_rel : merge + tag
+d_rel -> d_cart
+fc -> d_cart : merge
+
+flow "Feature into develop" color=#ec4899 {
+  m_init -> d0 "create develop" note="develop starts from main and stays open for the whole project"
+  d0 -> d1 "commit"
+  d1 -> fl "branch" note="Each feature gets its own branch from develop"
+  fl -> d_feat "pull request" note="Merged only after code review and a green CI build"
+  d_hot -> fc "branch" note="Another feature starts later and runs in parallel"
+}
+
+flow "Hotfix in production" color=#ef4444 {
+  m_init -> hot "branch from v0.1" note="Urgent: the fix starts from what runs in production, not from develop"
+  hot -> m_hot "merge + tag v0.1.1" note="A patch version goes out without the unfinished work in develop"
+  & hot -> d_hot "merge" note="The hotfix is merged into develop too, so it is not lost"
+}
+
+flow "Release 1.0" color=#22c55e {
+  d_feat -> r_cut "branch release/1.0" note="The release branch freezes the scope. develop keeps moving"
+  r_cut -> qa1 "deploy" note="Testers work on the release build in the QA environment"
+  qa1 -> bf "bug found" note="The fix is made on a bugfix branch from release, not from develop"
+  bf -> r_fix "merge fix"
+  r_fix -> qa2 "deploy rc2" note="QA tests the fixed release again"
+  & r_fix -> d_rel "merge back" note="The fix also goes back to develop, so the next release keeps it"
+  qa2 -> st "promote" note="The same build is checked once more in pre-production"
+  st -> m_rel "merge + tag v1.0" note="main only receives tested code. The tag triggers the production deploy"
+  fc -> d_cart "merge" note="feature/cart was not ready, so it waits for the next release"
+}
+
+flow "main and develop over time" color=#eab308 {
+  m_init -> m_hot "v0.1 → v0.1.1" note="main only moves when a hotfix or a release is merged"
+  & d1 -> d_hot "commits" note="develop moves all the time"
+  m_hot -> m_rel "v0.1.1 → v1.0"
+  & d_hot -> d_feat
+  d_feat -> d_rel
+  d_rel -> d_cart note="develop is already collecting work for the next release"
+}`,
+  },
 ];

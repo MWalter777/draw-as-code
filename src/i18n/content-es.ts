@@ -311,6 +311,7 @@ export const TEMPLATES_ES: Record<string, { name: string; description: string }>
   'docker-build-run': { name: 'Docker: construir, publicar y ejecutar', description: 'De un Dockerfile a contenedores en marcha: construir la imagen, subirla a un registro y descargarla en los servidores.' },
   'k8s-cluster': { name: 'Arquitectura de un clúster de Kubernetes', description: 'Dentro del clúster: el plano de control (API server, etcd, scheduler, controladores) y los nodos con kubelets y pods.' },
   'cicd-monorepo': { name: 'Pipeline CI/CD de un monorepo', description: 'Un pull request prueba solo las apps que cambió, construye y analiza imágenes, despliega en staging y espera aprobación.' },
+  gitflow: { name: 'Estrategia de ramas Gitflow', description: 'Ramas feature, bugfix y hotfix alrededor de develop, una rama release probada en qa y stable, y versiones etiquetadas en main.' },
   'canary-release': { name: 'Pipeline de despliegue canary', description: 'Envía el 5% del tráfico a la versión nueva, vigila las métricas y la promociona o vuelve atrás.' },
   'uml-class-library': { name: 'Biblioteca (diagrama de clases UML)', description: 'Clases con atributos y métodos, una interfaz y las asociaciones entre libros, ejemplares, socios y préstamos.' },
   'uml-activity-checkout': { name: 'Compra (diagrama de actividades UML)', description: 'Un diagrama de actividades con una decisión y un fork/join: cobrar y reservar stock a la vez.' },

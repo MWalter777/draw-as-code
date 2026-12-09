@@ -110,3 +110,8 @@ export function emptyDiagram(name = 'Untitled diagram'): Diagram {
 export function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 }
+
+/** Nothing drawn yet: no nodes, groups, connections or flows (the name does not count). */
+export function isBlankDiagram(d: Pick<Diagram, 'nodes' | 'groups' | 'edges' | 'flows'> | null | undefined): boolean {
+  return !!d && !d.nodes.length && !d.groups.length && !d.edges.length && !d.flows.length;
+}

@@ -18,7 +18,7 @@ import { listDocs, saveDoc } from '../store/persist';
 import { useStore, type Origin } from '../store/diagram';
 import { cloudText } from '../i18n/cloud';
 import { useLocale } from '../store/locale';
-import type { Diagram } from '../model/types';
+import { isBlankDiagram, type Diagram } from '../model/types';
 
 let client: SupabaseClient | null = null;
 export function browserClient(): SupabaseClient {
@@ -262,7 +262,10 @@ function retireActive() {
   const e = engines.get(activeId);
   activeId = null;
   if (!e) return;
-  if (e.hasUnsynced()) {
+  // A new diagram that was never saved and has nothing drawn is simply dropped: switching away
+  // must not create an empty diagram in the project.
+  const blankNew = e.current?.version === 0 && isBlankDiagram(e.unsavedContent());
+  if (e.hasUnsynced() && !blankNew) {
     const doc = e.current!;
     set({ background: [...useCloud.getState().background.filter((b) => b.id !== doc.id), { id: doc.id, name: e.unsavedContent()?.name ?? '', status: e.state }] });
     void e.flush();

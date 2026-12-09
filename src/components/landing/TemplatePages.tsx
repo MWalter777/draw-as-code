@@ -87,7 +87,7 @@ function SiteFooter() {
           <SupportFooterLink locale="en" />
           <FeedbackFooterLink locale="en" />
         </div>
-        <span>Your diagrams stay in your browser.</span>
+        <span>Draw without an account, or sign in to save and share.</span>
       </div>
     </footer>
   );

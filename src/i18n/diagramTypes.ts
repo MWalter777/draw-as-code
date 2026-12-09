@@ -58,7 +58,7 @@ export const DIAGRAM_TYPES: DiagramType[] = [
         { title: 'Play every path', text: 'Add a flow per scenario (happy path, rejection) and press Play. Export the diagram as PNG, SVG, an animated GIF or an MP4.' },
       ],
       faq: [
-        { q: 'Is this BPMN tool free?', a: 'Yes. It runs in your browser, without an account, and your diagrams stay on your device unless you share them.' },
+        { q: 'Is this BPMN tool free?', a: 'Yes. It runs in your browser and needs no account; without one, your diagrams stay on your device. Sign in to save them to your account and share them.' },
         { q: 'Which BPMN elements are supported?', a: 'Pools, lanes, start, end, timer and message events, tasks, sub-processes, exclusive (XOR) and parallel (AND) gateways, data objects, sequence flows and message flows. It covers the elements most process diagrams use; it does not execute BPMN XML.' },
         { q: 'Can I write BPMN as code?', a: 'Yes. Every diagram is plain text: `startevent`, `task`, `xor` and `lane` are keywords, and arrows are `a -> b`. The canvas and the text stay in sync both ways.' },
       ],
@@ -80,7 +80,7 @@ export const DIAGRAM_TYPES: DiagramType[] = [
         { title: 'Reproduce cada camino', text: 'Añade un flujo por escenario (camino feliz, rechazo) y pulsa Reproducir. Exporta el diagrama como PNG, SVG, GIF animado o MP4.' },
       ],
       faq: [
-        { q: '¿Esta herramienta BPMN es gratis?', a: 'Sí. Funciona en el navegador, sin cuenta, y tus diagramas se quedan en tu dispositivo salvo que los compartas.' },
+        { q: '¿Esta herramienta BPMN es gratis?', a: 'Sí. Funciona en el navegador y no necesita cuenta; sin ella, tus diagramas se quedan en tu dispositivo. Inicia sesión para guardarlos en tu cuenta y compartirlos.' },
         { q: '¿Qué elementos BPMN admite?', a: 'Pools, carriles, eventos de inicio, fin, temporizador y mensaje, tareas, subprocesos, compuertas exclusivas (XOR) y paralelas (AND), objetos de datos, flujos de secuencia y de mensaje. Cubre los elementos que usan la mayoría de diagramas de procesos; no ejecuta BPMN XML.' },
         { q: '¿Puedo escribir BPMN como código?', a: 'Sí. Cada diagrama es texto: `startevent`, `task`, `xor` y `lane` son palabras clave y las flechas son `a -> b`. El lienzo y el texto se sincronizan en ambos sentidos.' },
       ],
@@ -258,7 +258,7 @@ export const DIAGRAM_TYPES: DiagramType[] = [
         { title: 'Explain it with a flow', text: 'A flow follows one business event through the entities, with captions that explain each relationship.' },
       ],
       faq: [
-        { q: 'Is it free?', a: 'Yes. No account, no limits on entities, and diagrams stay in your browser.' },
+        { q: 'Is it free?', a: 'Yes. No account needed and no limit on entities. Sign in if you want to save diagrams to your account.' },
         { q: 'Does it use crow’s foot notation?', a: 'Cardinality is written on each connection (1:1, 1:N, N:M) rather than drawn with crow’s feet, so it reads the same at any size.' },
         { q: 'Can I add data types?', a: 'Yes: any text after the field name is shown, e.g. `price decimal(10,2) NN`. See the database schema page for full table definitions.' },
       ],
@@ -280,7 +280,7 @@ export const DIAGRAM_TYPES: DiagramType[] = [
         { title: 'Explícalo con un flujo', text: 'Un flujo sigue un evento de negocio por las entidades, con subtítulos que explican cada relación.' },
       ],
       faq: [
-        { q: '¿Es gratis?', a: 'Sí. Sin cuenta, sin límite de entidades, y los diagramas se quedan en tu navegador.' },
+        { q: '¿Es gratis?', a: 'Sí. No necesitas cuenta y no hay límite de entidades. Inicia sesión si quieres guardar los diagramas en tu cuenta.' },
         { q: '¿Usa la notación pata de gallo?', a: 'La cardinalidad se escribe en cada conexión (1:1, 1:N, N:M) en vez de dibujarse con patas de gallo, así se lee igual a cualquier tamaño.' },
         { q: '¿Puedo añadir tipos de datos?', a: 'Sí: el texto tras el nombre del campo se muestra, p. ej. `precio decimal(10,2) NN`. Mira la página de esquemas de base de datos para tablas completas.' },
       ],
@@ -560,7 +560,7 @@ export const DIAGRAM_TYPES: DiagramType[] = [
       faq: [
         { q: 'Is it a C4 model tool?', a: 'You can draw context and container views with systems, groups and services. There is no strict C4 notation enforced.' },
         { q: 'Can I import from Mermaid or draw.io?', a: 'Yes: Mermaid flowcharts and sequence diagrams and draw.io files can be imported.' },
-        { q: 'Is it free?', a: 'Yes, with no account, and diagrams stay in your browser.' },
+        { q: 'Is it free?', a: 'Yes, and no account is needed. Sign in if you want to save diagrams to your account.' },
       ],
     },
     es: {
@@ -582,7 +582,7 @@ export const DIAGRAM_TYPES: DiagramType[] = [
       faq: [
         { q: '¿Sirve para el modelo C4?', a: 'Puedes dibujar vistas de contexto y contenedores con sistemas, grupos y servicios. No impone la notación C4 estricta.' },
         { q: '¿Puedo importar de Mermaid o draw.io?', a: 'Sí: se importan flowcharts y diagramas de secuencia de Mermaid y archivos de draw.io.' },
-        { q: '¿Es gratis?', a: 'Sí, sin cuenta, y los diagramas se quedan en tu navegador.' },
+        { q: '¿Es gratis?', a: 'Sí, y no necesitas cuenta. Inicia sesión si quieres guardar los diagramas en tu cuenta.' },
       ],
     },
   },

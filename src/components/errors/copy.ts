@@ -4,7 +4,7 @@ import type { Locale } from '../../i18n';
 export const ERROR_COPY = {
   en: {
     notFoundTitle: 'This page took a wrong turn',
-    notFoundBody: 'The link may be old or mistyped. Your diagrams are safe: they live in your browser, not at an address.',
+    notFoundBody: 'The link may be old or mistyped. Your diagrams are safe: only this address is wrong.',
     errorTitle: 'Something went wrong',
     errorBody: 'An unexpected error stopped this page. Trying again usually fixes it.',
     studioErrorTitle: 'The studio hit an unexpected error',
@@ -21,7 +21,7 @@ export const ERROR_COPY = {
   },
   es: {
     notFoundTitle: 'Esta página tomó un camino equivocado',
-    notFoundBody: 'El enlace puede ser antiguo o tener un error. Tus diagramas están a salvo: viven en tu navegador, no en una dirección.',
+    notFoundBody: 'El enlace puede ser antiguo o tener un error. Tus diagramas están a salvo: solo esta dirección es incorrecta.',
     errorTitle: 'Algo salió mal',
     errorBody: 'Un error inesperado detuvo esta página. Volver a intentarlo suele arreglarlo.',
     studioErrorTitle: 'El estudio tuvo un error inesperado',

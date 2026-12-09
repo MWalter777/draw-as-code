@@ -85,7 +85,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
     hero: {
       eyebrow: 'Architecture diagrams that move', h1a: 'Draw your system.', h1b: 'Watch the data flow.',
       lead: 'Sketch an architecture on a canvas or as code, then press Play: requests travel through it step by step, split into parallel paths when your system does, with plain-language captions that explain what happens and why.',
-      cta: "Start drawing, it's free", browse: 'Browse {n} templates', trust: 'No sign-up · Runs in your browser · Your diagrams stay on your device',
+      cta: "Start drawing, it's free", browse: 'Browse {n} templates', trust: 'No sign-up needed · Runs in your browser · Sign in to save and share',
       window: 'Checkout · flow “Checkout” playing', live: 'Live',
     },
     audience: { label: 'Made for', items: ['Architecture reviews', 'Onboarding new engineers', 'Teaching & learning', 'System-design interviews', 'Docs & pull requests'] },
@@ -124,8 +124,8 @@ export const LANDING: Record<Locale, LandingCopy> = {
     faq: {
       h2: 'Questions',
       items: [
-        { q: 'Is it free? Do I need an account?', a: 'Yes, it is free and there is no sign-up. The studio runs entirely in your browser.' },
-        { q: 'Where are my diagrams stored?', a: 'In your own browser (IndexedDB). Nothing is sent to a server unless you use the AI or GitHub features, and share links keep the diagram inside the URL itself.' },
+        { q: 'Is it free? Do I need an account?', a: 'Yes, it is free, and you can draw without an account. Sign in with Google when you want to save diagrams to your account, open them on any device, write reports and share them with your team.' },
+        { q: 'Where are my diagrams stored?', a: 'Without an account, in your own browser (up to 5 diagrams), and nothing is uploaded unless you use the AI or GitHub features. Signed in, they are saved in your account, in projects that are public or private; diagrams from your browser move there only when you choose. Share links to a saved diagram follow its project: a private one opens only for your team.' },
         { q: 'Do I need an AI key?', a: 'No. Everything works without AI. If you want "Ask AI", paste your own Claude or OpenAI-compatible key, or use "Copy prompt" with any chatbot and paste the answer back.' },
         { q: 'Can I bring my draw.io or Mermaid diagrams?', a: 'Yes. Drop a .drawio file (AWS, Azure and GCP shapes are mapped) or a Mermaid flowchart onto the studio. You can export back to Mermaid too.' },
         { q: 'Can it show things that happen at the same time?', a: 'Yes. Steps can run in parallel: one service calling three others at once (fan-out), several sources sending together (fan-in), each with its own travel time and an optional start delay. The next step waits until the slowest one arrives, just like a real system.' },
@@ -135,7 +135,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
       ],
     },
     cta: { h2: 'See your system come alive', lead: 'Open the studio, pick a template and press Play. It takes ten seconds.', open: 'Open the studio', blank: 'Start from a blank canvas' },
-    footer: { studio: 'Studio', local: 'Your diagrams stay in your browser.', terms: 'Terms of use', privacy: 'Privacy policy', about: 'About', language: 'Language' },
+    footer: { studio: 'Studio', local: 'Draw without an account, or sign in to save and share.', terms: 'Terms of use', privacy: 'Privacy policy', about: 'About', language: 'Language' },
     heroDsl: HERO_EN,
   },
   es: {
@@ -146,7 +146,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
     hero: {
       eyebrow: 'Diagramas de arquitectura que se mueven', h1a: 'Dibuja tu sistema.', h1b: 'Mira fluir los datos.',
       lead: 'Diseña una arquitectura en un lienzo o como código y pulsa Reproducir: las peticiones la recorren paso a paso, se dividen en caminos paralelos cuando tu sistema lo hace, con subtítulos sencillos que explican qué pasa y por qué.',
-      cta: 'Empieza a dibujar, es gratis', browse: 'Ver {n} plantillas', trust: 'Sin registro · Funciona en tu navegador · Tus diagramas se quedan en tu dispositivo',
+      cta: 'Empieza a dibujar, es gratis', browse: 'Ver {n} plantillas', trust: 'Sin registro obligatorio · Funciona en tu navegador · Inicia sesión para guardar y compartir',
       window: 'Compra · reproduciendo el flujo «Compra»', live: 'En vivo',
     },
     audience: { label: 'Pensado para', items: ['Revisiones de arquitectura', 'Incorporar nuevos ingenieros', 'Enseñar y aprender', 'Entrevistas de diseño de sistemas', 'Documentación y pull requests'] },
@@ -185,8 +185,8 @@ export const LANDING: Record<Locale, LandingCopy> = {
     faq: {
       h2: 'Preguntas',
       items: [
-        { q: '¿Es gratis? ¿Necesito una cuenta?', a: 'Sí, es gratis y no hay registro. El estudio funciona por completo en tu navegador.' },
-        { q: '¿Dónde se guardan mis diagramas?', a: 'En tu propio navegador (IndexedDB). No se envía nada a ningún servidor salvo que uses las funciones de IA o GitHub, y los enlaces para compartir llevan el diagrama dentro de la propia URL.' },
+        { q: '¿Es gratis? ¿Necesito una cuenta?', a: 'Sí, es gratis y puedes dibujar sin cuenta. Inicia sesión con Google cuando quieras guardar diagramas en tu cuenta, abrirlos en cualquier dispositivo, escribir reportes y compartirlos con tu equipo.' },
+        { q: '¿Dónde se guardan mis diagramas?', a: 'Sin cuenta, en tu propio navegador (hasta 5 diagramas), y no se sube nada salvo que uses las funciones de IA o GitHub. Con sesión iniciada, se guardan en tu cuenta, en proyectos públicos o privados; los diagramas de tu navegador solo pasan allí cuando tú lo eliges. Los enlaces a un diagrama guardado siguen a su proyecto: uno privado solo se abre para tu equipo.' },
         { q: '¿Necesito una clave de IA?', a: 'No. Todo funciona sin IA. Si quieres usar «Pedir a la IA», pega tu propia clave de Claude o de un servicio compatible con OpenAI, o usa «Copiar prompt» con cualquier chatbot y pega la respuesta.' },
         { q: '¿Puedo traer mis diagramas de draw.io o Mermaid?', a: 'Sí. Suelta un archivo .drawio (las formas de AWS, Azure y GCP se convierten) o un diagrama de flujo de Mermaid en la ventana. También puedes exportar a Mermaid.' },
         { q: '¿Puede mostrar cosas que ocurren a la vez?', a: 'Sí. Los pasos pueden ir en paralelo: un servicio que llama a otros tres a la vez, o varios orígenes que envían juntos, cada uno con su tiempo de viaje y un retraso de salida opcional. El siguiente paso espera a que llegue el más lento, como en un sistema real.' },
@@ -196,7 +196,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
       ],
     },
     cta: { h2: 'Mira cómo cobra vida tu sistema', lead: 'Abre el estudio, elige una plantilla y pulsa Reproducir. Son diez segundos.', open: 'Abrir el estudio', blank: 'Empezar en un lienzo en blanco' },
-    footer: { studio: 'Estudio', local: 'Tus diagramas se quedan en tu navegador.', terms: 'Términos de uso', privacy: 'Política de privacidad', about: 'Acerca de', language: 'Idioma' },
+    footer: { studio: 'Estudio', local: 'Dibuja sin cuenta, o inicia sesión para guardar y compartir.', terms: 'Términos de uso', privacy: 'Política de privacidad', about: 'Acerca de', language: 'Idioma' },
     heroDsl: HERO_ES,
   },
 };
